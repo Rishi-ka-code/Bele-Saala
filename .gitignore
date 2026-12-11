@@ -7,3 +7,4 @@ var/
 secrets/
 *.json.key
 gee-key*.json
+.DS_Store
