@@ -42,9 +42,27 @@ def facts(result: dict) -> dict:
                    "harvest_month": f.harvest_month} for f in result["forecasts"]],
         "debt_trap_meter": r.meter, "level": r.level,
         "shortfall_month": r.shortfall_month, "shortfall_amount": r.shortfall_amount,
-        "fixes": [{"key": x.key, "saving": x.saving, **x.detail} for x in r.fixes],
+        "fixes": [{"key": x.key, "action": _action(x), "saving": x.saving, **x.detail} for x in r.fixes],
         "after_fixes": None if not r.after_fixes else {
             "meter": r.after_fixes.meter, "level": r.after_fixes.level,
             "shortfall_month": r.after_fixes.shortfall_month, "shortfall_amount": r.after_fixes.shortfall_amount},
         "loans": [asdict(l) for l in result["farmer"].loans],
     }
+
+
+MONTH = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def _action(x) -> str:
+    """Plain words for each fix, so the AI explains it correctly (it only rephrases these)."""
+    d = x.detail
+    if x.key == "swap_loan":
+        return (f"Close the {d['lender']} loan ({d['rate']:g}% a year) using the 0% cooperative (PACS) crop loan; "
+                f"repay that 0% loan in {MONTH[d['repay_month']]}, after the harvest.")
+    if x.key == "fertiliser":
+        return f"For {d['crop']}, buy the soil-health-card fertiliser dose instead of the planned bags."
+    if x.key == "align_emi":
+        return f"Ask the lender to move the {MONTH[d['month']]} payment to after the {MONTH[d['harvest_month']]} harvest."
+    if x.key == "pmfby":
+        return "The crop looks stressed and is insured under PMFBY: report the loss in time to claim."
+    return x.key
