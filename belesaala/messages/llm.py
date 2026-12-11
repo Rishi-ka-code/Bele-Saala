@@ -66,11 +66,12 @@ def _claude(system: str, user: str) -> str | None:
     import anthropic
     try:
         client = anthropic.Anthropic(api_key=config.ANTHROPIC_API_KEY, timeout=30.0)
+        # Server-side refusal fallback exists for Opus/Sonnet/Fable, not Haiku.
+        fb = {} if "haiku" in config.ANTHROPIC_MODEL else {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
         r = client.beta.messages.create(
             model=config.ANTHROPIC_MODEL, max_tokens=2000,
             output_config={"effort": "low"},            # short spoken answers: keep it fast
-            betas=["server-side-fallback-2026-07-01"], fallbacks="default",
-            system=system, messages=[{"role": "user", "content": user}])
+            system=system, messages=[{"role": "user", "content": user}], **fb)
     except anthropic.APIError as e:
         print(f"[llm] claude failed: {e}")
         return None
