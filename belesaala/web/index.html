@@ -500,7 +500,7 @@ async function init(){
   state.fid = farmers[0]?.id; state.lang = farmers[0]?.lang || "kn";
   $("#date").value = health.demo_date || new Date().toISOString().slice(0,10);
   state.date = $("#date").value;
-  const st = [["Telegram",health.telegram],["AI call",health.call],["Satellite",health.satellite],["Granite",health.llm]];
+  const st = [["Telegram",health.telegram],["AI call",health.call],["Satellite",health.satellite],["AI answers",health.llm]];
   $("#status").innerHTML = st.map(([n,on])=>`<li class="${on?"on":""}"><i></i>${n} <em>${on?"live":"demo"}</em></li>`).join("");
   setLang(state.lang, false);
   $("#farmer").onchange = e => {state.fid=e.target.value; load()};
