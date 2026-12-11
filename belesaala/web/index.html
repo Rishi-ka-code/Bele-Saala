@@ -312,12 +312,28 @@ footer{max-width:1480px;margin:0 auto;padding:16px 28px 36px;color:var(--mute);f
   .scroll-hint{display:block}
   .actions{grid-template-columns:1fr}
   dl.facts{grid-template-columns:1fr}
-  .loans{overflow-x:auto}
-  .loans table{font-size:13.5px}
-  .loans th,.loans td{padding-inline:5px}
-  .loans th:first-child,.loans td:first-child{padding-left:0}
-  .loans th:last-child,.loans td:last-child{padding-right:0}
-  td.amt{font-size:15.5px}
+  /* loans: one card per lender instead of a 4-column table */
+  .loans thead{display:none}
+  .loans table,.loans tbody{display:block}
+  .loans tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .loans tr:last-child{border-bottom:0}
+  .loans td{display:block;padding:0;border:0;white-space:normal}
+  .loans td:nth-child(1){grid-area:1/1}
+  .loans td:nth-child(2){grid-area:2/1;color:var(--mute);font-size:14px}
+  .loans td:nth-child(3){grid-area:1/2;text-align:right}
+  .loans td:nth-child(4){grid-area:2/2;text-align:right}
+  td.amt{font-size:16px}
+  /* fixes: amount sits under the title, not squeezed beside it */
+  .fix{grid-template-columns:38px minmax(0,1fr)}
+  .fix .ic{grid-row:span 3}
+  .fix .t{align-self:start}
+  .fix .s{grid-column:2;text-align:left;font-size:18px}
+  .total{grid-template-columns:1fr}
+  .total .v{font-size:30px}
+  .head{align-items:flex-start}
+  .crop-h{flex-wrap:wrap}
+  .crop-h b{white-space:nowrap}
+  #cal{min-width:820px}
   dl.facts div:nth-child(odd){border-right:0;padding-right:4px}dl.facts div:nth-child(even){padding-left:4px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -778,7 +794,7 @@ function renderNdvi(d){
   const box=$("#ndvi"); box.innerHTML="";
   d.ndvi.forEach(c=>{
     const fc=d.forecasts.find(f=>f.crop===c.crop);
-    const W=460,H=140,P={l:30,r:8,t:8,b:22}, s=svgEl("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"img","aria-label":`${c.crop}: greenness is ${Math.round(fc.health_index*100)}% of a healthy crop`});
+    const W=box.clientWidth&&box.clientWidth<420?310:460,H=W<460?150:140,P={l:30,r:8,t:8,b:22}, s=svgEl("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"img","aria-label":`${c.crop}: greenness is ${Math.round(fc.health_index*100)}% of a healthy crop`});
     const sx=v=>P.l+v/c.season_days*(W-P.l-P.r), sy=v=>P.t+(0.85-v)/0.75*(H-P.t-P.b);
     [0.2,0.5,0.8].forEach(v=>{s.append(svgEl("line",{x1:P.l,x2:W-P.r,y1:sy(v),y2:sy(v),stroke:C.line}));
       s.append(svgEl("text",{x:P.l-6,y:sy(v)+4,"text-anchor":"end","font-size":11,fill:C.mute},v.toFixed(1)))});
