@@ -22,7 +22,8 @@ def _load_dotenv() -> None:
 _load_dotenv()
 get = lambda k, d="": os.environ.get(k, d)
 
-GEE_PROJECT = get("GEE_PROJECT")                       # Google Cloud project registered for Earth Engine
+GEE_PROJECT = get("GEE_PROJECT")
+GEE_KEY_FILE = get("GEE_KEY_FILE") or str(ROOT / "secrets" / "gee-key.json")   # service-account JSON (never in git)                       # Google Cloud project registered for Earth Engine
 DATA_GOV_API_KEY = get("DATA_GOV_API_KEY")             # data.gov.in (Agmarknet prices)
 TELEGRAM_BOT_TOKEN = get("TELEGRAM_BOT_TOKEN")
 ELEVENLABS_API_KEY = get("ELEVENLABS_API_KEY")

@@ -77,7 +77,8 @@ def view(fid: str, lang: str | None = None, date: str | None = None):
     r = res["report"]
     curves = []
     for plan in f.plans:
-        series, src = satellite.ndvi_series(plan, f.plots[0], today, 0.82 if plan.crop == "paddy" else 1.0)
+        series, src = satellite.ndvi_series(plan, f.plots[0], today, 0.82 if plan.crop == "paddy" and not f.live_data else 1.0,
+                                            live=f.live_data)
         L = CROPS[plan.crop]["season_days"]
         curves.append({"crop": plan.crop, "source": src, "season_days": L,
                        "observed": series, "normal": [(d, round(normal_ndvi(plan.crop, d), 3)) for d in range(0, L + 1, 5)]})
@@ -109,7 +110,7 @@ def register(body: dict):
                cash_in_hand=int(body.get("cash_in_hand", 0)),
                household_monthly_expense=int(body.get("household_monthly_expense", 8000)),
                other_monthly_income=int(body.get("other_monthly_income", 0)),
-               pmfby_enrolled=bool(body.get("pmfby_enrolled", False)),
+               pmfby_enrolled=bool(body.get("pmfby_enrolled", False)), live_data=bool(body.get("live_data", True)),
                plots=[Plot("P1", body.get("survey_no", ""), body.get("village", ""), float(body["lat"]), float(body["lon"]),
                            float(body.get("acres", 1)), polygon=body.get("polygon"),
                            soil_n=body.get("soil_n", "medium"), soil_p=body.get("soil_p", "medium"),
@@ -315,7 +316,7 @@ async def telegram_webhook(req: Request):
                 id=registry.new_id(), name=(contact.get("first_name") or "Farmer")[:40],
                 phone="+" + "".join(c for c in contact["phone_number"] if c.isdigit()), lang="kn",
                 village="", district="Mysuru", cash_in_hand=0, household_monthly_expense=8000, other_monthly_income=0,
-                has_internet=True, plots=[Plot("P1", "", "", 12.2958, 76.6394, 1.0)]))   # Mysuru until he shares 📍
+                has_internet=True, live_data=True, plots=[Plot("P1", "", "", 12.2958, 76.6394, 1.0)]))   # Mysuru until he shares 📍
             store.link_telegram(f.id, chat)
             telegram.send(chat, intake.start_signup(chat))
         else:

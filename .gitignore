@@ -4,3 +4,6 @@ __pycache__/
 state.json
 *.pyc
 var/
+secrets/
+*.json.key
+gee-key*.json

@@ -26,9 +26,26 @@ def _polygon(plot: Plot) -> list[list[float]]:
             [plot.lon + dlon, plot.lat + dlat], [plot.lon - dlon, plot.lat + dlat]]
 
 
+_ee_ready = False
+
+
+def _ee():
+    """Earth Engine, signed in with the service-account key file (server) or a personal login (laptop)."""
+    global _ee_ready
+    import ee  # pip install earthengine-api
+    if not _ee_ready:
+        import json, os
+        if os.path.exists(config.GEE_KEY_FILE):
+            email = json.load(open(config.GEE_KEY_FILE))["client_email"]
+            ee.Initialize(ee.ServiceAccountCredentials(email, config.GEE_KEY_FILE), project=config.GEE_PROJECT)
+        else:
+            ee.Initialize(project=config.GEE_PROJECT)      # after `earthengine authenticate`
+        _ee_ready = True
+    return ee
+
+
 def gee_ndvi(plot: Plot, start: dt.date, end: dt.date) -> list[tuple[dt.date, float]]:
-    import ee  # pip install earthengine-api; run `earthengine authenticate` once
-    ee.Initialize(project=config.GEE_PROJECT)
+    ee = _ee()
     geom = ee.Geometry.Polygon([_polygon(plot)])
 
     def mask_and_ndvi(img):
@@ -52,8 +69,7 @@ def gee_ndvi(plot: Plot, start: dt.date, end: dt.date) -> list[tuple[dt.date, fl
 
 def gee_radar_vh(plot: Plot, start: dt.date, end: dt.date) -> list[tuple[dt.date, float]]:
     """Sentinel-1 VH backscatter (dB): rises as the canopy grows; works through clouds."""
-    import ee
-    ee.Initialize(project=config.GEE_PROJECT)
+    ee = _ee()
     geom = ee.Geometry.Polygon([_polygon(plot)])
     col = (ee.ImageCollection("COPERNICUS/S1_GRD").filterBounds(geom).filterDate(str(start), str(end))
            .filter(ee.Filter.eq("instrumentMode", "IW"))
@@ -78,11 +94,11 @@ def synthetic_ndvi(plan: CropPlan, today: dt.date, stress: float = 0.82, seed: i
 
 
 def ndvi_series(plan: CropPlan, plot: Plot, today: dt.date | None = None,
-                demo_stress: float = 0.82) -> tuple[list[tuple[int, float]], str]:
+                demo_stress: float = 0.82, live: bool = True) -> tuple[list[tuple[int, float]], str]:
     """Returns ([(days_after_sowing, ndvi)], source)."""
     today = today or dt.date.today()
     sow = dt.date(today.year if plan.sowing_month <= today.month else today.year - 1, plan.sowing_month, 10)
-    if config.GEE_PROJECT:
+    if live and config.GEE_PROJECT:
         try:
             pts = gee_ndvi(plot, sow, today)
             if pts:

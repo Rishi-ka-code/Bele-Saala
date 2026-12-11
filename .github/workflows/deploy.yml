@@ -56,7 +56,7 @@ jobs:
         if: steps.cfg.outputs.ok == 'true'
         run: |
           rsync -az --delete \
-            --exclude .git --exclude .github --exclude .env --exclude .venv --exclude var \
+            --exclude .git --exclude .github --exclude .env --exclude .venv --exclude var --exclude secrets \
             -e "ssh -i ~/.ssh/ec2.pem" ./ "ubuntu@$EC2_HOST:/opt/belesaala/"
 
       - name: Rebuild and restart

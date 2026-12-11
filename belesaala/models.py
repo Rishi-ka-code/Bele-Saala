@@ -75,3 +75,4 @@ class Farmer:
     has_internet: bool = False
     consent_calls: bool = True       # DPDP: farmer opted in to calls
     consent_family_alert: bool = False
+    live_data: bool = False          # True: real satellite + mandi data. Demo farmers keep their scripted story.

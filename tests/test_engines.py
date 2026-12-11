@@ -81,3 +81,24 @@ def test_llm_provider_switch(monkeypatch):
     monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "")
     monkeypatch.setattr(config, "LLM_PROVIDER", "claude"); assert llm.provider() is None
     monkeypatch.setattr(config, "LLM_PROVIDER", "auto"); assert llm.provider() == "watsonx"
+
+
+def test_live_data_only_for_real_farmers(monkeypatch):
+    """Demo farmers keep their scripted story even with live keys set; real (signed-up) farmers use live sources."""
+    from belesaala import config, net
+    from belesaala.pipeline import analyse
+    from belesaala.sources import mandi
+    tried = []
+    def fake_urlopen(req, timeout=20):
+        tried.append(req); raise OSError("offline in tests")
+    monkeypatch.setattr(net, "urlopen", fake_urlopen)
+    monkeypatch.setattr(mandi, "_cache", {})
+    monkeypatch.setattr(config, "DATA_GOV_API_KEY", "k")
+    demo = ramesh()
+    assert demo.live_data is False
+    res = analyse(demo, DAY)
+    assert not tried and res["sources"]["paddy"]["price"] == "msp-default"
+    assert res["report"].shortfall_month is not None                    # story intact
+    real = ramesh(); real.live_data = True
+    analyse(real, DAY)
+    assert tried                                                         # live prices were requested

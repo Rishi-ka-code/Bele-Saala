@@ -4,7 +4,7 @@ services:
   api:
     build: .
     env_file: .env
-    volumes: ["api-data:/data"]
+    volumes: ["api-data:/data", "./secrets:/app/secrets:ro"]   # secrets/gee-key.json (Earth Engine), copied by scp
     restart: unless-stopped
   caddy:
     image: caddy:2
