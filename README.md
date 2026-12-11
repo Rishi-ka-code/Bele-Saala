@@ -48,7 +48,7 @@ Missing keys never break the demo: satellite → synthetic NDVI curve, prices �
 - `POST /farmers/{id}/call` — AI call now · `POST /demo/unread-to-call` — live demo of the fallback
 - `POST /voice/tools/report`, `POST /voice/tools/plan` — ElevenLabs agent tools
 - `POST /farmers`, `/farmers/{id}/plans`, `/farmers/{id}/loans` — register a farmer and his data
-- `POST /demo/reset` — back to the demo farmer before you present
+- `POST /demo/reset?fid=F001` — put Ramesh back to the demo data before you present (phone links stay; no `fid` wipes everything). Needs `X-Admin-Key` when `ADMIN_KEY` is set.
 
 ## Telegram bot commands
 `/start` (share phone to link) · `/report` · `/plan` (crop plan check) · `/loan` (add a loan) · `/lang kn|hi|en` ·

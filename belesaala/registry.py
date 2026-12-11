@@ -62,3 +62,14 @@ def reset_demo() -> None:
         if config.FARMERS_FILE.exists():
             config.FARMERS_FILE.unlink()
         _load()
+
+
+def reset_one(fid: str) -> Farmer | None:
+    """Put one demo farmer (F001-F003) back to its seed data; every other farmer is untouched."""
+    make = DEMO.get(fid)
+    if not make:
+        return None
+    f = make()
+    with _lock:
+        data = _load(); data[fid] = asdict(f); _save(data)
+    return f

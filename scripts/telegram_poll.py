@@ -16,13 +16,17 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from belesaala import config  # noqa: E402
 from belesaala.channels import telegram  # noqa: E402
 
 LOCAL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000/telegram/webhook"
 
 
 def forward(update: dict) -> None:
-    req = urllib.request.Request(LOCAL, json.dumps(update).encode(), {"Content-Type": "application/json"})
+    headers = {"Content-Type": "application/json"}
+    if config.TELEGRAM_WEBHOOK_SECRET:   # the local server checks it like the deployed one
+        headers["X-Telegram-Bot-Api-Secret-Token"] = config.TELEGRAM_WEBHOOK_SECRET
+    req = urllib.request.Request(LOCAL, json.dumps(update).encode(), headers)
     with urllib.request.urlopen(req, timeout=60) as r:
         r.read()
 

@@ -38,7 +38,10 @@ def answer_callback(callback_id: str, text: str = "👍") -> dict:
 
 
 def set_webhook(url: str) -> dict:
-    return _call("setWebhook", {"url": url, "allowed_updates": ["message", "callback_query"]})
+    body = {"url": url, "allowed_updates": ["message", "callback_query"]}
+    if config.TELEGRAM_WEBHOOK_SECRET:   # Telegram then sends it as X-Telegram-Bot-Api-Secret-Token on every update
+        body["secret_token"] = config.TELEGRAM_WEBHOOK_SECRET
+    return _call("setWebhook", body)
 
 
 def download(file_id: str) -> bytes:

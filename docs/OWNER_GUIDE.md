@@ -139,11 +139,11 @@ For how the forecast works and what the farmer sees, read `docs/PROJECT_GUIDE.md
 | Route | Who calls it | Key? |
 |---|---|---|
 | `GET /`, `/dashboard`, `/health`, `/farmers`, `/farmers/{id}/view`, `/alerts` | Dashboard, you | none |
-| `POST /farmers`, `/farmers/{id}/plans`, `/farmers/{id}/loans`, `/plan/check`, `/ask` | Field agent, dashboard, tests | none |
-| `POST /farmers/{id}/alert`, `/farmers/{id}/call`, `/demo/unread-to-call`, `/demo/reset`, `/alerts/{aid}/ack` | Dashboard buttons, demo | none |
+| `POST /plan/check`, `/ask` | Field agent, tests | none |
+| `POST /farmers`, `/farmers/{id}/plans`, `/farmers/{id}/loans`, `/farmers/{id}/alert`, `/farmers/{id}/call`, `/demo/unread-to-call`, `/demo/reset`, `/alerts/{aid}/ack` | Dashboard buttons, field agent, demo | `X-Admin-Key` (if `ADMIN_KEY` is set). The dashboard asks for it once and remembers it in that browser. |
 | `POST /alerts/daily`, `/reminders/run`, `/alerts/escalate` | n8n | `X-Cron-Key` (if `CRON_KEY` is set) |
 | `POST /voice/tools/report`, `/voice/tools/plan` | ElevenLabs agent tools | none |
-| `POST /telegram/webhook` | Telegram | none |
+| `POST /telegram/webhook` | Telegram | `X-Telegram-Bot-Api-Secret-Token` (if `TELEGRAM_WEBHOOK_SECRET` is set; re-run `set_webhook` after setting it) |
 
 `/health` returns JSON:
 
@@ -266,7 +266,9 @@ The app reads `.env` from the repo root (locally) or through `env_file` (Docker)
 
 For a provider key, revoke the old one in that provider's console first, then repeat steps 2–4.
 
-**Reset the demo and re-link phones.** `POST /demo/reset` (from `/docs`). It deletes `farmers.json` and re-seeds F001–F003, **which also deletes every farmer who signed up**. It also clears all alerts, sessions and **Telegram links**. Then, on each demo phone: open @belesaala_bot → `/start` → "Share phone number". Ramesh's phone links to F001, and so on.
+**Fix Ramesh only (use this one).** `POST /demo/reset?fid=F001` (from `/docs`: Authorize with the admin key, then `fid` = `F001`). It puts Ramesh back to the seed data (meter 90 → 49) and clears only his alerts. Sign-ups and every phone link stay, so nothing needs re-linking. `F002`/`F003` do the same for Lakshmi and Suresh.
+
+**Reset everything and re-link phones.** `POST /demo/reset` with no `fid`. It deletes `farmers.json` and re-seeds F001–F003, **which also deletes every farmer who signed up**. It also clears all alerts, sessions and **Telegram links**. Then, on each demo phone: open @belesaala_bot → `/start` → "Share phone number". Ramesh's phone links to F001, and so on.
 
 **Add a farmer through the API** (`POST /farmers`; `name`, `phone`, `lat`, `lon` are required):
 ```json
@@ -342,7 +344,9 @@ A local `.env` with real keys makes the local buttons send real messages too. Do
 | Phones masked | `/farmers/{id}/view` and the farmer-registration answers show `+91•••••••43`-style masking |
 | Own-number linking | Telegram accepts a contact only if its `user_id` is the sender's. A forwarded contact card is refused. |
 | Schedule endpoints | Protected by `X-Cron-Key` **only when `CRON_KEY` is set**. Keep it set on the server. |
-| Open endpoints | Alert, call, unread-to-call, reset, register, voice tools and the webhook have **no auth**. Anyone with the URL can trigger a call or wipe the demo. Share the URL only with the team and judges. |
+| Admin key | Alert, call, unread-to-call, reset, register, plans, loans and ack need `X-Admin-Key` **only when `ADMIN_KEY` is set**. Keep it set on the server. Viewing the dashboard stays open. |
+| Webhook secret | `/telegram/webhook` accepts only Telegram's calls **when `TELEGRAM_WEBHOOK_SECRET` is set** and `set_webhook` was re-run. |
+| Still open | `/voice/tools/*` (ElevenLabs tools; `/voice/tools/plan` saves a plan), `/ask` and `/plan/check` (cost LLM calls). |
 | SSH key | `belesaala.pem` lives in `~/.ssh` with permission 600, plus the GitHub secret. It is never in chat or git. |
 | Earth Engine key file | `chmod 600`, in `/opt/belesaala/secrets`, mounted read-only |
 
@@ -370,7 +374,7 @@ A local `.env` with real keys makes the local buttons send real messages too. Do
 | "Place AI call" does nothing | `/health` `call` is false; the alert says "printed only" | Set all 3 `ELEVENLABS_*` variables; recreate `api` |
 | Call placed but the phone never rings | Twilio trial: number not verified, or India not in Geo permissions | Twilio console: Verified Caller IDs, Geo permissions |
 | Call rings, agent silent or odd | Agent LLM or first-message setting; several calls at once | Check the agent settings and transcript. The code now makes one call per farmer per escalation run. |
-| Demo numbers look wrong | Someone ran `/plan` or `/loan` while linked as Ramesh, which saved a new plan | `POST /demo/reset`, then re-link the phones |
+| Demo numbers look wrong | Someone ran `/plan` or `/loan` while linked as Ramesh, which saved a new plan | `POST /demo/reset?fid=F001` (no re-linking needed) |
 | Mandi shows `msp-default` | data.gov.in timed out, or no key | The key must be set. The app already sends `User-Agent: BELE-SAALA/1.0`; read `[mandi]` in the logs. |
 | Satellite pill live but the curve is "Demo" | Demo farmer (`live_data=false`), or Earth Engine failed | Use a live farmer; check `secrets/gee-key.json`, `GEE_PROJECT`, the service account's EE access, and the logs |
 | `SSL: CERTIFICATE_VERIFY_FAILED` locally | python.org macOS build has no CA bundle | `pip install -r requirements.txt` (certifi). `net.py` uses it. |

@@ -68,6 +68,7 @@ On the server:
 ```bash
 cd /opt/belesaala
 docker compose exec api python -c "from belesaala.channels import telegram; import os; print(telegram.set_webhook(os.environ['PUBLIC_URL'] + '/telegram/webhook'))"
+# (re-run this after setting or changing TELEGRAM_WEBHOOK_SECRET in .env + 'docker compose up -d', or the bot goes silent)
 docker compose ps            # api and caddy both "Up"
 docker compose logs -f api   # live logs; Ctrl+C to leave
 ```

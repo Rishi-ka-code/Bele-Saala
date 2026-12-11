@@ -71,3 +71,14 @@ def chat_farmer(chat_id: int) -> str | None:
 def reset() -> None:
     with _lock:
         _save({"alerts": {}, "telegram": {}, "sessions": {}})
+
+
+def reset_farmer(farmer_id: str) -> None:
+    """Drop one farmer's alerts and chat session (half-finished /plan or /loan); keep the Telegram link."""
+    with _lock:
+        s = _load()
+        s["alerts"] = {k: a for k, a in s["alerts"].items() if a["farmer_id"] != farmer_id}
+        chat = s["telegram"].get(farmer_id)
+        if chat is not None:
+            s.setdefault("sessions", {}).pop(str(chat), None)
+        _save(s)

@@ -186,3 +186,38 @@ def test_several_unread_alerts_make_one_call(client, monkeypatch):
     assert len(calls) == 1
     c.post("/demo/unread-to-call?fid=F001")  # pressing the demo button again: nothing left unread, no new call
     assert len(calls) == 1
+
+
+def test_admin_key_locks_buttons_and_demo_routes(client, monkeypatch):
+    monkeypatch.setattr(config, "ADMIN_KEY", "k1")
+    for path in ("/farmers/F001/alert", "/farmers/F001/call", "/demo/unread-to-call?fid=F001", "/demo/reset"):
+        assert client.post(path).status_code == 401, path
+    assert client.post("/farmers", json={"name": "X", "phone": "+919999999999", "lat": 12, "lon": 76}).status_code == 401
+    assert client.post("/farmers/F001/alert", headers={"X-Admin-Key": "wrong"}).status_code == 401
+    assert client.post("/farmers/F001/alert?dry_run=true", headers={"X-Admin-Key": "k1"}).status_code == 200
+    assert client.get("/farmers/F001/view").status_code == 200       # reading the dashboard stays open
+
+
+def test_webhook_secret(client, monkeypatch):
+    monkeypatch.setattr(config, "TELEGRAM_WEBHOOK_SECRET", "s1")
+    assert client.post("/telegram/webhook", json=msg("/start")).status_code == 401
+    ok = client.post("/telegram/webhook", json=msg("/start"), headers={"X-Telegram-Bot-Api-Secret-Token": "s1"})
+    assert ok.status_code == 200
+
+
+def test_reset_one_farmer_keeps_signups_and_links(client):
+    from belesaala import registry, store
+    client.post("/telegram/webhook", json=msg(contact={"phone_number": "+910000000000", "user_id": 42}))
+    assert store.chat_farmer(42) == "F001"
+    client.post("/telegram/webhook", json=msg(chat=77, contact={"phone_number": "+919812345678", "user_id": 77}))
+    newcomer = store.chat_farmer(77)
+    assert newcomer and newcomer not in ("F001", "F002", "F003")
+    f = registry.get("F001"); f.cash_in_hand = 1; f.plans = f.plans[:1]; registry.save(f)    # drifted demo data
+    client.post("/farmers/F001/alert?dry_run=false")
+    assert client.post("/demo/reset?fid=F001").json() == {"ok": True, "reset": "F001"}
+    f = registry.get("F001")
+    assert f.cash_in_hand == 35000 and len(f.plans) == 2
+    assert store.chat_farmer(42) == "F001" and store.chat_farmer(77) == newcomer          # links kept
+    assert registry.get(newcomer) is not None                                             # sign-up kept
+    assert not [a for a in store.alerts() if a["farmer_id"] == "F001"]
+    assert client.post("/demo/reset?fid=F099").status_code == 404

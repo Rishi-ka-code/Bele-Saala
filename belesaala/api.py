@@ -9,6 +9,7 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.security import APIKeyHeader
 
 from belesaala import config, registry, store
 from belesaala.channels import intake, router, speech, telegram, voice
@@ -31,6 +32,18 @@ def _farmer(fid: str) -> Farmer:
     if not f:
         raise HTTPException(404, "farmer not found")
     return f
+
+
+_ADMIN_HEADER = APIKeyHeader(name="X-Admin-Key", auto_error=False)   # also gives /docs an "Authorize" button
+
+
+def _admin_key(x_admin_key: str | None = Depends(_ADMIN_HEADER)):
+    """Routes that send calls/messages or change data: the server is public, so require ADMIN_KEY when one is set."""
+    if config.ADMIN_KEY and x_admin_key != config.ADMIN_KEY:
+        raise HTTPException(401, "missing or wrong X-Admin-Key")
+
+
+ADMIN = [Depends(_admin_key)]
 
 
 def _today(d: str | None) -> dt.date:
@@ -101,7 +114,7 @@ def view(fid: str, lang: str | None = None, date: str | None = None):
 
 
 # ------------------------------------------------------------------ farmer data
-@app.post("/farmers")
+@app.post("/farmers", dependencies=ADMIN)
 def register(body: dict):
     """Register a farmer (FPO / field agent). Minimal: name, phone, lang, village, lat, lon, acres."""
     fid = registry.new_id()
@@ -118,7 +131,7 @@ def register(body: dict):
     return _public(registry.save(f))
 
 
-@app.post("/farmers/{fid}/plans")
+@app.post("/farmers/{fid}/plans", dependencies=ADMIN)
 def add_plan(fid: str, plan: dict):
     f = _farmer(fid)
     p = CropPlan(**plan)
@@ -127,7 +140,7 @@ def add_plan(fid: str, plan: dict):
     return {"saved": asdict(p), "advice": asdict(coach(p, f.plots[0])), "lines": plan_advice_lines(coach(p, f.plots[0]), p, f.lang)}
 
 
-@app.post("/farmers/{fid}/loans")
+@app.post("/farmers/{fid}/loans", dependencies=ADMIN)
 def add_loan(fid: str, loan: dict):
     f = _farmer(fid)
     f.loans.append(Loan(**loan))
@@ -143,10 +156,17 @@ def plan_check(fid: str, plan: dict):
     return {"advice": asdict(a), "lines": plan_advice_lines(a, p, f.lang)}
 
 
-@app.post("/demo/reset")
-def demo_reset():
+@app.post("/demo/reset", dependencies=ADMIN)
+def demo_reset(fid: str | None = None):
+    """With fid (e.g. F001): put that one demo farmer back to the seed data and clear only his alerts;
+    sign-ups and phone links stay. Without fid: wipe everything (all farmers, alerts and phone links)."""
+    if fid:
+        if not registry.reset_one(fid):
+            raise HTTPException(404, "not a demo farmer")
+        store.reset_farmer(fid)
+        return {"ok": True, "reset": fid}
     registry.reset_demo(); store.reset()
-    return {"ok": True}
+    return {"ok": True, "reset": "all"}
 
 
 # ------------------------------------------------------------------ alerts (n8n)
@@ -156,14 +176,14 @@ def _cron_key(x_cron_key: str | None = Header(default=None)):
         raise HTTPException(401, "missing or wrong X-Cron-Key")
 
 
-@app.post("/farmers/{fid}/alert")
+@app.post("/farmers/{fid}/alert", dependencies=ADMIN)
 def send_alert(fid: str, lang: str | None = None, date: str | None = None, dry_run: bool = False):
     f = _farmer(fid)
     res = analyse(f, _today(date))
     return router.deliver(f, "report", report_messages(f, res["forecasts"], res["report"], lang), facts(res), dry_run=dry_run)
 
 
-@app.post("/farmers/{fid}/call")
+@app.post("/farmers/{fid}/call", dependencies=ADMIN)
 def call_now(fid: str, date: str | None = None):
     f = _farmer(fid)
     res = analyse(f, _today(date))
@@ -210,12 +230,12 @@ def alerts():
     return sorted(store.alerts(), key=lambda a: -a["sent_at"])
 
 
-@app.post("/alerts/{aid}/ack")
+@app.post("/alerts/{aid}/ack", dependencies=ADMIN)
 def ack(aid: str):
     return store.update_alert(aid, acked=True) or {}
 
 
-@app.post("/demo/unread-to-call")
+@app.post("/demo/unread-to-call", dependencies=ADMIN)
 def demo_unread_to_call(fid: str = "F001"):
     """Live demo: pretend the latest chat alert has been unread for hours, then escalate now."""
     for a in store.alerts():
@@ -292,6 +312,8 @@ def _handle_text(chat: int, f: Farmer, text: str) -> str:
 
 @app.post("/telegram/webhook")
 async def telegram_webhook(req: Request):
+    if config.TELEGRAM_WEBHOOK_SECRET and req.headers.get("x-telegram-bot-api-secret-token") != config.TELEGRAM_WEBHOOK_SECRET:
+        raise HTTPException(401, "not from Telegram")
     upd = await req.json()
     if "callback_query" in upd:
         cq = upd["callback_query"]

@@ -23,10 +23,11 @@ Times are cumulative. Spoken lines are written at about 140 words a minute; prac
 
 ## Before you walk on (10 minutes before)
 
-- [ ] **Reset the demo:** open `https://16-178-148-109.sslip.io/docs` → `POST /demo/reset` → Execute. (Or ask Subhash's Claude to do it.)
-- [ ] **Link the phones again** (a reset clears links): on Subhash's iPhone open @belesaala_bot → `/start` → **Share phone number** → it says "✅ Ramesh". Do the same on the 2nd phone (Lakshmi) and 3rd phone (Suresh) if you will show them.
+- [ ] **Reset Ramesh:** open `https://16-178-148-109.sslip.io/docs` → **Authorize** (admin key) → `POST /demo/reset` → `fid` = `F001` → Execute. Phone links stay. (Or ask Subhash's Claude to do it.)
+- [ ] **Phones linked:** on Subhash's iPhone send `/report` to @belesaala_bot. If it asks for a phone number, tap **Share phone number** → it says "✅ Ramesh". Same on the 2nd phone (Lakshmi) and 3rd phone (Suresh) if you will show them.
+- [ ] **Admin key entered** on the demo laptop's dashboard: press **Send alert** once during the check; it asks for the key the first time and then remembers it.
 - [ ] **Dashboard** open on the laptop: `https://16-178-148-109.sslip.io/dashboard`, farmer **Ramesh**, "As of" **20 Sep 2025**, message language **ಕನ್ನಡ**. Zoom the browser so the Debt-Trap Meter and the year chart fit on one screen.
-- [ ] **Check Ramesh's meter shows 90, and 49 after the fixes.** If it shows anything else, the data has drifted: run `POST /demo/reset` again and re-link the phones.
+- [ ] **Check Ramesh's meter shows 90, and 49 after the fixes.** If it shows anything else, the data has drifted: run `POST /demo/reset?fid=F001` again. **Don't run `/plan` or `/loan` from Ramesh's phone after this check**: it saves a new plan and moves the meter.
 - [ ] **Deck** `docs/BELE-SAALA-pitch.pptx` open in **presenter mode on slide 1**, on the projector screen.
 - [ ] **Source link tested:** on slide 2, click the link you'll open live (NSO SAS 2019) once, so it's already loaded in a browser tab and you know it opens.
 - [ ] **Film** ready: `video/renders/same-harvest.mp4` (96 s), opened full screen and paused on the first frame; laptop sound goes to the hall speakers. Keep the old film `video/renders/bele-saala-pitch.mp4` (66 s) one click away as a backup.
@@ -179,7 +180,7 @@ Switch the farmer drop-down to **Lakshmi**, then **Suresh**. Click the **हि�
 | Venue Wi-Fi down | Switch to the `localhost:8000` tab. Every panel works offline with the same numbers. Skip 5c and 5d, and say: "On a live connection this goes to his phone; here's the message." Point at **What he hears**. |
 | Deck source links don't open (offline, or slow) | Don't wait. Read the figure aloud with its source: "NSO's Situation Assessment Survey, 2019: 50.2% of farm households are in debt." Move on. |
 | New film won't play | Play the backup `video/renders/bele-saala-pitch.mp4` (66 s; you gain 30 s, so speak a little slower). If neither plays, Subhash tells the story in three lines: "Ramesh had his best crop in five years. His loans were timed against his harvest, and in April, at Ugadi, the money ran out. Seen in September, one swap to his 0% cooperative loan would have saved about thirty-one thousand rupees." |
-| Ramesh's meter isn't 90 (or the fix isn't 49) | The demo data drifted. Before going on: `POST /demo/reset`, then re-link the phones. On stage: say "the numbers will match the film after a reset", and use the `localhost:8000` tab, which always starts clean. |
+| Ramesh's meter isn't 90 (or the fix isn't 49) | The demo data drifted. Before going on: `POST /demo/reset?fid=F001` (phones stay linked). On stage: say "the numbers will match the film after a reset", and use the `localhost:8000` tab, which always starts clean. |
 | The call doesn't ring within 20 s | "Calls go through a trial line, so let me show you what he hears." Point at **What he hears**, then move on to 5e. Don't press the button twice. |
 | The agent answers oddly | Rishi ends the call politely: "It's answering from his facts. Let me show you those." Move on. |
 | Telegram message doesn't arrive | Point at the **Sent to the farmer** panel, which shows the alert was created, then go to 5d. Don't press Send alert again. |

@@ -20,3 +20,5 @@ def no_external_services(monkeypatch):
     monkeypatch.setattr(config, "DEMO_PHONE_2", "+910000000002")
     monkeypatch.setattr(config, "DEMO_PHONE_3", "+910000000003")
     monkeypatch.setattr(config, "OPEN_SIGNUP", True)
+    monkeypatch.setattr(config, "ADMIN_KEY", "")
+    monkeypatch.setattr(config, "TELEGRAM_WEBHOOK_SECRET", "")
