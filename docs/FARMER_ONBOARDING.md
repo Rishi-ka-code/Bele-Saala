@@ -40,6 +40,8 @@ BELE-SAALA means "crop-loan". It is a free helper that watches your crop from sp
 - **Saves money on fertiliser.** It compares your planned bags with the soil-test dose. Buy only what the soil needs.
 - **Reminds you on time.** EMI due dates, sowing next month (with a short shopping list), and "rain is coming, spray before it".
 - **Answers your questions** in Kannada, Hindi or English: by text, by voice note, or on a phone call.
+- **Buy together, pay at delivery.** Join other farmers of your district to buy seed, tools or harvester hire at the wholesale price. You pay nothing in advance: you pay the wholesaler when the goods reach you.
+- **Keeps your to-do list** (EMI, sowing, spray before rain) and **remembers** what you told it, so you don't repeat yourself.
 - **Free for you.** Telegram messages cost you nothing extra (only your normal mobile data). Phone calls are paid by the service.
 
 > **Example: Ramesh** (a demo farmer, numbers for illustration)
@@ -166,9 +168,11 @@ In Kannada the same line reads: *ಎಚ್ಚರಿಕೆ: ಆಗಸ್ಟ್ �
 
 ### The phone call
 
-- A voice speaks in your language and reads the same report.
-- Then **you can ask questions**, for example *"ಯಾವ ಸಾಲ ಮೊದಲು?"* (Which loan first?) or *"How much will paddy bring?"*
-- It answers in 2 or 3 short sentences, only with your own numbers.
+- A voice greets you in your language and asks if it is a good time. If not, say when to call back.
+- It gives the same report **one point at a time**, and stops after each point so you can ask.
+- It **listens in your language** too. Ask anything, for example *"ಯಾವ ಸಾಲ ಮೊದಲು?"* (Which loan first?) or *"How much will paddy bring?"* You can interrupt it.
+- It answers in short sentences, only with your own numbers.
+- You can also tell it *"I paid the EMI"*, or ask to buy something together. It remembers what you say for next time.
 
 ### Reminders
 
@@ -186,6 +190,11 @@ In Kannada the same line reads: *ಎಚ್ಚರಿಕೆ: ಆಗಸ್ಟ್ �
 | **/report** | Your latest forecast and advice |
 | **/plan** | Enter or change your crop plan; get the soil-test dose and savings |
 | **/loan** | Add a loan, step by step |
+| **/market** | Group purchases for your crops, with **➕ Join** buttons and **🛒 Open market** |
+| **/tasks** | Your to-do list, with a **✅** button for each task |
+| **/done 2** | Marks task number 2 as done |
+| *"I want a sprayer"* / *"ಟಾರ್ಪಾಲಿನ್ ಬೇಕು"* / *"बीज चाहिए"* | Shows that group purchase; reply **YES** to join |
+| *"EMI paid"* / *"ಕಂತು ಕಟ್ಟಿದೆ"* / *"किस्त भर दी"* | Marks that task as done |
 | **Photo** of loan card / passbook | The bot reads the loan and asks you to confirm |
 | **/lang kn**, **/lang hi**, **/lang en** | Change language |
 | **📎 → Location** | Save your farm location |
@@ -197,27 +206,71 @@ In Kannada the same line reads: *ಎಚ್ಚರಿಕೆ: ಆಗಸ್ಟ್ �
 
 The dashboard is used by the field agent or FPO, **not by you**. For each farmer it shows: the **Debt-Trap Meter**, **the year ahead** (money month by month), **what changes** if you follow the fixes, **crop health from space**, your **loans** and **plot**, **what you hear** (the message in your language) and the **alerts sent** to you. Your phone number is shown masked (for example `+91•••••••10`).
 
-## 6. How long and how often
+## 6. Buy together, tasks and memory
+
+*ಒಟ್ಟಾಗಿ ಖರೀದಿ, ಕೆಲಸಗಳು ಮತ್ತು ನೆನಪು*
+
+### Buy together: how it works
+
+1. **BELE-SAALA knows what you will need** from your crop plan. For example: paddy harvest in December → combine harvester hire and a tarpaulin to dry the grain.
+2. **Farmers of your district who need the same thing in the same month form a group.** Each group has a target (the wholesaler's minimum order).
+3. **You join with your quantity.** You see the group price, the shop price, how full the group is, your saving and the last date to join.
+4. **When the group reaches the target, the order goes straight to the wholesaler.** You get a message: keep your amount ready.
+5. **The wholesaler delivers and you pay him then**, in cash or UPI. He marks you as paid on his delivery sheet, and you get a 🧾 receipt on Telegram.
+
+> **The promise:** nothing to pay now. You pay only when the goods reach you. BELE-SAALA never takes or holds your money. Never pay anyone in advance in BELE-SAALA's name.
+
+> **Example: Ramesh** (demo numbers)
+>
+> 13 farmers in Mysuru district had booked 28.5 of the 30 acres the harvester hiring centre needs. Ramesh joins with his 1.5 acres of paddy, and the group is full. Alone he pays ₹3,000 an acre; together ₹2,300. He saves **₹1,050** and pays **₹3,450** to the hiring centre when the machine comes.
+
+**What you can buy together today:** certified paddy seed, ragi seed, hybrid maize seed, zinc sulphate, a battery sprayer, a tarpaulin (drying sheet), and combine harvester hire. **Urea, DAP and potash are not in the market:** their price is fixed by the government, so a group cannot get them cheaper. BELE-SAALA saves you money on them by telling you how many bags you really need.
+
+*Prices shown today are sample prices. Your FPO puts in the real prices from its wholesaler.*
+
+### On each door
+
+| | Telegram chat | Market app (inside Telegram) | Phone call |
+|---|---|---|---|
+| **See the groups** | Send **/market**. Or just say what you need: *"I want a sprayer"*, *"ಟಾರ್ಪಾಲಿನ್ ಬೇಕು"*, *"बीज चाहिए"* (text or voice note). After **/report** or **/plan** the bot also offers what you will need. | In **/market**, tap **🛒 Open market**. One card per group: price, how full, your saving. | Ask: *"Can I get harvester hire cheaper?"* The voice reads out the groups. |
+| **Join** | Tap **➕ Join**, or reply **YES** (or a number of kg/acres) to an offer | Set the quantity with **Less / More**, then tap **Join**. **Leave** works until the order goes out. | Say *"yes, join"*. It joins you and tells you the amount. |
+| **Your tasks** | **/tasks**, then **✅** under a task, or **/done 2**, or just say *"EMI paid"* | **My tasks**, tap **✅ Done** | Say *"I paid the EMI"*. It marks it done. |
+| **What it remembers** | Every message you send | **My updates** shows your recent updates | The voice already knows your updates, tasks and groups |
+
+**Notes for field agents**
+
+- The market app opens only from the BELE-SAALA bot, after the farmer has shared his own phone number (it checks who he is through Telegram; no password).
+- The **"pay the wholesaler"** task cannot be closed by the farmer. The wholesaler closes it when he marks the payment.
+- Reminders become tasks and are **sent once**: EMI and sowing once a month, rain once a day. No repeats.
+- A farmer without a smartphone can still join a group by phone call, or through the FPO's paper register.
+
+### What BELE-SAALA remembers
+
+Every chat message and voice note, notes from calls, tasks done, groups joined and payments at delivery are saved for that farmer. The last few go into the next chat answer or call, so he doesn't have to repeat himself. Only BELE-SAALA uses this, to answer him.
+
+## 7. How long and how often
 
 *ಎಷ್ಟು ಕಾಲ, ಎಷ್ಟು ಬಾರಿ*
 
 1. **Use it all season, every season.** The forecast gets better as new satellite photos and mandi prices arrive.
 2. **Reports:** a morning check runs every day (being switched on now). You get a report when your meter is not "safe".
-3. **Reminders** come before due dates, before sowing, and before rain.
+3. **Reminders** come before due dates, before sowing, and before rain. Each one is sent once and stays in **/tasks** until you mark it done.
 4. **Keep it up to date.** When a loan is paid, a new loan is taken, or your crop changes, send **/loan** or **/plan** again, or tell your field agent.
 5. **You can stop any time.** There is no stop command in the bot yet. **Ask your field agent** to remove you or stop calls. You can also block the bot in Telegram to stop messages.
 
-## 7. Privacy and safety
+## 8. Privacy and safety
 
 *ಗೌಪ್ಯತೆ ಮತ್ತು ಸುರಕ್ಷತೆ*
 
 - **Only your own number links your chat.** A forwarded contact card is refused.
 - **Your phone number is masked** on the dashboard and in the open API.
 - **Calls only with your consent.** Tell your field agent if you do not want calls.
+- **No money through BELE-SAALA.** In Buy together you pay only the wholesaler, at delivery. The wholesaler sees only your name, village, phone, quantity and amount, for his own order.
+- **The market app checks it is you** through Telegram. Nobody else can open your market.
 - **The AI never makes up numbers.** All money figures are calculated by the system from your data. The AI only explains them.
 - **You are not alone.** If you feel hopeless, call **Tele-MANAS 14416** (free, any time). *ನಿಮಗೆ ನಿರಾಶೆ ಎನಿಸಿದರೆ 14416 ಗೆ ಕರೆ ಮಾಡಿ.*
 
-## 8. Questions and answers
+## 9. Questions and answers
 
 *ಪ್ರಶ್ನೆಗಳು ಮತ್ತು ಉತ್ತರಗಳು*
 
@@ -238,6 +291,18 @@ No. BELE-SAALA does not send anything to your lender. Only you and your field ag
 
 **I don't understand the advice. What do I do?**
 Ask the bot in your own words, by text or voice note, or wait for the call and ask there. Or visit your field agent with the message.
+
+**Do I have to pay to join a group purchase?**
+No. You pay the wholesaler only when the goods reach you, in cash or UPI. You get a receipt on Telegram.
+
+**What if I change my mind?**
+You can tap **Leave** in the market app until the group is full. After the order has gone to the wholesaler, talk to your FPO.
+
+**What if the group never gets full?**
+Then no order is placed and you pay nothing.
+
+**Why can't I buy urea or DAP together?**
+Their price is fixed by the government, so a group cannot get them cheaper. BELE-SAALA saves you money by telling you how many bags you need.
 
 **What if my crop is not paddy, sugarcane, ragi or maize?**
 Today the crop plan supports these four crops. Your field agent can still record your loans and household money.
