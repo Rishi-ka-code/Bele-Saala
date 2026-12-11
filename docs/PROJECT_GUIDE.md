@@ -16,26 +16,27 @@ BELE-SAALA ("crop-loan" in Kannada) is an AI farm-and-money advisor for small fa
 |---|---|---|
 | **Farmer** (small or marginal, 1 to 5 acres, often with informal loans) | **Telegram bot @belesaala_bot**, the **market Mini App** inside Telegram, or a **normal phone call**. No app to install. | Gets his report and reminders; asks questions by text or voice note; adds his crop plan (`/plan`) and loans (`/loan`, or a photo of the loan card); shares his farm location; joins group purchases (`/market`) and ticks off tasks (`/tasks`). A farmer with no smartphone just answers the call. |
 | **Wholesaler** (seed and input dealer, equipment dealer, custom hiring centre) | A private **delivery sheet** link (`/deliver/<token>`), sent when a group fills | Delivers to each farmer, collects at delivery (cash or UPI), taps **Paid cash**, **Paid UPI** or **Not taken**. |
-| **Field agent / FPO / Raitha Samparka Kendra staff** | **Dashboard** (`/dashboard`), the API (`/docs`), `GET /pools`, and the FPO's Telegram chat | Registers farmers (`POST /farmers`), sees each farmer's meter, year ahead, crop health and fixes; sends an alert or places a call; opens a farmer's market (**🛒 Farmer's market**); sees every group purchase and is told when one fills or is paid. |
-| **Our team (admin)** | Dashboard demo buttons, API docs, n8n (being set up), AWS, GitHub | Resets the demo, triggers alerts and calls, deploys. |
+| **Field agent / FPO / Raitha Samparka Kendra staff** | **Registration page** (`/onboard`), **FPO register** (`/fpo`), **Dashboard** (`/dashboard`), `GET /pools`, the API (`/docs`) | Registers a farmer in one form, with his field traced on the satellite map (`/onboard`); sees every farmer, every field on one map coloured by risk, costly loans, group buys and a live activity feed (`/fpo`); sees each farmer's meter, year ahead, crop health and fixes; sends an alert or places a call; opens a farmer's market; deletes test farmers. |
+| **Our team (admin)** | Dashboard demo buttons, API docs, n8n (two active schedules), AWS, GitHub | Resets the demo, triggers alerts and calls, edits the schedules, deploys. |
 | **Judges** | Dashboard on the projector, phone on speaker, and the bot on their own phones (self sign-up) | See the full loop live. |
 
-**The three "doors":** (1) the **Telegram chat**, (2) the **Telegram Mini App** (the market, his tasks and his updates), (3) the **AI phone call**. Everything works on every door and lands in the same memory. A report goes to Telegram if the farmer's chat is linked. If he doesn't press ✅ within `ESCALATE_AFTER_MIN` minutes (120), a 15-minute check turns it into an AI call. A farmer without Telegram gets the call directly. *Status: the check is built (`/alerts/escalate`); running it every 15 minutes with n8n is in progress, so today it is triggered from the dashboard.*
+**The three "doors":** (1) the **Telegram chat**, (2) the **Telegram Mini App** (the market, his tasks and his updates), (3) the **AI phone call**. Everything works on every door and lands in the same memory. A report goes to Telegram if the farmer's chat is linked. If he doesn't press ✅ within `ESCALATE_AFTER_MIN` minutes (120), a 15-minute check turns it into an AI call. A farmer without Telegram gets the call directly. *Status: live. n8n runs the daily report at 07:00 IST and the unread check every 15 minutes (§9).*
 
 ## 3. Start here (new teammate)
 
 1. **Live system**
-   - Dashboard: https://16-178-148-109.sslip.io/dashboard
-   - API docs: https://16-178-148-109.sslip.io/docs
+   - Main address: https://khaosplus.xyz (backup, same server: https://16-178-148-109.sslip.io; the Telegram webhook, n8n and the ElevenLabs tools use the backup address)
+   - Dashboard: https://khaosplus.xyz/dashboard · API docs: https://khaosplus.xyz/docs
+   - Register a farmer (field agent): https://khaosplus.xyz/onboard · FPO register: https://khaosplus.xyz/fpo · Yield-model metrics: https://khaosplus.xyz/model
    - Bot: @belesaala_bot on Telegram
-   - Farmer's market (Mini App): `/market` in the bot → **🛒 Open market**; in a browser `https://16-178-148-109.sslip.io/app?fid=F001` (demo farmers only); also served on `market.16-178-148-109.sslip.io`
-   - Pitch film: `video/renders/same-harvest-together.mp4` (the "together" cut, 2:04; its new act at 1:25 to 1:53 shows the market, memory and payment at delivery); backup `video/renders/same-harvest.mp4` ("Same Harvest. Different Year.", 96 s)
-   - Pitch deck: [`BELE-SAALA-pitch.pptx`](BELE-SAALA-pitch.pptx) (11 slides, slide 6 is Buy together; sources in [`deck-sources.md`](deck-sources.md)), used with [`demo-script.md`](demo-script.md) (9-minute pitch); hard questions in [`judge-qa.md`](judge-qa.md)
+   - Farmer's market (Mini App): `/market` in the bot → **🛒 Open market**; in a browser https://khaosplus.xyz/app?fid=F001 (demo farmers only); its own address https://market.khaosplus.xyz
+   - Pitch film: `video/renders/same-harvest.mp4` ("Same harvest. Different year.", 96 s). Don't use `same-harvest-together.mp4`: it still shows the old harvester numbers.
+   - Pitch deck: [`BELE-SAALA-pitch.pptx`](BELE-SAALA-pitch.pptx) (12 slides; slide 6 Buy together, slide 10 real data and the yield model; sources in [`deck-sources.md`](deck-sources.md)), used with [`demo-script.md`](demo-script.md) (strict 7-minute pitch); hard questions in [`judge-qa.md`](judge-qa.md)
 2. **Run it on a laptop** (no keys needed; everything falls back to demo data):
    ```bash
    python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
    .venv/bin/uvicorn belesaala.api:app --reload      # http://localhost:8000/dashboard
-   .venv/bin/python -m pytest -q                     # 50 tests, no network calls
+   .venv/bin/python -m pytest -q                     # 74 tests, no network calls
    ```
 3. **Read in this order:**
    - [`README.md`](../README.md)
@@ -53,10 +54,11 @@ BELE-SAALA ("crop-loan" in Kannada) is an AI farm-and-money advisor for small fa
  Sentinel-2 ───► │ satellite.py  NDVI of the plot (Earth Engine)
  Agmarknet  ───► │ mandi.py      mandi price range (data.gov.in)
  Open-Meteo ───► │ weather.py    rain (rainfed penalty, spray reminders)
+ DES + NASA ───► │ yield_model.json  district yield prior (trained in ml/)
                  └──────────────────┬──────────────────────┘
                                     ▼
    ┌─────────── ENGINES (pure Python, deterministic) ───────────┐
-   │ forecast.py   health index → yield range → income P10/50/90 │
+   │ forecast.py   district prior × health → income P10/50/90    │
    │ plan_coach.py soil-card fertiliser dose, seed rate, selling │
    │ cashflow.py   12-month cash sim × 3 scenarios → Debt-Trap   │
    │               Meter → fixes → re-simulation                 │
@@ -78,18 +80,24 @@ BELE-SAALA ("crop-loan" in Kannada) is an AI farm-and-money advisor for small fa
    │ tasks.py  to-do list (reminders sent once)  ·  db.py memory log  │
    │ wholesaler delivery sheet  ·  FPO view /pools                    │
    └──────────────────────────────────────────────────────────────────┘
-        ▲ schedules (IN PROGRESS): n8n cloud → /alerts/daily, /reminders/run (7 AM), /alerts/escalate (every 15 min)
+   ┌──── ONBOARDING + FPO ────────────────────────────────────────────┐
+   │ /onboard  field agent: farmer, field traced on satellite map,    │
+   │           soil card, plan, loans, consent → registered at once   │
+   │ Telegram  sign-up → GPS location button or map Mini App          │
+   │ /fpo      every farmer + field on one map, meters, live feed     │
+   └──────────────────────────────────────────────────────────────────┘
+        ▲ schedules (LIVE): n8n → daily 07:00 IST + every 15 min (§9)
 ```
 
-Everything runs in **one FastAPI server** (`belesaala/api.py`) on AWS EC2, behind Caddy for HTTPS. Caddy also serves `market.<DOMAIN>`, which answers only the Mini App (`/app`) and the delivery sheet (`/deliver/…`).
+Everything runs in **one FastAPI server** (`belesaala/api.py`) on AWS EC2, behind Caddy for HTTPS, at `khaosplus.xyz` (and the backup sslip.io address). Caddy also serves `market.khaosplus.xyz` (and `market.<DOMAIN>`), which answers only the Mini App (`/app`) and the delivery sheet (`/deliver/…`).
 
 ## 5. The prediction algorithm, step by step
 
-All the code is in `belesaala/engines/`. Reference numbers (yields, prices, fertiliser doses) are in `belesaala/data/crops.py`, the only place to change them. The worked example uses Ramesh (demo farmer F001) as of 20 Sep 2025.
+All the code is in `belesaala/engines/`. Reference numbers (fixed yields, prices, fertiliser doses) are in `belesaala/data/crops.py`; the trained district yields are in `belesaala/data/yield_model.json`. The worked example uses Ramesh (demo farmer F001) as of 20 Sep 2025, so it uses the fixed constants; registered farmers use the district model (Step 3).
 
 ### Step 1: See (crop health from space): `sources/satellite.py`
 
-1. Take the plot boundary. If we only have a GPS pin, draw a square of the plot's area around it.
+1. Take the plot boundary: traced on the satellite map by a field agent (`/onboard`) or by the farmer in Telegram (`/app/field`). If we only have a GPS pin, draw a square of the plot's area around it.
 2. From Google Earth Engine, read **Sentinel-2 surface reflectance** (`COPERNICUS/S2_SR_HARMONIZED`) for the plot, from sowing date to today.
 3. For each image:
    - Mask cloud, cloud shadow and cirrus using the scene-classification band (SCL classes 3, 8, 9, 10).
@@ -128,17 +136,23 @@ Here `L` is the season length in days and `peak` is the crop's peak NDVI, for ex
 multiplier = 1 + 1.6 × (health_index − 1)        # 10% below normal NDVI → about 16% less yield
 if rainfed and season rain < 60% of normal: multiplier −= 0.10
 multiplier is kept between 0.35 and 1.12
-yield (bad, likely, good) = reference yield per acre (bad, likely, good) × multiplier × acres
+yield (bad, likely, good) = starting yield per acre (bad, likely, good) × multiplier × acres
 ```
 
-Reference yields per acre (from `crops.py`, marked VERIFY):
+**Starting yield per acre.** Registered farmers: the **district yield model** (`engines/yield_model.py`) for his district, crop and season. Demo farmers, or a district/crop the model doesn't know: the fixed constants in `crops.py`.
 
-| Crop | Bad / likely / good, quintals per acre |
-|---|---|
-| Paddy | 14 / 22 / 28 |
-| Sugarcane | 300 / 400 / 500 |
-| Ragi | 6 / 10 / 14 |
-| Maize | 15 / 22 / 30 |
+| Crop | Fixed constants (demo farmers), bad / likely / good q/acre | District model, Mysuru, likely q/acre |
+|---|---|---|
+| Paddy | 14 / 22 / 28 | 18.9 (kharif) |
+| Sugarcane | 300 / 400 / 500 | 474 |
+| Ragi | 6 / 10 / 14 | 6.5 |
+| Maize | 15 / 22 / 30 | 13.9 |
+
+**The district yield model** (trained in `vvce_hackathon/ml/`, metrics at `/model`):
+- Data: DES district crop statistics for Karnataka, 1998-2010 and 2021-23, 2,324 rows (rice → paddy × 1.5, ragi, maize, sugarcane), plus NASA POWER rain and temperature for 31 districts.
+- Validation: **forward in time, never a random split**. Real test: train on 1998-2009, predict 2021-23. Error (MAPE, all crops): **district 3-year average 19.1%** (shipped), gradient boosting 23.0%, long-run mean + trend 27.9%. About **14%** when last year's data exists (2022-23).
+- The gradient-boosting model lost on the real test, so the simple district average ships. The bad / good-year band covered 73-86% of real outcomes.
+- Caveats: milled rice converted to paddy (× 1.5); no district data 2010-2020; it is a district average, not a plot forecast, which is why his own satellite health and rain adjust it.
 
 ### Step 4: Price range
 
@@ -224,14 +238,16 @@ After the fixes: **no shortfall, meter 90 → 49 (watch).**
 
 ### Demo farmers vs real farmers
 
-| | Ramesh (F001) | Lakshmi (F002) | Suresh (F003) | Anyone who signs up |
+| | Ramesh (F001) | Lakshmi (F002) | Suresh (F003) | Anyone who registers |
 |---|---|---|---|---|
 | Language | Kannada | Hindi | English | His choice |
 | Story | Trap (90 → 49) | Watch (59 → 53) | Safe (14) | Real |
-| Satellite data | Scripted | Scripted | Scripted | **Live Sentinel-2** |
-| Mandi prices | MSP | MSP | MSP | **Live Agmarknet** |
+| Assessed on | 20 Sep 2025 (fixed) | 20 Sep 2025 | 20 Sep 2025 | **Today's real date** |
+| Satellite data | Scripted | Scripted | Scripted | **Live Sentinel-2 of his traced field** |
+| Mandi prices | MSP | MSP | MSP | **Live Agmarknet** (MSP fallback) |
+| Starting yield | Fixed constants | Fixed constants | Fixed constants | **District yield model** |
 
-Demo farmers have `live_data = false`, so the story always matches the film. Real farmers have `live_data = true`.
+Demo farmers have `live_data = false`, so the story always matches the film. Real farmers have `live_data = true`. A farmer who hasn't finished sign-up (no crop yet) is skipped by the daily report and nudged to send `/plan` instead.
 
 ## 6. Which key powers what
 
@@ -249,18 +265,20 @@ All keys live in `.env` (and the Earth Engine key file in `secrets/`). Every one
 | `GEE_PROJECT` + `secrets/gee-key.json` | Google Earth Engine (non-commercial, free tier) via a service account | Real Sentinel-2 NDVI for real farmers | `sources/satellite.py` | Synthetic crop-health curve |
 | `DATA_GOV_API_KEY` | data.gov.in, Agmarknet daily prices | Live mandi prices for real farmers | `sources/mandi.py` | MSP/FRP price ranges |
 | *(no key)* | Open-Meteo | Rain: rainfed yield penalty, spray-before-rain reminders | `sources/weather.py` | n/a |
-| `ADMIN_KEY` | Our own shared secret | Sent as `X-Admin-Key` for the routes that send messages, place calls or change data (alert, call, unread-to-call, reset, register, plans, loans, ack, `GET /pools`). The dashboard asks for it once. **Not set on the server yet (11 Dec).** | `api.py` (`_admin_key`) | Those routes are open to anyone |
-| `TELEGRAM_WEBHOOK_SECRET` | Our own shared secret, given to Telegram by `set_webhook` | Telegram sends it on every update; other callers of `/telegram/webhook` are refused. **Not set on the server yet (11 Dec).** Re-run `set_webhook` after setting it. | `api.py`, `channels/telegram.py` | Anyone can post fake updates to the webhook |
+| `ADMIN_KEY` | Our own shared secret | Sent as `X-Admin-Key` for the routes that send messages, place calls or change data (alert, call, unread-to-call, reset, register, `/onboard`, delete, plans, loans, ack) and for the FPO data (`/registry`, `/activity`, `GET /pools`). The pages ask for it once. **Not set on purpose for the judging, so judges can open everything.** | `api.py` (`_admin_key`) | Those routes are open to anyone |
+| `TELEGRAM_WEBHOOK_SECRET` | Our own shared secret, given to Telegram by `set_webhook` | Telegram sends it on every update; other callers of `/telegram/webhook` are refused. **Not set yet.** Re-run `set_webhook` after setting it. | `api.py`, `channels/telegram.py` | Anyone can post fake updates to the webhook |
 | `SUPPLIER_CHAT_ID` | Telegram chat of the demo wholesaler | Gets each full group's order with the delivery-sheet link | `sangha.py` | Order printed in the server log; the FPO chat gets the link |
 | `COORDINATOR_CHAT_ID` | Telegram chat of the FPO / sangha leader | Told when someone joins, a group fills, a farmer pays or refuses | `sangha.py` | Printed in the server log |
 | `MARKET_URL` | e.g. `https://market.<DOMAIN>/app` | The bot's **🛒 Open market** button (Mini Apps need https) | `sangha.py` | `PUBLIC_URL/app` |
 | `APP_BROWSER_DEMO` | Setting (`true`) | `/app?fid=F001` opens a demo farmer's market in a plain browser (the dashboard link uses it) | `api.py` | `false`: browser needs the admin key |
 | `DB_FILE` | Path | SQLite file for memory, tasks and pools | `db.py` | `var/belesaala.db` |
-| `CRON_KEY` | Our own shared secret | n8n must send it as the `X-Cron-Key` header to `/alerts/daily`, `/reminders/run` and `/alerts/escalate`. Without it, anyone could trigger mass messages or calls. | `api.py` (`_cron_key`) | If unset, the endpoints are open (local testing only) |
+| `CRON_KEY` | Our own shared secret | n8n sends it as the `X-Cron-Key` header to `/alerts/daily`, `/reminders/run` and `/alerts/escalate`. Without it, anyone could trigger mass messages or calls. | `api.py` (`_cron_key`) | If unset, the endpoints are open (local testing only) |
+| `N8N_WEBHOOK_URL`, `N8N_WEBHOOK_KEY` | Optional n8n Webhook node | Every event (registered, joined, ordered, paid) is also POSTed there. **Not used today**: the `/fpo` page is the FPO's feed. | `hooks.py` | Events stay in the database and on `/fpo` |
+| `TELEGRAM_BOT_USERNAME` | Setting (`belesaala_bot`) | The `t.me/…` link shown after registering on `/onboard` | `config.py` | `belesaala_bot` |
 | `ESCALATE_AFTER_MIN` | Setting (120) | Minutes an alert may stay unread before it becomes a call | `channels/router.py` | Default 120 |
 | `DEMO_PHONE`, `DEMO_PHONE_2`, `DEMO_PHONE_3` | Phone numbers of Ramesh, Lakshmi and Suresh | Sharing that number in Telegram links to the farmer; the AI call rings it | `data/demo.py`, `config.py` | Placeholders `+910000000000`, `…02`, `…03` |
 | `OPEN_SIGNUP` | Setting (`true`) | Unknown numbers can register themselves in Telegram | `api.py`, `channels/intake.py` | `false` = "not registered" |
-| `DOMAIN`, `PUBLIC_URL` | The server's address (`<ip-with-dashes>.sslip.io`) | Caddy HTTPS certificate; Telegram webhook URL | `docker-compose.yml`, `deploy/Caddyfile` | Server only |
+| `DOMAIN`, `PUBLIC_URL` | The server's backup address (`<ip-with-dashes>.sslip.io`); `khaosplus.xyz` is added in the Caddyfile | Caddy HTTPS certificate; Telegram webhook URL, delivery-sheet and field-map links | `docker-compose.yml`, `deploy/Caddyfile` | Server only |
 
 **Outside `.env`:**
 - The `EC2_HOST` and `EC2_SSH_KEY` GitHub secrets, which let GitHub Actions deploy.
@@ -271,13 +289,14 @@ All keys live in `.env` (and the Earth Engine key file in `secrets/`). Every one
 
 | He sends | What happens |
 |---|---|
-| `/start` then **Share phone number** | Links his chat to his farmer record. Only his *own* number is accepted, not a forwarded contact. An unknown number starts **sign-up**: language → village → acres → monthly spending → other income → cash in hand → crop plan. |
+| `/start` then **Share phone number** | Links his chat to his farmer record. Only his *own* number is accepted, not a forwarded contact. An unknown number starts **sign-up**: language → village → acres → monthly spending → other income → cash in hand → **his field** (📍 GPS button or 🗺️ map) → crop plan. |
 | `/report` | His forecast, shortfall warning and fixes, in his language |
 | `/plan` | Step-by-step crop plan (crop, acres, sowing month, urea/DAP/potash bags, seed, costs) → fertiliser and seed advice with the rupee saving |
 | `/loan` | Step-by-step loan entry (lender, amount, interest, repayment type, EMI or due month) |
 | A **photo** of a loan card | OCR reads the lender, amount, rate and EMI, then asks him to confirm |
 | A **voice note** | Turned into text with ElevenLabs Scribe, then answered |
-| 📍 **Location** | Saves his farm's GPS, so the satellite looks at his plot |
+| `/field` (or `/location`) | Asks for his field again: **📍 Send my field location** (Telegram's GPS button, phone app only) or **🗺️ Mark my field on the map** (Mini App `/app/field`: tap the corners → boundary and acres saved). **Later** skips it. |
+| 📍 **Location** (any time) | Saves his field's GPS pin, so the satellite looks at his plot |
 | `/lang kn`, `/lang hi`, `/lang en` | Changes his language |
 | `/market` | Group purchases for his crops, each with ➕ **Join**, plus **🛒 Open market** (the Mini App) |
 | `/tasks`, `/done 2` | His to-do list with ✅ buttons; `/done N` closes task N |
@@ -298,23 +317,23 @@ All keys live in `.env` (and the Earth Engine key file in `secrets/`). Every one
 
 **Nobody pays in advance, and BELE-SAALA never handles money.**
 
-**Items** (`data/catalog.py`; demo prices, marked VERIFY):
+**Items** (`data/catalog.py`): real retail (alone) vs bulk B2B (together) listings seen on 11 Dec 2026; each card shows its source, and the full URLs are in `vvce_hackathon/data/pool_prices.csv`. Bulk listings often exclude GST and freight, so the real saving can be a little smaller.
 
-| Item | Alone | Together | Minimum order | For |
-|---|---|---|---|---|
-| Certified paddy seed | ₹60 / kg | ₹46 / kg | 500 kg | paddy, sowing |
-| Ragi seed (GPU-28) | ₹90 / kg | ₹70 / kg | 100 kg | ragi, sowing |
-| Hybrid maize seed | ₹380 / kg | ₹300 / kg | 150 kg | maize, sowing |
-| Zinc sulphate | ₹75 / kg | ₹55 / kg | 300 kg | paddy, sowing |
-| Battery sprayer | ₹3,800 | ₹2,900 | 10 pieces | paddy, ragi, maize, sowing |
-| Tarpaulin (drying sheet) | ₹2,600 | ₹1,950 | 25 pieces | paddy, ragi, maize, harvest |
-| Combine harvester hire | ₹3,000 / acre | ₹2,300 / acre | 30 acres | paddy, ragi, harvest |
+| Item | Alone | Together | Minimum order | For | Source |
+|---|---|---|---|---|---|
+| Certified paddy seed | ₹61 / kg | ₹40 / kg | 200 kg | paddy, sowing | NSC retail packs; IndiaMART / TradeIndia traders |
+| Ragi seed (GPU-28) | ₹90 / kg | ₹70 / kg | 100 kg | ragi, sowing | **Demo**: no reliable certified price online |
+| Hybrid maize seed (DKC-9144) | ₹460 / kg | ₹407 / kg | 20 kg | maize, sowing | KisanShop, AgriBegri |
+| Zinc sulphate 33% | ₹159 / kg | ₹105 / kg | 250 kg | paddy, sowing | KisanShop, Kemfree; IndiaMART median |
+| Battery sprayer, 16 L | ₹2,749 | ₹1,670 | 20 pieces | paddy, ragi, maize, sowing | Moglix; IndiaMART median |
+| Tarpaulin 24 × 18 ft | ₹2,159 | ₹1,605 | 10 pieces | paddy, ragi, maize, harvest | BigHaat; IndiaMART |
+| Combine harvester hire | ₹2,500 / acre | ₹2,000 / acre | 20 acres | paddy, ragi, harvest | Mandya district-fixed hire rates 2024-25, about 1 hour an acre |
 
 **Urea, DAP and MOP are not pooled:** they sell at a fixed MRP, so a group gets no discount. The plan coach saves on them by advising fewer bags.
 
 **Wholesalers** (demo names): a Mysuru seed and input wholesaler (seeds, zinc), a Mysuru farm equipment wholesaler (sprayer, tarpaulin), a custom hiring centre (harvester).
 
-**The demo pool:** combine harvester hire, Mysuru, December 2025. 13 farmers from the FPO's paper register have booked 28.5 of 30 acres (`DEMO_POOL_SEED`). Ramesh's 1.5 acres of paddy fill it: ₹3,000 → ₹2,300 an acre, he **saves ₹1,050** and **pays ₹3,450 at delivery**. `POST /demo/reset?fid=F001` takes him out again and reopens the pool. Prices are indicative.
+**The demo pool:** combine harvester hire, Mysuru, December 2025. 9 farmers from the FPO's paper register have booked 18.5 of 20 acres (`DEMO_POOL_SEED`). Ramesh's 1.5 acres of paddy fill it: 20/20 → order to the wholesaler at ₹2,000 instead of ₹2,500 an acre; he **saves ₹750** (1.5 × ₹500) and **pays ₹3,000 at delivery**, cash or UPI. The tarpaulin pool stands at 6 of 10. `POST /demo/reset?fid=F001` takes him out again and gives the demo pools back. The delivery-sheet link is in `GET /pools` (field `sheet`), because no wholesaler chat is set.
 
 ### The three doors
 
@@ -355,18 +374,24 @@ Farmers, alerts, Telegram links and chat sessions stay in JSON (`farmers.json`, 
 | `GET /app/me`, `POST /app/pools/{pid}/join`, `POST /app/pools/{pid}/leave`, `POST /app/tasks/{tid}/done` | Mini App | Telegram initData (or `?fid=` demo / admin key) |
 | `GET /deliver/{token}`, `GET /deliver/{token}/sheet`, `POST /deliver/{token}/rows/{fid}` | Wholesaler | The private token in the link |
 | `GET /pools` | FPO: every pool, members, `sheet` link once ordered | `X-Admin-Key` (when set) |
+| `GET /onboard`, `GET /onboard/options`, `POST /onboard` | Field-agent registration page and its one-step registration | `POST` needs `X-Admin-Key` (when set) |
+| `GET /fpo`, `GET /registry`, `GET /activity`, `DELETE /farmers/{id}` | FPO register page, its farmer list, its activity feed, delete a test farmer (not F001-F003) | Data routes need `X-Admin-Key` (when set) |
+| `GET /app/field`, `GET /app/field/data`, `POST /app/field` | Telegram Mini App to trace his field | Telegram initData |
+| `GET /model` | Yield-model metrics, data sources, training date (JSON) | none |
 | `POST /voice/tools/market`, `/join`, `/task_done`, `/note` | ElevenLabs agent | none |
 
-## 9. Schedules (n8n cloud): in progress
+## 9. Schedules (n8n): live
 
-**Status:** the three endpoints are built, protected by `CRON_KEY`, and live on the server. The two n8n workflow files are in `n8n/`. They are **not switched on yet**: until they are, the same actions are triggered from the dashboard (**Send alert**, **Simulate unread alert → auto-call**).
+**Status:** two schedules are **active** on Subhash's n8n Pro and call the server with the `X-Cron-Key` header. The server decides who gets what and sends it; n8n is the visible, editable clock with an execution log. The dashboard buttons (**Send alert**, **Simulate unread alert → auto-call**) still do the same by hand for the demo.
 
 | Workflow | When | Calls | Does |
 |---|---|---|---|
-| `n8n/daily_alerts.json` | Every day, 7 AM | `POST /alerts/daily`, `POST /reminders/run` | Report to every farmer whose meter isn't "safe"; EMI, sowing (with a soil-test shopping list) and spray-before-rain reminders, each sent once as a task |
-| `n8n/unread_to_call.json` | Every 15 min | `POST /alerts/escalate` | Telegram alerts unread for over 120 min become AI calls |
+| `n8n/daily_alerts.json` | Every day, 07:00 IST | `POST /alerts/daily`, `POST /reminders/run` | Report to every farmer whose meter isn't "safe" (Telegram, or an AI call if he has no Telegram; unfinished sign-ups are skipped); EMI, sowing (with a soil-test shopping list) and spray-before-rain reminders, each sent once as a task |
+| `n8n/unread_to_call.json` | Every 15 min | `POST /alerts/escalate` | A Telegram alert unopened for 2 hours becomes an ElevenLabs AI call: one per farmer, only with his call consent |
 
-All three send `X-Cron-Key: <CRON_KEY>`.
+**Why n8n, not a cron job?** A cron job could do it. n8n makes the schedule an FPO decision: they can see each run, pause it, change the time or add a step without a programmer. An optional events webhook (`N8N_WEBHOOK_URL`, workflow `n8n/events_to_fpo.json`) exists but is not used: the `/fpo` page is the FPO's live feed.
+
+**On pitch day:** pause `unread_to_call` during the pitch so no call rings mid-pitch, and switch it back on afterwards.
 
 **Watch the cost:** a farmer *not* linked to Telegram gets reminders as calls, one per reminder. Keep the demo phones linked, or test with `?dry_run=true`.
 
@@ -375,53 +400,57 @@ All three send `X-Cron-Key: <CRON_KEY>`.
 | Layer | Technology |
 |---|---|
 | Language and API | Python 3.11, FastAPI, Uvicorn |
-| Engines | Pure Python (dataclasses, Monte Carlo with `random`); no ML libraries needed in v1 |
-| Dashboard, Mini App, delivery sheet | One HTML file each, plain JavaScript; Leaflet map with Esri World Imagery tiles; Telegram Web App script in the Mini App |
+| Engines | Pure Python (dataclasses, Monte Carlo with `random`); the district yield model is trained offline with scikit-learn (`vvce_hackathon/ml/`) and read from JSON by a pure-Python engine, so the server needs no ML libraries |
+| Dashboard, registration, FPO register, Mini Apps, delivery sheet | One HTML file each, plain JavaScript; Leaflet map with Esri World Imagery tiles (field tracing on `/onboard` and `/app/field`); Telegram Web App script in the Mini Apps |
 | Satellite | Google Earth Engine Python API, Sentinel-2 SR (Sentinel-1 radar function ready) |
-| Prices / weather | data.gov.in Agmarknet API; Open-Meteo |
+| Prices / weather / yields | data.gov.in Agmarknet API; Open-Meteo; DES district statistics and NASA POWER (training data) |
 | AI | Claude Haiku 5.5 via the Anthropic SDK (switchable to IBM watsonx Granite) |
 | Voice | ElevenLabs Agents on a Twilio number, two-way, language set per call (`scripts/voice_agent.py fix` sets `eleven_v4_turbo`, which speaks Kannada); ElevenLabs Scribe for speech-to-text |
 | OCR | RapidOCR (ONNX, runs on CPU) |
 | Messaging | Telegram Bot API (webhook) |
-| Schedules | n8n cloud (being connected; endpoints are live) |
-| Hosting | AWS EC2 t3.small (Mumbai, ap-south-1), Docker Compose, Caddy (automatic HTTPS on sslip.io, plus `market.<DOMAIN>` for the market) |
+| Schedules | n8n (two active schedules: 07:00 IST daily, every 15 min) |
+| Hosting | AWS EC2 t3.small (Mumbai, ap-south-1), Docker Compose, Caddy (automatic HTTPS on `khaosplus.xyz` and the backup sslip.io address, plus `market.khaosplus.xyz` for the market) |
 | CI/CD | GitHub Actions: tests on every push and PR; on `main`, rsync to EC2 → `docker compose up --build` → the running Caddy validates the new Caddyfile before it is recreated → health check |
 | Storage | JSON files (`farmers.json`, `state.json`) and SQLite (`belesaala.db`: memory, tasks, pools) in a Docker volume |
-| Tests | pytest, 50 tests; external services are blanked, so tests never call real APIs |
+| Tests | pytest, 74 tests; external services are blanked, so tests never call real APIs |
 
 ## 11. Deploy and CI/CD
 
 - **Push to `main`** → GitHub Actions runs the tests → copies the code to `/opt/belesaala` → rebuilds and restarts → checks that `/dashboard` returns 200. About 5 minutes.
 - Deploys never touch the server's `.env` or `secrets/`. To change a key, edit `/opt/belesaala/.env` on the server, then run `docker compose up -d --force-recreate api`.
-- **Still to do (11 Dec):** `ADMIN_KEY` and `TELEGRAM_WEBHOOK_SECRET` are not set on the server. Rohan adds both to `/opt/belesaala/.env`, runs `docker compose up -d`, then re-runs `set_webhook` (`deploy/README.md` §4), or the bot goes silent. See [`OWNER_GUIDE.md`](OWNER_GUIDE.md) §4.
+- **After the judging:** `ADMIN_KEY` and `TELEGRAM_WEBHOOK_SECRET` are left unset on purpose so judges can open everything. To switch them on, Rohan adds both to `/opt/belesaala/.env`, runs `docker compose up -d`, then re-runs `set_webhook` (`deploy/README.md` §4), or the bot goes silent. See [`OWNER_GUIDE.md`](OWNER_GUIDE.md) §4.
 - Full steps: [`deploy/README.md`](../deploy/README.md). After the event: terminate the EC2 instance, then delete the security group, the key pair and the GitHub secrets.
 
 ## 12. Repo map
 
 | Path | What |
 |---|---|
-| `belesaala/api.py` | All HTTP endpoints: dashboard data, farmers, alerts, schedules, voice-agent tools, Telegram webhook, Mini App, delivery sheet, `/pools` |
+| `belesaala/api.py` | All HTTP endpoints: dashboard data, farmers, onboarding, FPO register, alerts, schedules, voice-agent tools, Telegram webhook, Mini Apps, delivery sheet, `/pools`, `/model` |
+| `belesaala/onboard.py` | Field-agent registration: checks the form, field area from the traced corners, builds the farmer |
+| `belesaala/hooks.py` | Optional events to an n8n webhook (not used today) |
 | `belesaala/sangha.py` | Buy together, tasks and memory on every door; the words sent to farmers, wholesaler and FPO |
 | `belesaala/db.py` | SQLite: memory log, tasks, pools, pool members |
 | `belesaala/pipeline.py` | `analyse()` runs see → forecast → plan → match; `facts()` builds the AI's facts |
-| `belesaala/engines/` | `forecast.py`, `cashflow.py`, `plan_coach.py`, `reminders.py`, `pools.py` (group purchases), `tasks.py` (to-do list) |
+| `belesaala/engines/` | `forecast.py`, `yield_model.py` (district yield prior), `cashflow.py`, `plan_coach.py`, `reminders.py`, `pools.py` (group purchases), `tasks.py` (to-do list) |
 | `belesaala/sources/` | `satellite.py`, `mandi.py`, `weather.py`, `loan_card.py` |
 | `belesaala/channels/` | `telegram.py`, `voice.py` (agent prompt + per-call language), `speech.py`, `router.py`, `intake.py`, `webapp.py` (Mini App sign-in) |
 | `belesaala/messages/` | `compose.py` (templates), `llm.py` (AI and fact-check), `parse.py` (numbers and months in any script) |
-| `belesaala/data/` | `crops.py` (reference numbers), `demo.py` (Ramesh, Lakshmi, Suresh), `catalog.py` (market items, demo prices, wholesalers, demo pool) |
-| `belesaala/web/index.html`, `app.html`, `deliver.html` | The dashboard, the Mini App, the delivery sheet |
+| `belesaala/data/` | `crops.py` (reference numbers), `demo.py` (Ramesh, Lakshmi, Suresh), `catalog.py` (market items, real prices with sources, demo wholesalers, demo pools), `yield_model.json` (trained district model) |
+| `belesaala/web/index.html`, `onboard.html`, `fpo.html`, `app.html`, `field.html`, `deliver.html` | The dashboard, registration page, FPO register, market Mini App, field-tracing Mini App, delivery sheet |
 | `scripts/check_services.py`, `scripts/voice_agent.py` | Check the LLM, mandi and Earth Engine keys; check and fix the phone agent, read call transcripts |
-| `n8n/` | The two schedule workflows |
+| `n8n/` | The two schedule workflows (active) and the optional events workflow |
 | `deploy/`, `Dockerfile`, `docker-compose.yml`, `.github/workflows/deploy.yml` | Server and CI/CD |
-| `tests/` | Engine and full-chat-flow tests |
+| `tests/` | Engine, full-chat-flow, onboarding, field, market and yield-model tests |
+| `vvce_hackathon/ml/` (outside the repo) | Yield-model training: data cleaning, validation, export (`README.md` has every table) |
 
 ## 13. Privacy and safety
 
-- **Consent:** calls only if `consent_calls` is true.
+- **Consent (DPDP Act 2023):** on `/onboard` the field agent reads a consent sentence to the farmer and must tick it before registering; separate ticks for AI calls and for telling a family member. Calls only if `consent_calls` is true.
+- **Delete:** the FPO deletes a registered farmer, and everything kept about him, from `/fpo` (demo farmers can't be deleted).
 - **Own number only:** a forwarded contact card is refused, so nobody can read another farmer's loans.
-- **Masked phones:** numbers show as `+91••••••••78` on the public dashboard and API.
+- **Masked phones:** numbers show as `+91••••••••78` on the dashboard, the FPO register and the API.
 - **Protected schedules:** the endpoints need `CRON_KEY`.
-- **Admin key and webhook secret:** the write routes need `ADMIN_KEY` and the webhook needs `TELEGRAM_WEBHOOK_SECRET`, **once they are set. Neither is set on the server yet (11 Dec).**
+- **Admin key and webhook secret:** the write routes and FPO data need `ADMIN_KEY` and the webhook needs `TELEGRAM_WEBHOOK_SECRET`, **once they are set. Neither is set today, on purpose, so judges can open everything**; switching them on is the first production step.
 - **Mini App:** signed by Telegram (initData), checked on the server; only a linked chat sees its own market.
 - **Delivery sheet:** only on a random private link; it shows a wholesaler only his own order's farmers (name, village, phone, quantity, amount).
 - **No money:** BELE-SAALA never takes or holds money; farmers pay the wholesaler at delivery.
@@ -430,12 +459,12 @@ All three send `X-Cron-Key: <CRON_KEY>`.
 
 ## 14. Honest limits (say these if asked)
 
-- The yield model is a **transparent rule model**, not trained ML yet. Swapping in a trained model (e.g. LightGBM on labelled plots) replaces one function, `yield_multiplier`.
+- The yield model is a **district** model (DES statistics), tested forward in time at 19.1% error; machine learning lost to the simple district average, so the average ships. It is not validated on real plots yet, and the satellite sensitivity (1.6) is hand-set. Next: fit both on real harvests (farmer-reported and CCE crop-cutting data).
 - About 10 reference numbers in `crops.py` are marked **VERIFY** (yields, NPK doses, fertiliser prices). Know their sources before the Q&A.
 - Calls use a **Twilio trial**: a US number, verified phones only, and a short trial notice. In production: an Indian number or an Indian provider such as Exotel.
-- **Schedules are not automatic yet.** Daily alerts, reminders and unread-to-call are built as endpoints; the n8n workflows that run them on a clock are being connected. Today they are triggered from the dashboard.
 - Sentinel-1 radar (for cloudy monsoon weeks) is written but not yet used in the forecast.
 - Storage is JSON files plus one SQLite file: fine for a pilot, not for thousands of farmers.
-- **Market prices are indicative** demo numbers (VERIFY), and the wholesalers are demo names. An FPO puts in real quotes.
+- **Market prices are real listings**, not negotiated quotes: bulk prices often exclude GST and freight, ragi seed is still a demo price, and the wholesalers are demo names. An FPO puts in its own agreed quotes.
 - A pool that never fills is not closed automatically at the order date, and members aren't told; the FPO sees it in `/pools`.
-- The memory log keeps what he typed; there is no delete-my-data command yet.
+- The memory log keeps what he typed; the FPO can delete a farmer, but there is no delete command in the bot yet.
+- `ADMIN_KEY` and `TELEGRAM_WEBHOOK_SECRET` are not set (on purpose for the judging).

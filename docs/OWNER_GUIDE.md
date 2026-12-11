@@ -7,7 +7,7 @@ For how the forecast works and what the farmer sees, read `docs/PROJECT_GUIDE.md
 
 > **Never copy a secret into this file, a chat, a screenshot or git.** That covers API keys, tokens, `CRON_KEY`, the SSH key and phone numbers. This guide names the variables only.
 
-**Live server:** https://16-178-148-109.sslip.io (`/dashboard`, `/docs`, `/health`)
+**Live server:** https://khaosplus.xyz (`/dashboard`, `/onboard`, `/fpo`, `/model`, `/docs`, `/health`); market https://market.khaosplus.xyz. **Backup address**, same server: https://16-178-148-109.sslip.io. The Telegram webhook, the n8n schedules and the ElevenLabs tools point at the backup address; that is fine, both names reach the same Caddy.
 **Repo:** https://github.com/Rishi-ka-code/Bele-Saala (branch `main`)
 
 | Person | Owns |
@@ -28,7 +28,7 @@ For how the forecast works and what the farmer sees, read `docs/PROJECT_GUIDE.md
                                         |
                                         v
                        GitHub Actions "CI/CD" (.github/workflows/deploy.yml)
-                       job test:   pip install + pytest (50 tests)
+                       job test:   pip install + pytest (74 tests)
                        job deploy: rsync -> EC2, docker compose up -d --build,
                                    caddy validates the new Caddyfile, then is recreated,
                                    then check that /dashboard returns 200
@@ -37,16 +37,16 @@ For how the forecast works and what the farmer sees, read `docs/PROJECT_GUIDE.md
  +------------------ AWS EC2 t3.small, ap-south-1 (Mumbai), Rohan's account -----------+
  |  /opt/belesaala   code, .env (keys), secrets/gee-key.json (read-only mount)        |
  |                                                                                    |
- |  [caddy]  ports 80/443, automatic HTTPS for 16-178-148-109.sslip.io                |
- |           and market.16-178-148-109.sslip.io (only /app and /deliver/*)            |
+ |  [caddy]  ports 80/443, automatic HTTPS for khaosplus.xyz (+ www) and the sslip.io |
+ |           backup; market.khaosplus.xyz serves only /app and /deliver/*             |
  |     |  reverse_proxy                                                               |
  |     v                                                                              |
  |  [api]  FastAPI/uvicorn :8000  ->  Docker volume api-data at /data                 |
  |                                    (farmers.json, state.json, belesaala.db)        |
  +------------------------------------------------------------------------------------+
-        ^ webhook + Mini App  ^ tool webhooks            ^ X-Cron-Key (not live yet)
+        ^ webhook + Mini App  ^ tool webhooks            ^ X-Cron-Key (live)       
         |                     |                          |
-   Telegram Bot API     ElevenLabs agent <-> Twilio    n8n cloud schedules
+   Telegram Bot API     ElevenLabs agent <-> Twilio    n8n schedules (07:00, 15 min)
    @belesaala_bot       (two-way calls)
         ^ /deliver/<token> (private link): the wholesaler's phone browser
 
@@ -60,7 +60,10 @@ For how the forecast works and what the farmer sees, read `docs/PROJECT_GUIDE.md
 | What | Where | Notes |
 |---|---|---|
 | Source code | `belesaala/` in the repo | Python package, described below |
-| Dashboard page | `belesaala/web/index.html` | One file. Served at `/dashboard`. Loads the Leaflet map from unpkg. |
+| Dashboard page | `belesaala/web/index.html` | One file. Served at `/dashboard`. Loads the Leaflet map from unpkg. Sidebar links to **📍 Register a farmer** and **📋 FPO register**. |
+| Registration, FPO register | `belesaala/web/onboard.html`, `belesaala/web/fpo.html` | Served at `/onboard` and `/fpo` |
+| Field-tracing Mini App | `belesaala/web/field.html` | Served at `/app/field` (Telegram sign-up and `/field`) |
+| Yield model | `belesaala/data/yield_model.json`, `engines/yield_model.py` | Trained outside the repo in `vvce_hackathon/ml/`; metrics at `/model` |
 | Mini App, delivery sheet | `belesaala/web/app.html`, `belesaala/web/deliver.html` | Served at `/app` and `/deliver/<token>`. `/app?mock=1` shows sample data with no server. |
 | Tests | `tests/` | `conftest.py` blanks every external key, so tests never call a real service |
 | Local helpers | `scripts/demo.py`, `scripts/telegram_poll.py` | Terminal demo; poll the bot from a laptop. Polling **deletes the webhook**. |
@@ -70,7 +73,7 @@ For how the forecast works and what the farmer sees, read `docs/PROJECT_GUIDE.md
 | First-boot script | `deploy/user-data.sh` | Installs Docker and creates `/opt/belesaala` |
 | Server setup | `deploy/README.md` | Launch, keys, deploy, webhook, tear-down |
 | CI/CD | `.github/workflows/deploy.yml` | Runs tests, then deploys `main` |
-| Schedules | `n8n/daily_alerts.json`, `n8n/unread_to_call.json` | Import into n8n cloud. **Not switched on yet.** |
+| Schedules | `n8n/daily_alerts.json`, `n8n/unread_to_call.json`, `n8n/events_to_fpo.json` | The first two are **active** on Subhash's n8n Pro. The events workflow is optional and not used. |
 | Settings template | `.env.example` | Names only. The real `.env` is git-ignored. |
 | Local data | `var/farmers.json`, `var/state.json`, `var/belesaala.db` | Git-ignored. Created on first run. |
 | Server code | `/opt/belesaala` on EC2 | Overwritten on every deploy, except `.env`, `var`, `secrets` |
@@ -79,9 +82,9 @@ For how the forecast works and what the farmer sees, read `docs/PROJECT_GUIDE.md
 | Server data | Docker volume `api-data`, at `/data` inside `api` | `farmers.json`, `state.json`, `belesaala.db` (SQLite). It survives rebuilds. |
 | HTTPS certificates | Docker volume `caddy-data` | Caddy renews them itself |
 | Docs | `docs/` | `PROJECT_GUIDE`, `TEAM_PLAN`, `elevenlabs-agent`, `demo-script`, `judge-qa`, `FARMER_ONBOARDING`, `deck-sources`, this file. PDFs are in `docs/pdf/`. |
-| Pitch deck | `docs/BELE-SAALA-pitch.pptx` | 11 slides; slide 6 is Buy together |
+| Pitch deck | `docs/BELE-SAALA-pitch.pptx` | 12 slides; slide 6 Buy together, slide 10 real data and the yield model |
 | Design notes | `DESIGN.md`, `PRODUCT.md` (repo root) | Dashboard design system |
-| Video | `../../video/` (sibling of `project/`) | HyperFrames project. The current film is `renders/same-harvest-together.mp4` (2:04); the backup is `renders/same-harvest.mp4` (96 s). |
+| Video | `../../video/` (sibling of `project/`) | HyperFrames project. The pitch film is `renders/same-harvest.mp4` (96 s). Don't use `renders/same-harvest-together.mp4`: it still shows the old harvester numbers. |
 
 ### 1.3 Code modules
 
@@ -92,11 +95,14 @@ For how the forecast works and what the farmer sees, read `docs/PROJECT_GUIDE.md
 | `engines/pools.py` | Group purchases: needs from the crop plan, one pool per item + district + month, join/leave, full → order, mark paid/refused |
 | `engines/tasks.py` | To-do list: reminders as tasks, sent once; done from any door |
 | `db.py` | SQLite (`DB_FILE`): `events` (memory log), `tasks`, `pools`, `pool_members` |
-| `data/catalog.py` | Market items and demo prices (VERIFY), demo wholesalers, demo pool seed, words farmers use for each item |
+| `data/catalog.py` | Market items with real retail vs bulk prices and their sources (ragi seed still demo), demo wholesalers, demo pool seed, words farmers use for each item |
+| `onboard.py` | Field-agent registration: form checks, field area from traced corners, builds the farmer |
+| `engines/yield_model.py` | District yield prior for registered farmers (reads `data/yield_model.json`) |
+| `hooks.py` | Optional events to `N8N_WEBHOOK_URL` (not used today) |
 | `channels/webapp.py` | Checks Telegram's signed Mini App initData (HMAC with the bot token, max 24 h old) |
 | `config.py` | Reads `.env` and the environment. Normalises demo phones to the +91 format. |
 | `pipeline.py` | `analyse()` runs forecast, cash flow and coach. `facts()` is the only number source for the AI. |
-| `engines/forecast.py` | NDVI → health index → yield → Monte-Carlo income P10/P50/P90 |
+| `engines/forecast.py` | District yield prior (registered farmers) or fixed constants (demo) × NDVI health and rain → Monte-Carlo income P10/P50/P90 |
 | `engines/cashflow.py` | 12-month cash simulation, Debt-Trap Meter, fixes, re-simulation |
 | `engines/plan_coach.py` | Fertiliser, seed, selling time, schemes |
 | `engines/reminders.py` | EMI, EMI-soon, sowing, spray-before-rain lines |
@@ -110,7 +116,7 @@ For how the forecast works and what the farmer sees, read `docs/PROJECT_GUIDE.md
 | `channels/telegram.py` | Bot API: send, contact button, callback, `set_webhook`, download |
 | `channels/voice.py` | ElevenLabs outbound call through Twilio, with the farmer's language set per call (so the agent listens in it). Holds the agent prompt (`PROMPT`, `FIRST_MESSAGE`). |
 | `channels/speech.py` | Voice note → text (ElevenLabs Scribe) |
-| `channels/intake.py` | Step-by-step `/plan`, `/loan` and sign-up questions |
+| `channels/intake.py` | Step-by-step `/plan`, `/loan` and sign-up questions, and the field step (📍 GPS button or 🗺️ map, `/field`) |
 | `registry.py` | Farmers in `farmers.json`. Seeds the 3 demo farmers. |
 | `store.py` | Alerts, Telegram links and chat sessions in `state.json` |
 | `net.py` | HTTPS with certifi CA bundle. Sends `User-Agent: BELE-SAALA/1.0`. |
@@ -135,6 +141,8 @@ For how the forecast works and what the farmer sees, read `docs/PROJECT_GUIDE.md
 | What he hears | Message lines in ಕನ್ನಡ / हिंदी / EN | The exact text sent or spoken |
 | Sent to the farmer | Alert log | The farmer's last 12 alerts |
 | Sidebar: **🛒 Farmer's market** | Link that opens this farmer's Mini App in a new tab (`/app?fid=…`) | Works in a browser for the demo farmers (`APP_BROWSER_DEMO`). **Join there is real**: it can fill a pool and send the order. |
+| Sidebar: **📍 Register a farmer**, **📋 FPO register** | Links to `/onboard` and `/fpo` | See §2.1a |
+| As of | Demo farmers F001-F003 | Always 20 Sep 2025. Registered farmers are assessed on today's real date. |
 
 **The three buttons are real. They send real messages and place real calls.**
 
@@ -144,18 +152,27 @@ For how the forecast works and what the farmer sees, read `docs/PROJECT_GUIDE.md
 | Place AI call | `POST /farmers/{id}/call` | Rings the farmer's phone through ElevenLabs and Twilio at once |
 | Simulate unread → auto-call | `POST /demo/unread-to-call` | Back-dates that farmer's unacknowledged Telegram alerts, then escalates them. That is one real call. It shows "No unread alert…" if nothing was sent first. |
 
+### 2.1a Registration `/onboard` and FPO register `/fpo`
+
+| Page | What you see | Notes |
+|---|---|---|
+| `/onboard` | One form: farmer, his field on a satellite map (paste coordinates or a Maps link, **Use my GPS**, then tap the corners: acres and centre appear; or **Just a pin**), survey number, soil card, crop, loans, household money, consent | **Fill a sample farmer** fills everything except the phone and the field. **Register farmer** saves at once (`POST /onboard`) and offers **Open his dashboard**. A phone can register only once (409). |
+| `/fpo` | Every farmer: village, acres, crops, Debt-Trap Meter, channel (Telegram or call), costly loans, group buys, open tasks; all fields on one satellite map coloured by risk; **Activity** feed (registrations, joins, orders, payments, fields saved, tasks done), refreshed every 8 s | **Delete** removes a test farmer and everything kept about him (not F001-F003). Phones are masked. |
+| `/model` | JSON: the yield model's method, metrics against the baselines, data sources, training date | For judges |
+
 ### 2.2 API docs `/docs`, health `/health`, alerts `/alerts`
 
 `/docs` is Swagger, where every route can be tried. **"Try it out" runs the route for real**, so a call route places a real call.
 
 | Route | Who calls it | Key? |
 |---|---|---|
-| `GET /`, `/dashboard`, `/health`, `/farmers`, `/farmers/{id}/view`, `/alerts` | Dashboard, you | none |
+| `GET /`, `/dashboard`, `/health`, `/model`, `/farmers`, `/farmers/{id}/view`, `/alerts`, `/onboard`, `/onboard/options`, `/fpo` | Pages, you | none |
 | `POST /plan/check`, `/ask` | Field agent, tests | none |
-| `POST /farmers`, `/farmers/{id}/plans`, `/farmers/{id}/loans`, `/farmers/{id}/alert`, `/farmers/{id}/call`, `/demo/unread-to-call`, `/demo/reset`, `/alerts/{aid}/ack` | Dashboard buttons, field agent, demo | `X-Admin-Key` (if `ADMIN_KEY` is set). The dashboard asks for it once and remembers it in that browser. **Not set on the server yet (11 Dec): these routes are open.** |
+| `POST /farmers`, `POST /onboard`, `DELETE /farmers/{id}`, `/farmers/{id}/plans`, `/farmers/{id}/loans`, `/farmers/{id}/alert`, `/farmers/{id}/call`, `/demo/unread-to-call`, `/demo/reset`, `/alerts/{aid}/ack`, `GET /registry`, `GET /activity` | Dashboard buttons, field agent, FPO page, demo | `X-Admin-Key` (if `ADMIN_KEY` is set). The pages ask for it once and remember it in that browser. **Not set, on purpose for the judging: these routes are open.** |
 | `POST /alerts/daily`, `/reminders/run`, `/alerts/escalate` | n8n | `X-Cron-Key` (if `CRON_KEY` is set) |
 | `POST /voice/tools/report`, `/plan`, `/market`, `/join`, `/task_done`, `/note` | ElevenLabs agent tools | none |
-| `GET /app` | Mini App page | none |
+| `GET /app`, `GET /app/field` | Mini App pages | none |
+| `GET /app/field/data`, `POST /app/field` | Field-tracing Mini App | Telegram signed initData |
 | `GET /app/me`, `POST /app/pools/{pid}/join`, `/app/pools/{pid}/leave`, `/app/tasks/{tid}/done` | Mini App | Telegram signed initData; in a browser `?fid=` for demo farmers, or `X-Admin-Key` |
 | `GET /deliver/{token}`, `/deliver/{token}/sheet`, `POST /deliver/{token}/rows/{fid}` | Wholesaler | The private token in the link |
 | `GET /pools` | FPO, you | `X-Admin-Key` (if `ADMIN_KEY` is set) |
@@ -218,7 +235,7 @@ Useful log lines: `[sangha → wholesaler] …` (an order, with the delivery-she
 | Console | Where | Look at |
 |---|---|---|
 | **Telegram** | @BotFather → `/mybots` → @belesaala_bot | Token (revoke or regenerate here), name, commands |
-| Telegram webhook | Open `https://api.telegram.org/bot<TOKEN>/getWebhookInfo` in your own browser (never paste it anywhere) | `url` must be `https://16-178-148-109.sslip.io/telegram/webhook`. Read `last_error_message` and `pending_update_count`. |
+| Telegram webhook | Open `https://api.telegram.org/bot<TOKEN>/getWebhookInfo` in your own browser (never paste it anywhere) | `url` must be the backup address `…sslip.io/telegram/webhook` (or the main address; either works). Read `last_error_message` and `pending_update_count`. |
 | **ElevenLabs** | Agents → **BELE-SAALA** → Conversations | One row per call: duration, status, full **transcript**, audio, and the error if it failed. The call's id is also in `/alerts` (`call`). |
 | | Agent settings | Set by `scripts/voice_agent.py fix` (on the server): voice model `eleven_v4_turbo` (speaks Kannada), per-call **Language** override on, first message `{{opening}}`, prompt from `channels/voice.py`, `end_call`. Variables `opening`, `script`, `facts`, `language`, `farmer_id`, `farmer_name`. Tools `get_report`, `check_plan`, `get_market`, `join_group`, `task_done`, `remember` (see `docs/elevenlabs-agent.md`). Edit the prompt in code, not in the dashboard: `fix` overwrites it. |
 | | Phone numbers | The imported Twilio number. Its id is `ELEVENLABS_PHONE_NUMBER_ID`. |
@@ -231,7 +248,7 @@ Useful log lines: `[sangha → wholesaler] …` (an order, with the delivery-she
 | **Google Cloud / Earth Engine** | Cloud console → project `GEE_PROJECT` → IAM → Service accounts | The account in `gee-key.json`. It needs Earth Engine access and the EE API enabled. Keys are managed here. |
 | **data.gov.in** | My account → API key | The key behind `DATA_GOV_API_KEY` |
 | **IBM watsonx** | Project → Manage | `WATSONX_PROJECT_ID`; API key in IBM Cloud IAM |
-| **n8n cloud** (once live) | Workflows → Executions | Each run is green or red. Open one to see the HTTP status (401 means a wrong `X-Cron-Key`) and the JSON answer (`sent`, `escalated`). |
+| **n8n** (Subhash's n8n Pro, live) | Workflows → Executions | Two active workflows: daily 07:00 IST and every 15 min. Each run is green or red. Open one to see the HTTP status (401 means a wrong `X-Cron-Key`) and the JSON answer (`sent`, `escalated`). Toggle **Active** to pause. |
 
 ---
 
@@ -264,7 +281,9 @@ The app reads `.env` from the repo root (locally) or through `env_file` (Docker)
 | `APP_BROWSER_DEMO` | `/app?fid=F001` opens a demo farmer's market in a plain browser | — | `true` |
 | `DB_FILE` | SQLite file: memory, tasks, pools | — | `var/belesaala.db` (`/data/belesaala.db` in Docker) |
 | `CRON_KEY` | Shared secret for the 3 schedule endpoints | `python3 -c "import secrets;print(secrets.token_urlsafe(24))"` | **Schedule endpoints are open to anyone** |
-| `DOMAIN` | Caddy site name, e.g. `<ip-with-dashes>.sslip.io` | Server IP | Caddy cannot get a certificate |
+| `DOMAIN` | Caddy site name, e.g. `<ip-with-dashes>.sslip.io`. `khaosplus.xyz` and `market.khaosplus.xyz` are written in `deploy/Caddyfile` (DNS A records point at the server IP). | Server IP | Caddy cannot get a certificate |
+| `N8N_WEBHOOK_URL`, `N8N_WEBHOOK_KEY` | Optional: events POSTed to an n8n Webhook node | n8n | Not used today; events stay on `/fpo` |
+| `TELEGRAM_BOT_USERNAME` | Bot name for the `t.me/…` link on `/onboard` | — | `belesaala_bot` |
 | `PUBLIC_URL` | `https://<DOMAIN>`, used to set the webhook | — | `http://localhost:8000` |
 | `DEMO_DATE` | Dashboard "today"; empty means the real date | — | `2025-09-20` |
 | `VAR_DIR`, `STATE_FILE`, `FARMERS_FILE` | Data location | Docker sets `VAR_DIR=/data` | `var/` |
@@ -290,17 +309,19 @@ The app reads `.env` from the repo root (locally) or through `env_file` (Docker)
 
 For a provider key, revoke the old one in that provider's console first, then repeat steps 2–4.
 
-**Switch on the admin key and webhook secret (STILL TO DO, Rohan).** As of 11 Dec, `/health` shows every service live and Ramesh shows 90 → 49, but neither `ADMIN_KEY` nor `TELEGRAM_WEBHOOK_SECRET` is set on the server, so the guarded routes do not ask for a key.
+**Switch on the admin key and webhook secret (after the judging, Rohan).** Today neither `ADMIN_KEY` nor `TELEGRAM_WEBHOOK_SECRET` is set, on purpose, so judges can open every page and route. It is the first production step.
 
 1. Make two values: `python3 -c "import secrets;print(secrets.token_urlsafe(24))"` (twice).
 2. SSH in, `cd /opt/belesaala && nano .env`, add `ADMIN_KEY=…` and `TELEGRAM_WEBHOOK_SECRET=…`.
 3. `docker compose up -d` (it recreates `api` because `.env` changed; use `docker compose up -d --force-recreate api` if it doesn't).
 4. Re-run `set_webhook` (`deploy/README.md` §4). **Without this step the bot goes silent**, because Telegram doesn't yet send the new secret.
-5. Check: send `/report` to the bot (it answers); `GET /pools` without the key now answers 401; the dashboard asks for the key on **Send alert**. Give the admin key to the demo laptop only.
+5. Check: send `/report` to the bot (it answers); `GET /pools` without the key now answers 401; the dashboard asks for the key on **Send alert**, and `/fpo` asks for it on load. Give the admin key to the demo laptop and the FPO only.
 
-**Fix Ramesh only (use this one).** `POST /demo/reset?fid=F001` (from `/docs`: Authorize with the admin key, then `fid` = `F001`). It puts Ramesh back to the seed data (meter 90 → 49), clears his alerts, tasks and memory log, and takes him out of every group purchase; a pool he had filled goes back to `open` (the harvester pool returns to 28.5 of 30 acres, 13 farmers) and its old delivery-sheet link stops working. Sign-ups and every phone link stay, so nothing needs re-linking. `F002`/`F003` do the same for Lakshmi and Suresh.
+**Fix Ramesh only (use this one).** `curl -X POST "https://khaosplus.xyz/demo/reset?fid=F001"` (add `-H "X-Admin-Key: …"` once the key is set). It puts Ramesh back to the seed data (meter 90 → 49), clears his alerts, tasks and memory log, takes him out of every group purchase and gives the demo pools back (harvester 18.5 of 20 acres, 9 farmers; tarpaulin 6 of 10); an old delivery-sheet link stops working. Sign-ups and every phone link stay, so nothing needs re-linking. `F002`/`F003` do the same for Lakshmi and Suresh.
 
 **Reset everything and re-link phones.** `POST /demo/reset` with no `fid`. It deletes `farmers.json` and re-seeds F001–F003, **which also deletes every farmer who signed up**. It also clears all alerts, sessions, **Telegram links**, and the whole SQLite store (memory, tasks, pools; the demo pools are re-made on the next view). Then, on each demo phone: open @belesaala_bot → `/start` → "Share phone number". Ramesh's phone links to F001, and so on.
+
+**Register a farmer.** Use `/onboard` (one form, field traced on the map, consent; see §2.1a) or the farmer signs up himself in Telegram. Delete test farmers on `/fpo`.
 
 **Add a farmer through the API** (`POST /farmers`; `name`, `phone`, `lat`, `lon` are required):
 ```json
@@ -321,19 +342,14 @@ The answer contains the new id with the phone masked. Then add a plan (`POST /fa
 - See every pool: `GET /pools` (admin key). Each shows status, members, and `sheet` (the delivery-sheet link) once ordered.
 - Lost the delivery-sheet link? It is in `GET /pools`, in the wholesaler's or FPO's Telegram, or in the log line `[sangha → wholesaler]`.
 - Give the wholesaler his link only. Anyone with the link can mark payments for that order.
-- Change items, prices, minimum orders or wholesalers in `belesaala/data/catalog.py` (prices are demo numbers, VERIFY), then deploy.
+- Change items, prices, minimum orders or wholesalers in `belesaala/data/catalog.py` (real listings seen 11 Dec 2026, with sources; ragi seed is still demo; replace with the FPO's agreed quotes), then deploy.
 - A pool that never fills is not closed automatically; nobody has paid, so nothing to refund. Tell its members yourself.
 
 **Check costs.** Look at Anthropic Usage, ElevenLabs Usage, Twilio balance, AWS Billing and CloudWatch CPU.
 
 **Switch the LLM.** Set `LLM_PROVIDER=claude|watsonx|auto` in `.env`, recreate `api`, and check `/health` `llm`. This changes only the bot's free answers. **The phone agent's LLM is set separately**, in the ElevenLabs agent settings.
 
-**Turn on n8n (not live yet).** Read the warning below first.
-
-1. n8n → Import from file: `n8n/daily_alerts.json` (07:00 daily, `/alerts/daily` and `/reminders/run`) and `n8n/unread_to_call.json` (every 15 min, `/alerts/escalate`).
-2. In each HTTP node, replace `YOUR-SERVER` with `16-178-148-109.sslip.io` and set the `X-Cron-Key` value to `CRON_KEY`.
-3. Check workflow Settings → Timezone = `Asia/Kolkata` (already in the files).
-4. Test by hand with `?dry_run=true` added to each URL. Then Activate.
+**n8n (live).** Both schedules are active on Subhash's n8n Pro: `daily_alerts` (07:00 IST, `/alerts/daily` then `/reminders/run`) and `unread_to_call` (every 15 min, `/alerts/escalate`), each with the `X-Cron-Key` header and timezone `Asia/Kolkata`. To set them up again: n8n → Import from file → set the `X-Cron-Key` value to `CRON_KEY` → test once with `?dry_run=true` → Activate. To pause one (for example `unread_to_call` during the pitch), toggle **Active** off, and back on afterwards. Read the warning below before testing.
 
 > **What `dry_run` really does** (`api.py`, `router.py`):
 >
@@ -346,7 +362,7 @@ The answer contains the new id with the phone masked. Then add a plan (`POST /fa
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/uvicorn belesaala.api:app --reload      # http://localhost:8000/dashboard
-.venv/bin/python -m pytest -q                     # 50 tests, no real services
+.venv/bin/python -m pytest -q                     # 74 tests, no real services
 ```
 A local `.env` with real keys makes the local buttons send real messages too. Don't run `scripts/telegram_poll.py` against the live bot; it deletes the server webhook.
 
@@ -366,10 +382,10 @@ A local `.env` with real keys makes the local buttons send real messages too. Do
 **Known limits**
 
 - Storage is two JSON files with a process lock plus one SQLite file. That is fine for a demo, but there is no backup. Copy `/data` out of the volume if you need it kept.
-- Market prices and wholesalers are demo data (VERIFY). Pools that never fill are not closed automatically.
-- `ADMIN_KEY` and `TELEGRAM_WEBHOOK_SECRET` are not set on the server yet (§4).
+- Market prices are real listings, not agreed quotes (bulk often excludes GST and freight; ragi seed is demo); wholesalers are demo names. Pools that never fill are not closed automatically.
+- `ADMIN_KEY` and `TELEGRAM_WEBHOOK_SECRET` are not set, on purpose for the judging (§4).
+- The yield model is district-level (19.1% error on 2021-23), not plot-level.
 - Twilio trial: a US number, calls only to verified numbers, and a short trial notice at the start of each call.
-- n8n schedules are not switched on. Escalation only happens through the dashboard button.
 - The `VERIFY` numbers in `data/crops.py` still need checking against sources.
 - Sentinel-1 radar code exists but is not used. Demo farmers always use the scripted NDVI curve.
 - The ElevenLabs outbound URL is marked `VERIFY` in `voice.py`.
@@ -383,15 +399,17 @@ A local `.env` with real keys makes the local buttons send real messages too. Do
 |---|---|
 | Secrets never in git | `.gitignore` covers `.env`, `secrets/`, `*.json.key`, `gee-key*.json`, `var/`. Before a commit, run `git status` and make sure none of these appear. |
 | Deploy never copies secrets | rsync excludes `.env`, `secrets`, `var`, `.git`, `.github`, `.venv` |
-| Phones masked | `/farmers/{id}/view` and the farmer-registration answers show `+91•••••••43`-style masking |
+| Phones masked | `/farmers/{id}/view`, `/registry` (FPO page) and the registration answers show `+91•••••••43`-style masking |
+| Consent | `/onboard` refuses to register until the consent tick is set (DPDP Act 2023); separate ticks for AI calls and for telling a family member. Calls only with call consent. |
+| Delete | `/fpo` → **Delete** removes a registered farmer and his memory, tasks and pool places. No delete command in the bot yet. |
 | Own-number linking | Telegram accepts a contact only if its `user_id` is the sender's. A forwarded contact card is refused. |
 | Schedule endpoints | Protected by `X-Cron-Key` **only when `CRON_KEY` is set**. Keep it set on the server. |
-| Admin key | Alert, call, unread-to-call, reset, register, plans, loans, ack and `GET /pools` need `X-Admin-Key` **only when `ADMIN_KEY` is set**. Viewing the dashboard stays open. **[ ] Not set on the server yet: to do (§4).** |
-| Webhook secret | `/telegram/webhook` accepts only Telegram's calls **when `TELEGRAM_WEBHOOK_SECRET` is set** and `set_webhook` was re-run. **[ ] Not set on the server yet: to do (§4).** |
+| Admin key | Alert, call, unread-to-call, reset, register, `/onboard`, delete, plans, loans, ack, `/registry`, `/activity` and `GET /pools` need `X-Admin-Key` **only when `ADMIN_KEY` is set**. Viewing the dashboard stays open. **[ ] Not set, on purpose for the judging: switch on afterwards (§4).** |
+| Webhook secret | `/telegram/webhook` accepts only Telegram's calls **when `TELEGRAM_WEBHOOK_SECRET` is set** and `set_webhook` was re-run. **[ ] Not set yet: switch on after the judging (§4).** |
 | Mini App sign-in | Inside Telegram the server checks the signed initData with the bot token (max 24 h old) and needs a linked chat. In a browser, `?fid=` works for the demo farmers only (`APP_BROWSER_DEMO=true`); set it to `false` after the event. |
 | Delivery sheet | Reached only by a random token (`secrets.token_urlsafe(16)`). It shows the wholesaler his own order's farmers **with full phone numbers** (he must reach them), so send the link only to him and the FPO. |
 | No money | The app never takes or holds money. Farmers pay the wholesaler at delivery. |
-| Memory log | Every chat message is stored per farmer in SQLite. No delete-my-data command yet. |
+| Memory log | Every chat message is stored per farmer in SQLite. Deleted with the farmer on `/fpo`. |
 | Still open | `/voice/tools/*` (ElevenLabs tools; `plan` saves a plan, `join` joins a pool, `task_done` closes a task, `note` writes to memory), `/ask` and `/plan/check` (cost LLM calls). |
 | SSH key | `belesaala.pem` lives in `~/.ssh` with permission 600, plus the GitHub secret. It is never in chat or git. |
 | Earth Engine key file | `chmod 600`, in `/opt/belesaala/secrets`, mounted read-only |
@@ -414,7 +432,8 @@ A local `.env` with real keys makes the local buttons send real messages too. Do
 | Actions red at `pytest` | A test failed | Run `pytest -q` locally, fix it, push. The live site is unchanged. |
 | Actions red at SSH / Copy code | Instance stopped, the IP changed, or the key is wrong | Check the EC2 state and IP; update `EC2_HOST` or `EC2_SSH_KEY` |
 | Actions red at Health check | Container crashed or Caddy has no certificate | `docker compose logs api` / `caddy`; check `DOMAIN` in `.env` |
-| Site down (no answer) | Instance stopped, or containers down | Start the instance; `docker compose up -d`. A new IP means updating secrets, `DOMAIN`, the webhook and n8n. |
+| Site down (no answer) | Instance stopped, or containers down | Start the instance; `docker compose up -d`. A new IP means updating secrets, `DOMAIN`, the khaosplus.xyz DNS A records, the sslip.io names in the Caddyfile, the webhook and n8n. |
+| `khaosplus.xyz` doesn't answer but the sslip.io address does | DNS or certificate for the domain | Use the backup address; check the DNS A records and `docker compose logs caddy` |
 | Telegram bot silent | Webhook missing or wrong (often after `telegram_poll.py`), or the token is not set | `getWebhookInfo`; re-run the `set_webhook` command from `deploy/README.md` §4 |
 | Bot answers only with the help text | `/health` `llm` is false, or the fact-check rejected the reply | Set the provider key; check the logs |
 | "Place AI call" does nothing | `/health` `call` is false; the alert says "printed only" | Set all 3 `ELEVENLABS_*` variables; recreate `api` |

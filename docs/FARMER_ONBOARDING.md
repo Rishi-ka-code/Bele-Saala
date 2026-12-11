@@ -25,11 +25,11 @@ BELE-SAALA means "crop-loan". It is a free helper that watches your crop from sp
 3. Tap **📱 Share phone number**. It must be your own number.
 4. Choose your language: **1** = ಕನ್ನಡ, **2** = हिंदी, **3** = English.
 5. Answer 5 short questions: village, acres, monthly spending, other income, cash in hand.
-6. Answer the crop questions that follow (or send **/plan** later).
-7. Add each loan: send **/loan**, or send a photo of the loan card.
-8. Stand in the middle of your field and share your location: **📎 → Location → Send my current location**.
+6. Show us your field: stand in the middle of it and tap **📍 Send my field location**, or tap **🗺️ Mark my field on the map** and tap its corners. (Not in the field now? Tap **Later**, and send **/field** when you are.)
+7. Answer the crop questions that follow (or send **/plan** later).
+8. Add each loan: send **/loan**, or send a photo of the loan card.
 
-**No smartphone?** Ask your field agent to register you. You will get a phone call in your language. Just answer it.
+**No smartphone?** Ask your field agent to register you (it takes about a minute, on the agent's phone or laptop). You will get a phone call in your language. Just answer it.
 
 ## 1. What BELE-SAALA does for you
 
@@ -61,8 +61,8 @@ BELE-SAALA means "crop-loan". It is a free helper that watches your crop from sp
 | **Loan details** | To find costly loans and due dates | Lender, amount left, interest, how you repay. Or a clear photo of the loan card/passbook. |
 | **Crop plan** | To estimate your harvest money and costs | Crop (paddy, sugarcane, ragi or maize), acres, sowing month, urea/DAP/potash bags per acre, seed kg per acre, total labour and other costs. |
 | **Soil health card** (if you have one) | For the right fertiliser dose | Show it to your field agent. |
-| **Be in your field once** | So the satellite reads *your* field | Share location while standing in the middle of the field. |
-| **Your consent to be called** | Calls happen only if you agree | Tell your field agent if you do **not** want calls. |
+| **Be in your field once** (or know it on a map) | So the satellite reads *your* field | Share location while standing in the middle of the field, or mark its corners on the map. |
+| **Your consent** | We keep your data only to warn and advise you, and calls happen only if you agree | Your field agent reads the consent to you. Tell them if you do **not** want calls. |
 
 ## 3. How to join
 
@@ -96,22 +96,46 @@ BELE-SAALA means "crop-loan". It is a free helper that watches your crop from sp
     4. *Other income per month (milk, wages, pension), in rupees? 0 if none*
     5. *How much cash or savings do you have now, in rupees?*
 
-    The bot then says: *"✅ Registered! Now your main crop."*
+    The bot then says: *"✅ Registered! One more step: where is your field?"*
 
-6. **Give your crop plan.** The bot asks right away (or send **/plan** any time). Questions: crop, acres, sowing month, urea bags per acre, DAP bags per acre, potash (MOP) bags per acre, seed kg per acre (0 if not sure), total labour and other costs. It then shows the soil-test dose and how much you can save.
-7. **Add each loan.** Send **/loan** and answer: who gave the loan (bank / society / microfinance / moneylender / SHG), how much is left, interest (% per year, or rupees per 100 per month), how you repay (1 = monthly instalment, 2 = all at once, 3 = interest monthly, principal later), and the instalment amount or due month. The bot says: *"Saved the loan from … Send /report for your updated forecast."*
+6. **Show us your field.** Two buttons appear:
+
+```chat
+📍 Stand in the middle of your field and tap "Send my field location" below. The satellite will watch exactly this spot every 5 days.
+Not in the field now? Tap "Later" (send /field any time).
+[ 📍 Send my field location ]  [ Later ]
+Or mark the corners of your field on the satellite map:
+[ 🗺️ Mark my field on the map ]
+```
+
+- **📍 Send my field location** uses your phone's GPS. Stand **inside** your field, not at home. The bot says *"📍 Field location saved: 12.31…, 76.29…. The satellite now watches your field."*
+- **🗺️ Mark my field on the map** opens a satellite map inside Telegram. Find your field, tap each corner, and save. The bot says *"🗺️ Field boundary saved: 1.52 acres around …"*. This is the best way: the satellite watches exactly your boundary.
+- **Later**: send **/field** any time to do it.
+- These buttons work in the **Telegram app on your phone**, not on a computer.
+
+7. **Give your crop plan.** The bot asks right away (or send **/plan** any time). Questions: crop, acres, sowing month, urea bags per acre, DAP bags per acre, potash (MOP) bags per acre, seed kg per acre (0 if not sure), total labour and other costs. It then shows the soil-test dose and how much you can save.
+8. **Add each loan.** Send **/loan** and answer: who gave the loan (bank / society / microfinance / moneylender / SHG), how much is left, interest (% per year, or rupees per 100 per month), how you repay (1 = monthly instalment, 2 = all at once, 3 = interest monthly, principal later), and the instalment amount or due month. The bot says: *"Saved the loan from … Send /report for your updated forecast."*
     - **Or send a photo** of the loan card. The bot reads it and asks: *"Is this right? Reply 1 = yes, 2 = no"*. If you say no, or the photo is unclear, it asks step by step.
     - Repeat for every loan.
-8. **Share your farm location.** Walk to the **middle of your field**. Tap **📎 → Location → Send my current location**. The bot says: *"📍 Farm location saved."*
 
 > **Tip:** If you make a mistake, the bot says *"Sorry, I did not understand"* and asks the same question again. Just type the answer again.
 
-### B. Without a smartphone
+### B. With a field agent (no smartphone needed)
 
-1. Visit your **FPO, Raitha Samparka Kendra or cooperative society**.
-2. The field agent registers you with your name, phone number, language, village, acres, and your **GPS point**. If they walk your field boundary, they can save the exact shape.
-3. Give them your loans, crop plan and soil health card.
-4. That's it. When there is something important, **BELE-SAALA calls you** in your language.
+1. Visit your **FPO, Raitha Samparka Kendra or cooperative society**, or the field agent comes to your field.
+2. The field agent opens the registration page, **https://khaosplus.xyz/onboard**, and fills one form with you:
+    1. **Farmer:** your name, mobile number, language, village, district, and whether you use Telegram.
+    2. **Your field, from space:** the agent finds your field on the satellite map (**📍 Use my GPS** while standing in it, or pastes its coordinates or a Google Maps link, then **Go**) and **taps each corner**. The page shows the area in acres and the centre point. With no clear map, **Just a pin** puts one point in the middle. Survey number if you have it.
+    3. **Soil Health Card:** N, P and K as low, medium or high (leave "medium" if you have no card).
+    4. **Crop this season:** crop, sowing month, fertiliser bags, seed, labour and other costs.
+    5. **Loans:** every loan, from the cooperative (0%) to the moneylender, with amount, interest and how you repay.
+    6. **Household money:** monthly spending, other income, cash in hand.
+    7. **Consent:** the agent reads this to you: *"BELE-SAALA keeps your field location, crop and loan details only to warn you early and give you advice. We do not share them with lenders. You can ask us to delete them at any time."* They tick it only if you agree, and separately ask if you agree to **phone calls** and to **one family member** being told if things get serious.
+3. The agent taps **Register farmer**. You are registered at once, with your own farmer number, and the first advice on your crop appears. The agent can open your report straight away.
+4. If you use Telegram: open **@belesaala_bot**, send **/start** and tap **Share phone number**. It links to you at once, and you can skip the questions.
+5. If you don't: when there is something important, **BELE-SAALA calls you** in your language.
+
+> **For field agents:** the link **Fill a sample farmer** at the top of the page is only for practice and demos. Delete practice farmers on the FPO register (**https://khaosplus.xyz/fpo**, **Delete** button). A mobile number can be registered only once.
 
 ## 4. How we find your land and how the satellite sees it
 
@@ -119,29 +143,28 @@ BELE-SAALA means "crop-loan". It is a free helper that watches your crop from sp
 
 ```diagram
  1. YOU                 2. WE DRAW YOUR FIELD        3. SATELLITE PHOTO
- share a GPS pin  --->  a square the size of   --->  Sentinel-2, every ~5 days,
- from your field        your acres around the pin    10 m detail, free images
-                        (or the exact boundary if
-                        the field agent mapped it)              |
+ mark the corners  -->  the exact boundary     --->  Sentinel-2, every ~5 days,
+ on the map, or         (or, with only a pin, a      10 m detail, free images
+ share a GPS pin        square of your acres)                   |
                                                                 v
  6. YOU GET             5. COMPARE                   4. SKIP CLOUDS
  health + income  <---  with a healthy crop    <---  use a photo only if more
  + money advice         of the same age              than 60% of your field is clear
 ```
 
-1. **You share a pin.** We take the GPS point from inside your field.
-2. **We draw your field.** We draw a square the same size as your acres around that pin. If a field agent mapped your boundary, we use that exact shape.
+1. **You show us your field.** Best: its corners, marked on the satellite map (by you in Telegram, or by your field agent). Or a GPS pin from inside your field.
+2. **We draw your field.** With corners, we use that exact shape. With only a pin, we draw a square the same size as your acres around it.
 3. **The satellite already takes the photo.** The European **Sentinel-2** satellite photographs every farm in India about every 5 days, at 10 metre detail. We do not order a photo. We read these free images through Google Earth Engine.
 4. **Clouds are skipped.** A photo is used only if more than 60% of your field is clear of cloud and shadow.
 5. **We measure how green and healthy the crop is**, and compare it with a healthy crop of the same age. This tells us if your crop is *healthy*, *a little weak* or *under stress*.
-6. **We turn it into money.** Crop health plus market (mandi) prices give your expected harvest income, as a range.
+6. **We turn it into money.** We start from the usual yield in your district (from government crop statistics), adjust it for your crop's health and this season's rain, and multiply by today's market (mandi) prices. That gives your expected harvest income, as a range. It is worked out on today's date, every time.
 
 > **Honest notes**
 >
 > - **Heavy monsoon cloud** can hide your field for some weeks. There may be gaps. Radar that sees through clouds is coming next.
 > - **A pin in the wrong place reads the wrong field.** Share location only while standing inside your own field, not from home.
 > - **Very small plots** (under about 0.1 acre) are hard to read at 10 metre detail.
-> - **Sharing location again replaces the old one**, including a boundary your field agent mapped. Only re-share if the field changed.
+> - **Sharing location again (or /field) replaces the old one**, including a boundary your field agent mapped. Only re-share if the field changed.
 
 ## 5. What you will get
 
@@ -197,14 +220,15 @@ In Kannada the same line reads: *ಎಚ್ಚರಿಕೆ: ಆಗಸ್ಟ್ �
 | *"EMI paid"* / *"ಕಂತು ಕಟ್ಟಿದೆ"* / *"किस्त भर दी"* | Marks that task as done |
 | **Photo** of loan card / passbook | The bot reads the loan and asks you to confirm |
 | **/lang kn**, **/lang hi**, **/lang en** | Change language |
-| **📎 → Location** | Save your farm location |
+| **/field** | Show us your field again: 📍 GPS button or 🗺️ mark the corners on the map |
+| **📎 → Location** | Save your field location (a pin) |
 | **🎙️ Voice note** | Speak your question; the bot writes what it heard, then answers |
 | **Any question** in text | A short answer using your own numbers |
 | **/help** | Shows what you can do |
 
 ### What your field agent sees (dashboard)
 
-The dashboard is used by the field agent or FPO, **not by you**. For each farmer it shows: the **Debt-Trap Meter**, **the year ahead** (money month by month), **what changes** if you follow the fixes, **crop health from space**, your **loans** and **plot**, **what you hear** (the message in your language) and the **alerts sent** to you. Your phone number is shown masked (for example `+91•••••••10`).
+The dashboard and the FPO register (a list of all farmers with their fields on one map) are used by the field agent or FPO, **not by you**. For each farmer it shows: the **Debt-Trap Meter**, **the year ahead** (money month by month), **what changes** if you follow the fixes, **crop health from space**, your **loans** and **plot**, **what you hear** (the message in your language) and the **alerts sent** to you. Your phone number is shown masked (for example `+91•••••••10`).
 
 ## 6. Buy together, tasks and memory
 
@@ -222,11 +246,11 @@ The dashboard is used by the field agent or FPO, **not by you**. For each farmer
 
 > **Example: Ramesh** (demo numbers)
 >
-> 13 farmers in Mysuru district had booked 28.5 of the 30 acres the harvester hiring centre needs. Ramesh joins with his 1.5 acres of paddy, and the group is full. Alone he pays ₹3,000 an acre; together ₹2,300. He saves **₹1,050** and pays **₹3,450** to the hiring centre when the machine comes.
+> 9 farmers in Mysuru district had booked 18.5 of the 20 acres the harvester hiring centre needs. Ramesh joins with his 1.5 acres of paddy, and the group is full. Alone he pays ₹2,500 an acre; together ₹2,000. He saves **₹750** and pays **₹3,000** to the hiring centre when the machine comes.
 
 **What you can buy together today:** certified paddy seed, ragi seed, hybrid maize seed, zinc sulphate, a battery sprayer, a tarpaulin (drying sheet), and combine harvester hire. **Urea, DAP and potash are not in the market:** their price is fixed by the government, so a group cannot get them cheaper. BELE-SAALA saves you money on them by telling you how many bags you really need.
 
-*Prices shown today are sample prices. Your FPO puts in the real prices from its wholesaler.*
+*Prices shown today come from real shop and wholesale listings (each card says where). Ragi seed is still a sample price, and wholesale prices may not include GST or transport. Your FPO puts in the real prices it agrees with its wholesaler.*
 
 ### On each door
 
@@ -253,10 +277,10 @@ Every chat message and voice note, notes from calls, tasks done, groups joined a
 *ಎಷ್ಟು ಕಾಲ, ಎಷ್ಟು ಬಾರಿ*
 
 1. **Use it all season, every season.** The forecast gets better as new satellite photos and mandi prices arrive.
-2. **Reports:** a morning check runs every day (being switched on now). You get a report when your meter is not "safe".
+2. **Reports:** a morning check runs every day at 7 AM. You get a report when your meter is not "safe". If you haven't given your crop yet, the bot asks you to send **/plan** instead.
 3. **Reminders** come before due dates, before sowing, and before rain. Each one is sent once and stays in **/tasks** until you mark it done.
 4. **Keep it up to date.** When a loan is paid, a new loan is taken, or your crop changes, send **/loan** or **/plan** again, or tell your field agent.
-5. **You can stop any time.** There is no stop command in the bot yet. **Ask your field agent** to remove you or stop calls. You can also block the bot in Telegram to stop messages.
+5. **You can stop any time.** There is no stop command in the bot yet. **Ask your field agent or FPO**: they can stop calls or delete you and everything kept about you. You can also block the bot in Telegram to stop messages.
 
 ## 8. Privacy and safety
 
@@ -264,7 +288,8 @@ Every chat message and voice note, notes from calls, tasks done, groups joined a
 
 - **Only your own number links your chat.** A forwarded contact card is refused.
 - **Your phone number is masked** on the dashboard and in the open API.
-- **Calls only with your consent.** Tell your field agent if you do not want calls.
+- **Your consent first.** Your field agent reads the consent to you and registers you only if you agree. Calls only with your consent. Tell your field agent if you do not want calls.
+- **You can ask us to delete your data** at any time, through your field agent or FPO.
 - **No money through BELE-SAALA.** In Buy together you pay only the wholesaler, at delivery. The wholesaler sees only your name, village, phone, quantity and amount, for his own order.
 - **The market app checks it is you** through Telegram. Nobody else can open your market.
 - **The AI never makes up numbers.** All money figures are calculated by the system from your data. The AI only explains them.
@@ -284,7 +309,10 @@ Yes. Your field agent registers you, and BELE-SAALA calls you on any phone.
 You must tap **📱 Share phone number** from your own Telegram account. Someone else's number will not link. If it still fails, ask your FPO or Raitha Samparka Kendra.
 
 **What if I shared location from my house by mistake?**
-Go to your field and share the location again. The new pin replaces the old one.
+Send **/field**, then share the location again from inside your field, or mark the corners on the map. The new one replaces the old one.
+
+**The location buttons don't appear.**
+They work only in the Telegram app on your phone, not on a computer. Update Telegram, then send **/field**. Or ask your field agent to mark your field.
 
 **Will it tell my bank or moneylender about my loans?**
 No. BELE-SAALA does not send anything to your lender. Only you and your field agent (who helps you) see your report. You decide whether to talk to your lender or cooperative.

@@ -1,248 +1,194 @@
-# BELE-SAALA: 9-minute pitch and demo script
+# BELE-SAALA: 7-minute pitch and demo script
 
 Team Khaos · HACKKSHETRA 3.0 · AI for Precision Agriculture · Final pitch, 12 Dec 2026
 
-**Length:** 8 min 50 s (slot 8 to 9 min). About 5 min 25 s of story and explanation, including the 2:04 film, and 3 min 25 s of live demo.
-**Film:** `video/renders/same-harvest-together.mp4`, the "together" cut, 123.8 s (~2:04). **Backup film:** `video/renders/same-harvest.mp4`, *"Same Harvest. Different Year."*, 96 s. **Deck:** `docs/BELE-SAALA-pitch.pptx`, 11 slides.
-Times are cumulative. Spoken lines are written at about 140 words a minute; practise with a stopwatch.
+**Length: 7:00, strict.** The plan ends at **6:36**, which leaves **24 s of buffer**. About 1:36 of film, 3:30 of live demo and 1:30 of slides.
+**Film:** `video/renders/same-harvest.mp4`, *"Same harvest. Different year."*, 96 s (1:36). **Do not play `same-harvest-together.mp4`**: it still shows the old harvester numbers (₹1,050 / ₹3,450 / 30 acres). The live demo shows Buy together with today's real numbers.
+**Deck:** `docs/BELE-SAALA-pitch.pptx`, 12 slides. On stage we show only slides **1, 2, 10 and 12**; slides 3 to 9 and 11 are there for the judges to read and for Q&A. In presenter mode, type the slide number and press Enter to jump.
+**Live server:** `https://khaosplus.xyz` (dashboard `https://khaosplus.xyz/dashboard`). Backup address, same server: `https://16-178-148-109.sslip.io` (the Telegram webhook, n8n and the ElevenLabs tools use it; that is fine). Spoken lines are written at about 140 words a minute. Practise with a stopwatch.
 
-| # | Time | Part | Who | Type | Slide |
-|---|---|---|---|---|---|
-| 1 | 0:00 to 0:20 | Opening hook | Subhash | Theory | 1 Title |
-| 2 | 0:20 to 2:24 | **Play the film** (2:04) | Subhash presses play | Theory | (film, full screen) |
-| 3 | 2:24 to 3:25 | The evidence, why current systems miss it, how BELE-SAALA predicts | Chaithanya | Theory | 2 → 3 → 4 |
-| 4 | 3:25 to 3:40 | Project flow: the farmer's journey, three doors | Subhash | Theory | 5 |
-| 5 | 3:40 to 6:05 | **Live demo** (year, fix, Telegram, call, other farmers) | Subhash drives, Rishi holds the iPhone | Demo | (dashboard + phone) |
-| 6 | 6:05 to 7:05 | **Buy together**: slide, then live (join → order → delivery sheet → paid → receipt → memory) | Subhash drives, Rishi holds the iPhone | Demo | 6, then market + sheet |
-| 7 | 7:05 to 7:50 | Architecture, technical innovation and use of AI, feasibility | Rohan | Theory | 7 → 8 → 9 |
-| 8 | 7:50 to 8:30 | Application and real-world impact, roadmap | Rishi | Theory | 10 → 11 |
-| 9 | 8:30 to 8:50 | Close | Subhash | Theory | 11 (thank you) |
+## Run sheet
 
-**Judging criteria, and where each is said out loud:** problem innovation (§3, Chaithanya), how it differs from current systems (§3, slide 3), technical innovation (§7, slide 8), efficient and creative use of AI (§7, slide 8), feasibility (§7, slide 9), application (§6 Buy together and §8, slide 10), real-world impact (§8, slide 10).
+| # | Start | End | Beat | Who speaks | Who clicks | Screen |
+|---|---|---|---|---|---|---|
+| 1 | 0:00 | 0:15 | Hook | Subhash | Subhash | Slide 1 |
+| 2 | 0:15 | 0:40 | The problem in numbers | Chaithanya | Subhash | Slide 2 |
+| 3 | 0:40 | 2:16 | **Film**, 1:36, nobody talks | (film) | Subhash presses play | `same-harvest.mp4` full screen |
+| 4 | 2:16 | 3:00 | Demo A: Ramesh 90 → 49, the fixes | Subhash | Subhash | Dashboard |
+| 5 | 3:00 | 4:00 | Demo B: register a farmer, field from space, he appears on the FPO register | Subhash | Subhash | `/onboard` → `/fpo` |
+| 6 | 4:00 | 4:55 | Demo C: Buy together: join → order → delivery sheet → Paid cash → receipt | Subhash | Subhash; Rishi holds the iPhone | Market tab → sheet → iPhone |
+| 7 | 4:55 | 5:46 | Demo D: n8n schedules, unread → AI call (call only if on time) | Rohan | Subhash; Rishi answers | n8n tab (→ dashboard) |
+| 8 | 5:46 | 6:16 | Data you can check: yield model, real prices | Chaithanya | Subhash | Slide 10 |
+| 9 | 6:16 | 6:36 | Close and ask | Subhash | Subhash | Slide 12 |
+| | 6:36 | 7:00 | Buffer (24 s) | | | |
 
----
+**Checkpoints:** leave the dashboard by **3:00**, leave `/onboard` by **4:00**, leave the market by **4:55**, be on slide 10 by **5:46**. Rishi holds the stopwatch and shows fingers (1 = on time, 2 = 15 s late, 3 = 30 s late). **At 6:40, whatever is on screen, Subhash says the close line.**
 
-## Before you walk on (15 minutes before)
-
-- [ ] **Reset Ramesh:** open `https://16-178-148-109.sslip.io/docs` → `POST /demo/reset` → `fid` = `F001` → Execute. (Once the admin key is switched on, press **Authorize** and enter it first.) This puts Ramesh back to the seed data, clears his alerts, tasks and memory log, and **takes him out of every group purchase, so the harvester group reopens at 28.5 of 30 acres**. Phone links stay. (Or ask Subhash's Claude to do it.)
-- [ ] **Check the market is ready:** open `https://16-178-148-109.sslip.io/app/me?fid=F001`. The harvester pool (`"item": "harvester"`, `"need_month": "2025-12"`) must show `"status": "open"`, `"total_qty": 28.5`, `"moq": 30`, `"member_count": 13`, `"joined": false`. If it says `"ordered"`, someone joined: reset again.
-- [ ] **Phones linked:** on Subhash's iPhone send `/report` to @belesaala_bot. If it asks for a phone number, tap **Share phone number** → it says "✅ Ramesh". Same on the 2nd phone (Lakshmi) and 3rd phone (Suresh) if you will show them. `/report` now ends with an offer ("reply YES"): **don't reply YES**, it would join the group.
-- [ ] **Mini App opens:** on Ramesh's phone send `/market` → tap **🛒 ಮಾರುಕಟ್ಟೆ ತೆರೆಯಿರಿ** (Open market). It must open Ramesh's market with the harvester card. **Don't press Join.** Close it.
-- [ ] **Dashboard market link:** on the laptop, in the dashboard sidebar, click **🛒 Farmer's market**. It opens Ramesh's market in a new tab (`/app?fid=F001`). Leave that tab open. **Don't press Join.**
-- [ ] **Delivery sheet link: know where it will appear.** The link is made only when the group fills. It is sent to the wholesaler's Telegram chat (`SUPPLIER_CHAT_ID`); if that is not set, to the FPO chat (`COORDINATOR_CHAT_ID`); and it is always in `GET /pools` (field `sheet`). Have one of these open: the wholesaler chat in Telegram Desktop, or `/docs` → `GET /pools` → **Try it out** (Authorize first if the admin key is on).
-- [ ] **One full dry run of the market in the last hour:** Join (1.5 acres) → open the sheet → **💵 Paid cash** → receipt on Ramesh's phone. **Then reset Ramesh again** (first item). The old sheet link stops working after the reset; that is expected.
-- [ ] **Admin key** (only once it is switched on): press **Send alert** once during the check; the dashboard asks for the key the first time and then remembers it. *Status 11 Dec: `ADMIN_KEY` is not set on the server yet, so no key is asked.*
-- [ ] **Dashboard** open on the laptop: `https://16-178-148-109.sslip.io/dashboard`, farmer **Ramesh**, "As of" **20 Sep 2025**, message language **ಕನ್ನಡ**. Zoom the browser so the Debt-Trap Meter and the year chart fit on one screen.
-- [ ] **Check Ramesh's meter shows 90, and 49 after the fixes.** If not, run `POST /demo/reset?fid=F001` again. **Don't run `/plan` or `/loan` from Ramesh's phone after this check**: it saves a new plan and moves the meter.
-- [ ] **Deck** `docs/BELE-SAALA-pitch.pptx` open in **presenter mode on slide 1**, on the projector screen.
-- [ ] **Source link tested:** on slide 2, click the link you'll open live (NSO SAS 2019) once, so it's already loaded in a browser tab.
-- [ ] **Film** ready: `video/renders/same-harvest-together.mp4` (2:04), opened full screen and paused on the first frame; laptop sound goes to the hall speakers. Keep the backup `video/renders/same-harvest.mp4` (96 s) one click away.
-- [ ] **Window order** (Cmd-Tab): deck → film → deck → dashboard → deck (slide 6) → market tab → delivery sheet → deck (slide 7). Practise the switches once.
-- [ ] **Telegram on the projector (optional):** Telegram Desktop or web.telegram.org logged in as Subhash, so the hall sees the message and the receipt arrive. Otherwise Rishi holds the iPhone up.
-- [ ] **iPhone:** volume up, not on silent, Do Not Disturb off, charged. It's the phone that rings.
-- [ ] **One dry run** of the call in the last hour. You will hear Twilio's short "trial account" message first, then the agent. Warn the judges with one line (it's in the script).
-- [ ] **Fallback tab** open: `http://localhost:8000/dashboard` running on the laptop (`.venv/bin/uvicorn belesaala.api:app`), in case the venue Wi-Fi fails. It shows the same numbers with no internet, and its **🛒 Farmer's market** link works offline too (the order and receipt are printed in the terminal instead of sent).
+**Judging criteria, and where each is heard:** importance of the problem (beat 2, film); difference from current systems (beat 4, "nobody joins the field and the loans"); technical innovation (beats 4 and 8); efficient and creative use of AI (beats 4 and 7: code calculates, AI explains; the AI call); feasibility (beats 5 to 7, all live); application and real-world impact (beats 5, 6 and 9). Slides 3 to 9 and 11 carry the rest on paper.
 
 ---
 
-## 1 · Opening (0:00 to 0:20) · Subhash · [Slide 1]
+## Before you walk on
 
-> "Good morning, we're Team Khaos. Most farm tools ask one question: will the crop be good? We ask a second one: will the farmer still have money in April? Because a farmer can grow his best crop in five years and still fall into debt. Here's Ramesh."
+**The night before**
+- [ ] On `https://khaosplus.xyz/fpo`, **delete every test farmer** (the **Delete** button on rows that are not F001 to F003). Otherwise the 7 AM run sends them reports, and the ones without Telegram get an AI call attempt.
+- [ ] Pick the field you will trace in beat 5 (a paddy or ragi field near Hunsur or K.R. Nagar): write its **centre coordinates** on a card, for example `12.29, 76.29`. Practise the trace once: paste → **Go** → zoom in → tap 4 corners.
+- [ ] Pick the **test phone number** for beat 5: a team member's spare 10-digit number that is **not** a demo phone and not already registered (a number can register only once).
+
+**15 minutes before**
+- [ ] **Open `https://khaosplus.xyz/health`.** It must answer `{"ok":true,…}` with every service `true`. If it doesn't answer, use the sslip.io backup address for every link below (replace `https://khaosplus.xyz` with `https://16-178-148-109.sslip.io`).
+- [ ] **Ramesh's 7 AM report:** n8n's daily run sent Ramesh (and Lakshmi) a report at 7:00. On Subhash's iPhone, tap **✅** under it, so the 15-minute check never turns it into a call.
+- [ ] **Reset the demo farmers** (phone links stay):
+  ```bash
+  curl -X POST "https://khaosplus.xyz/demo/reset?fid=F001"
+  curl -X POST "https://khaosplus.xyz/demo/reset?fid=F002"
+  ```
+  Each answers `{"ok":true,"reset":"F00…"}`. F001's reset also clears his alerts, tasks and memory, takes him out of every pool and gives back the demo pools.
+- [ ] **Check the harvester pool:** open `https://khaosplus.xyz/pools`. The pool with `"item": "harvester"`, `"district": "Mysuru"`, `"need_month": "2025-12"` must show `"status": "open"`, `"total_qty": 18.5`, `"moq": 20`, `"member_count": 9`. The tarpaulin pool (2025-12) shows `6` of `10`. If the harvester says `"ordered"`, someone joined: reset F001 again.
+- [ ] **Don't join any pool before beat 6.** Not in the market tab, not with ➕ Join in Telegram, not by replying YES to an offer after `/report`.
+- [ ] **Pause n8n's 15-minute workflow** (`unread_to_call`: toggle **Active** off) for the length of the pitch, so no surprise call rings mid-pitch. Leave the 7 AM workflow active. **Switch the 15-minute one back on after the pitch.**
+- [ ] **Phones:** on Subhash's iPhone (Ramesh), send `/report` to @belesaala_bot: it answers in Kannada. **Don't reply YES** to the offer at the end. Volume up, not on silent, Do Not Disturb off, charged. Then reset F001 once more (the report you just asked for is an unread alert).
+- [ ] **Network:** venue Wi-Fi on the laptop, and **Rishi's phone hotspot ready** as the backup network (name and password known, tested once).
+
+**Tabs on the laptop, in this order** (Cmd-1 … Cmd-6 in Chrome):
+1. **Dashboard** `https://khaosplus.xyz/dashboard`, farmer **Ramesh**, message language **ಕನ್ನಡ**. Zoom so the Debt-Trap Meter, **What changes** and the year chart fit on one screen. Check: meter **90**, after fixes **49**.
+2. **Register** `https://khaosplus.xyz/onboard` (fresh, nothing typed).
+3. **FPO register** `https://khaosplus.xyz/fpo` (it refreshes itself every 8 s).
+4. **Ramesh's market** `https://khaosplus.xyz/app?fid=F001` (same as the dashboard's **🛒 Farmer's market**; also `https://market.khaosplus.xyz`). Harvester card shows **18.5 / 20**. Don't press Join.
+5. **Pools** `https://khaosplus.xyz/pools` (for the delivery-sheet link after the join).
+6. **n8n**, logged in, on **Executions** (filter: both BELE-SAALA workflows). This morning's 07:00 run must be green.
+
+Plus: the deck in **presenter mode on slide 1** on the projector; the film `video/renders/same-harvest.mp4` open full screen and paused on the first frame, sound to the hall speakers. Telegram Desktop logged in as Subhash, if you want the receipt on the projector; otherwise Rishi holds up the iPhone.
+
+**Dry run in the last hour (then reset again):** beat 6 end to end (Join → sheet → **💵 Paid cash** → receipt), and beat 5 with a throw-away number. Afterwards: `curl -X POST "https://khaosplus.xyz/demo/reset?fid=F001"`, and **Delete** the throw-away farmer on `/fpo`.
+
+---
+
+## 1 · Hook (0:00 to 0:15) · Subhash · [Slide 1]
+
+> "We're Team Khaos. Farm apps ask: will the crop be good? We ask: will the farmer still have money in April? A farmer can grow his best crop and still fall into debt."
+
+*(Next slide.)*
+
+## 2 · The problem (0:15 to 0:40) · Chaithanya · [Slide 2]
+
+> "Half of India's farm households are in debt, about seventy-four thousand rupees each. One in five still owes informal lenders, at thirty-six percent or more. And in Karnataka, the cheaper loan already exists: a zero-percent cooperative crop loan up to five lakh. The farmer just doesn't see the trap in time. Here's Ramesh."
 
 *(Switch to the film. Press play.)*
 
-## 2 · The film (0:20 to 2:24) · 2:04 · [Film, full screen]
+## 3 · The film (0:40 to 2:16) · 1:36 · [Film, full screen]
 
-Play `video/renders/same-harvest-together.mp4` full screen. Nobody talks over it.
+Play `video/renders/same-harvest.mp4`. Nobody talks over it.
 
-What the judges see, so you can pick up from it:
-- Ramesh has his best crop in five years, but his three loans (cooperative 0%, microfinance 24%, moneylender 36%) are timed against his harvest.
-- In April, at Ugadi, the money runs out. His daughter looks at a festival dress. He says *"ಮುಂದಿನ ವರ್ಷ"* (next year).
-- Stat card: "About half of India's farm households are in debt" (NSO SAS 2019: 50.2%).
-- Rewind to September. With BELE-SAALA: the satellite reads his plot, a Kannada message, a Kannada call with the plan, the cooperative office, meter **90 → 49**, about **₹30,900** saved.
-- **New act (1:25 to 1:53):** in the Mini App the harvester group fills, 30/30 → a call that remembers his log → the harvester is delivered and he pays ₹3,450 cash at delivery.
-- Ugadi again, with the new dress. *"Same harvest. Different year."* End card: *"Banks already watch farms from space. Now the farmer can, too."*
+What it shows, so you can pick up from it: Ramesh's best crop in five years; three loans (cooperative 0%, microfinance 24%, moneylender 36%) timed against his harvest; in April, at Ugadi, the money runs out ("ಮುಂದಿನ ವರ್ಷ", next year); the NSO stat (50.2% in debt); rewind to September: the satellite reads his plot, a Kannada call ("Which loan first?" → close the 36% loan with the 0% loan, ₹18,000 saved), the cooperative office, meter **90 → 49**, about **₹30,900** saved; Ugadi again, with the new dress. *"Same harvest. Different year."*
 
-When it ends, switch back to the deck, **slide 2**. Chaithanya starts straight away.
+When it ends, Cmd-Tab to the **dashboard** (tab 1). Subhash starts straight away.
 
-## 3 · Evidence, why current systems miss it, how it predicts (2:24 to 3:25) · Chaithanya
-
-The film told the story, so don't retell it. Give the evidence and the "why".
-
-**[Slide 2] The problem, in numbers (2:24 to 2:47)**
-
-> "Ramesh is illustrative, but his year isn't. India's own survey, NSO 2019, found half of all farm households in debt, about seventy-four thousand rupees each."
-
-*(Click the NSO SAS 2019 source link on the slide; let the page show for two seconds, then come back.)*
-
-> "And his zero-percent cooperative crop loan is usually still open. He just doesn't know it, so he borrows again at thirty-six percent."
-
-*If the slide's figures differ from these, say the slide's figures: `docs/deck-sources.md` is the reference.*
-
-**[Slide 3] Why existing systems miss it (2:47 to 3:04)**
-
-> "Crop advisory apps see the field, not the loans. Banks see the loans, and some watch farms by satellite, but for their own risk, not his. Nobody joins the field and the loans for the farmer, months ahead."
-
-**[Slide 4] Our solution: See → Forecast → Match → Fix (3:04 to 3:25)**
-
-> "Four steps, and code does every calculation.
-> **See:** Sentinel-2 images of his exact plot give crop health against a normal crop.
-> **Forecast:** a yield range, times mandi prices, over four thousand simulated seasons, gives a bad, likely and good income.
-> **Match:** his cash, month by month, against every instalment: a Debt-Trap Meter from zero to a hundred.
-> **Fix:** we test real fixes and re-run the year to prove them."
-
-## 4 · Project flow (3:25 to 3:40) · Subhash · [Slide 5]
-
-> "He joins by sharing his number with our Telegram bot, or a field agent registers him. Three doors: a Telegram message, a market app inside Telegram, and an AI phone call if he doesn't read. Let's go live."
-
-*(Switch to the dashboard.)*
-
-## 5 · Live demo (3:40 to 6:05) · Subhash drives · Demo
-
-Rishi stands next to Subhash holding the iPhone.
-
-**5a · Ramesh's year (3:40 to 4:10)**
+## 4 · Demo A: Ramesh's year (2:16 to 3:00) · Subhash · [Dashboard]
 
 Point at each panel as you name it.
 
-> "This is Ramesh, as of September 20th.
-> **Crop health from space:** his paddy is at 91% of a normal crop, a little weak.
-> **The year ahead:** loan payments of fifty and sixty thousand land in January and March. In **April** his cash drops below zero, and by August he's **₹16,400 short**.
-> **Debt-Trap Meter: 90 out of 100. Trap.**
-> His **loans**: cooperative at 0%, microfinance at 24%, the moneylender at 36%."
+> "That was the film. This is live: Ramesh, in September.
+> Sentinel-2 says his paddy is at **91% of a normal crop**. Loan payments land in January and March, and in **April** his cash goes below zero. **Debt-Trap Meter: 90. Trap.**
+> **What changes**: close the 36% and 24% loans with his 0% cooperative loan, use the soil-test dose. About **₹30,900** saved, never below zero: **90 to 49**.
+> Code calculates every rupee; the AI only explains it, in his language, and a fact-check blocks any number not in his facts. Banks watch the loans, apps watch the crop. Nobody joins the two for him."
 
-**5b · The fix (4:10 to 4:30)**
+*(Cmd-2, `/onboard`.)*
 
-Point at **What changes** and the second (indigo) line on the chart.
+## 5 · Demo B: a new farmer, his field from space (3:00 to 4:00) · Subhash · [/onboard → /fpo]
 
-> "Close the 36% and 24% loans with his 0% cooperative crop loan, and use the soil-test fertiliser dose. That saves about **₹30,900**. The new line never goes below zero: **90 to 49**. Same farmer, same harvest, no new money."
+1. Click **Fill a sample farmer** (top right). It fills Manjunath of Hunsur: ragi, a 24% microfinance loan, a 36% moneylender loan, household money.
+2. Type the **test phone number** (10 digits).
+3. In **His field, from space**, paste the coordinates from your card into the box → **Go**. Zoom in two steps. **Tap the four corners** of the field: the area in acres and the centre point appear under the map.
+4. Scroll to **Consent**, tick **He agreed to this** (read the sentence aloud in one breath if time allows). Click **Register farmer**.
+5. The green card shows his new id (F004 or next), his field acres and his first advice.
+6. Cmd-3, `/fpo`: within 8 s he appears in the list, his field on the map, and "registered" at the top of **Activity**.
 
-**5c · Door 1: Telegram (4:30 to 4:45)**
+> "A farmer without a smartphone? A field agent registers him in one minute. Here's a sample farmer. His number. His field: we find it on the satellite map and tap the corners: that's the exact boundary Sentinel-2 will watch every five days. His loans, his crop, and his consent, as the DPDP Act requires. Register.
+> He's assessed on today's date, with live satellite data of his own field, live mandi prices and our district yield model.
+> And here, the FPO's register: every farmer, every field on one map, coloured by risk, with the live feed.
+> A farmer with Telegram does the same himself: share his phone, five questions, then 'Send my field location' or mark it on the map."
 
-Click **Send alert**, **once**. Show the iPhone (or Telegram on the projector).
+*(Cmd-4, Ramesh's market.)*
 
-> "He's on Telegram, so the report goes there, in Kannada: his income range, the April warning and the fixes. He presses the tick when he's read it."
+## 6 · Demo C: Buy together (4:00 to 4:55) · Subhash drives · Rishi holds the iPhone
 
-*Don't press the tick, and don't press Send alert again. The next step needs this one alert, unread.*
+1. Point at the **Combine harvester hire** card: **18.5 / 20 acres**.
+2. Press **Join** (1.5 acres is filled in). The card shows **20 / 20** and the order.
+3. Cmd-5, the **Pools** tab: **Cmd-R**, then **Cmd-F** `deliver/`. Select the harvester pool's `sheet` URL, right-click → **Go to** (or copy, Cmd-T, paste, Enter).
+4. On the delivery sheet, press **💵 Paid cash** on Ramesh's row.
+5. Rishi holds up the iPhone: the 🧾 receipt arrives on Telegram.
 
-**5d · Door 2: the phone call (4:45 to 5:50)**
+> "Ramesh harvests in December and needs a combine harvester. Alone, two thousand five hundred an acre: that's the district's fixed hire rate. Nine farmers have booked eighteen and a half of the twenty acres the hiring centre needs for its group rate.
+> His one and a half acres fill it: twenty of twenty. The order goes straight to the hiring centre at two thousand an acre. He saves **₹750** and pays nothing now.
+> This is the hiring centre's private delivery sheet. When the machine comes, it collects **₹3,000**, cash or UPI, and taps Paid.
+> Ramesh gets his receipt. Nobody pays in advance, and BELE-SAALA never touches the money."
 
-> "Many farmers don't read messages. If he doesn't press the tick in two hours, BELE-SAALA calls him. The 15-minute clock is being connected with n8n, so today we press the button the clock will press."
+*(Cmd-6, n8n.)*
 
-Click **Simulate unread alert → auto-call**. The iPhone rings within about 10 seconds. Rishi answers on **speaker** and holds it to the mic.
+## 7 · Demo D: it runs every morning by itself (4:55 to 5:46) · Rohan speaks, Subhash clicks
 
-> Subhash: "You'll hear a short trial notice from our phone provider first."
+Show the n8n **Executions** list: the two BELE-SAALA workflows, this morning's **07:00** run (green), and the 15-minute runs.
 
-The agent opens with a short greeting and asks if it's a good time (about 10 seconds). Rishi says yes, then asks one question, in Kannada or English:
+> Rohan: "None of this waits for a button. n8n runs two schedules against our server. Every morning at seven: a report to every farmer who isn't safe, on Telegram, or as an AI call if he has no Telegram, plus EMI, sowing and spray-before-rain reminders. Every fifteen minutes: any Telegram alert unread for two hours becomes a phone call, one per farmer, and only with his consent. The server decides and sends; n8n is the clock the FPO can see and change without code. We paused the fifteen-minute one for this stage so it doesn't ring mid-pitch."
 
-> Rishi (to the phone): "ನಾನು ಮೊದಲು ಯಾವ ಸಾಲ ತೀರಿಸಬೇಕು?" *(Which loan should I repay first?)*
+**Only if this beat starts by 4:45 (15 s early):** Rohan says only his first three sentences, then Cmd-1 dashboard → **Send alert** (once) → **Simulate unread alert → auto-call**. The iPhone rings in about 10 s. Rishi answers on **speaker** next to the mic, lets the agent's greeting play, says "ನಾನು ಮೊದಲು ಯಾವ ಸಾಲ ತೀರಿಸಬೇಕು?" (Which loan should I repay first?), lets it answer (close the 36% loan with the 0% loan, about ₹18,000), and **ends the call by 5:44**.
 
-The agent should answer: close the 36% moneylender loan with the 0% cooperative crop loan, saving about ₹18,000. Rishi ends the call. *If the agent offers a group purchase, Rishi says "not now": we join it on screen in §6.*
+> Rohan (if the call runs): "That's what the 15-minute clock does: a two-way AI call, in Kannada, from his own numbers. You'll hear a short notice from our trial phone line first."
 
-> Subhash: "A two-way AI voice agent, listening and speaking Kannada, answering only from Ramesh's own numbers."
+**If it starts after 4:45 (the normal case):** no call. Rohan: "The same button makes the call; you saw it in the film." Go to the deck.
 
-**5e · Same engine, other farmers (5:50 to 6:05)**
+*(Cmd-Tab to the deck. Type 10, Enter.)*
 
-Back to the dashboard. Switch the farmer drop-down to **Lakshmi**, then **Suresh**. Click **हिंदी** and **EN** as you go.
+## 8 · Data you can check (5:46 to 6:16) · Chaithanya · [Slide 10]
 
-> "Same engine, other farmers. Lakshmi in Hindi: meter 59, 'watch'. Suresh in English: 14, safe. Any farmer can join through our bot, with live satellite data and today's mandi prices."
+> "Our district yield model learns from government crop statistics for every Karnataka district, with NASA rainfall. We tested it on the future: trained to 2009, predicted 2021 to 2023. Machine learning lost, 23 percent error; the simple district average won, at 19. So we ship the simple one, and the metrics are live at /model. Market prices are real retail and bulk listings."
 
-*(Switch back to the deck, slide 6.)*
+*(Type 12, Enter.)*
 
-## 6 · Buy together (6:05 to 7:05) · 60 s · Subhash drives · [Slide 6, then live]
+## 9 · Close and ask (6:16 to 6:36) · Subhash · [Slide 12]
 
-**[Slide 6] Buy together: the wholesale price, paid at the doorstep (6:05 to 6:12)**
-
-> "You saw it in the film. Here it is live: buying together, at the wholesale price, paid at the doorstep."
-
-Cmd-Tab to the **market tab** (opened from the dashboard's **🛒 Farmer's market**; or Rishi opens it on the iPhone: `/market` → **🛒 Open market**). Point at the harvester card.
-
-> "Ramesh harvests paddy in December and needs a combine harvester. Alone: ₹3,000 an acre. Thirteen farmers in Mysuru district have already booked 28.5 of the 30 acres the hiring centre needs for its group rate."
-
-Press **Join** on the harvester card (1.5 acres is already filled in).
-
-> "His 1.5 acres fill it: 30 of 30. The order goes straight to the hiring centre, at ₹2,300 an acre. He saves ₹1,050, and pays nothing now."
-
-Cmd-Tab to the **delivery sheet** (the link from the wholesaler's Telegram message, or `sheet` in `GET /pools`).
-
-> "This is the wholesaler's private delivery sheet. When the machine comes, he collects ₹3,450 from Ramesh, in cash or UPI, and taps Paid."
-
-Press **💵 Paid cash** on Ramesh's row. Rishi holds up the iPhone: the 🧾 receipt arrives on Telegram.
-
-> "Ramesh gets a receipt. Nobody pays in advance, and BELE-SAALA never touches the money. Prices are indicative; an FPO brings its own quotes."
-
-Back to the market tab, reload, scroll to **ನನ್ನ ಸುದ್ದಿ** (My updates).
-
-> "And it remembers: joined, ordered, paid. The next chat or call starts from here."
-
-*(Switch back to the deck, slide 7.)*
-
-## 7 · Architecture, innovation, feasibility (7:05 to 7:50) · Rohan
-
-**[Slide 7] Architecture (7:05 to 7:15)**
-
-> "One FastAPI server on AWS, deployed from GitHub on every push. Earth Engine, Agmarknet, Telegram and a Mini App, and an ElevenLabs voice agent on Twilio."
-
-**[Slide 8] Technical innovation and use of AI (7:15 to 7:35)**
-
-> "Our **technical innovation**: a satellite crop forecast joined to a month-by-month loan simulation, with every fix proven by re-running the year. Our **use of AI is efficient and creative**: code does the maths; AI only explains it, in three languages, by text or voice. A fact-check blocks any number not in his facts. On a call, the agent can join a group purchase or tick off a task, and it remembers what he said."
-
-**[Slide 9] Feasibility (7:35 to 7:50)**
-
-> "**Feasibility**: it's live today, at the address on the slide, with the market in our bot under /market, and 50 automated tests, on free public data. A message is free; a call is about twenty rupees. One part is in progress: the schedules run from the dashboard until we connect n8n."
-
-## 8 · Application, impact, roadmap (7:50 to 8:30) · Rishi
-
-**[Slide 10] Application and real-world impact (7:50 to 8:18)**
-
-> "**Application:** no app to install. A Telegram chat, a market inside Telegram, or a normal phone call, in his language. FPOs and Raitha Samparka Kendras can serve thousands of farmers from one dashboard.
-> **Impact:** for Ramesh, about thirty-one thousand rupees saved in a year, a debt trap seen seven months early, and one thousand and fifty rupees more on a single harvester booking."
-
-**[Slide 11] Roadmap (8:18 to 8:30)**
-
-> "Next: switch on the n8n schedules, a trained yield model, radar for monsoon weeks, FPO pilots with real wholesaler quotes, and an Indian number for calls."
-
-## 9 · Close (8:30 to 8:50) · Subhash · [Slide 11, thank you]
-
-> "Ramesh didn't need a better harvest. He needed to see April in September. Banks already watch farms from space. With BELE-SAALA, the farmer can too, months before the trap closes. Same harvest, different year. Thank you."
+> "Ramesh didn't need a better harvest. He needed to see April in September. It's live today. Our ask: one FPO in Mysuru district for a season-long pilot. Banks already watch farms from space. Now the farmer can, too. Thank you."
 
 ---
+
+## What to cut if you are running late
+
+| Late by | At | Cut |
+|---|---|---|
+| 10 s or more | 3:00 (leaving the dashboard) | Drop the "Banks watch the loans…" sentence in beat 4. |
+| 15 s or more | 4:00 (leaving `/onboard`) | Skip the `/fpo` tab: say "and he's already on the FPO's register" and go to the market. Drop the Telegram sentence. |
+| 15 s or more | 4:55 (leaving the market) | Skip the sheet: after **Join**, say "the hiring centre gets the order with a private delivery sheet; he pays ₹3,000 at delivery and gets a receipt." |
+| Any | 4:55 | **No AI call.** Beat 7 shrinks to Rohan's first three sentences (20 s). |
+| 20 s or more | 5:46 | Beat 8 becomes two sentences: "The yield model was tested on the future, and the simple district average beat machine learning, 19 to 23 percent error, so we ship the simple one. Prices are real listings." |
+| Always | 6:40 | Close line, whatever is on screen. Never cut the close. |
+
+Running **early** (beat 7 starts by 4:45): place the AI call, with Rohan's short version. Nothing else is added.
 
 ## If something fails
 
 | Problem | What to do (keep talking) |
 |---|---|
-| Venue Wi-Fi down | Switch to the `localhost:8000` tab. Every panel works offline with the same numbers. Skip 5c and 5d, and say: "On a live connection this goes to his phone; here's the message." Point at **What he hears**. §6 still works from its **🛒 Farmer's market** link; the order and the receipt appear in the terminal, not on the phone. |
-| Deck source links don't open | Don't wait. Read the figure aloud with its source: "NSO's Situation Assessment Survey, 2019: 50.2% of farm households are in debt." Move on. |
-| New film won't play | Play the backup `video/renders/same-harvest.mp4` (96 s; you gain about 28 s, so speak a little slower; it has no Buy together scenes, so §6 carries the market alone). If neither plays, Subhash tells the story in three lines: "Ramesh had his best crop in five years. His loans were timed against his harvest, and in April, at Ugadi, the money ran out. Seen in September, one swap to his 0% cooperative loan would have saved about thirty-one thousand rupees." |
-| Ramesh's meter isn't 90 (or the fix isn't 49) | The demo data drifted. Before going on: `POST /demo/reset?fid=F001` (phones stay linked). On stage: say "the numbers will match the film after a reset", and use the `localhost:8000` tab, which always starts clean. |
-| The call doesn't ring within 20 s | "Calls go through a trial line, so let me show you what he hears." Point at **What he hears**, then move on to 5e. Don't press the button twice. |
-| The agent answers oddly | Rishi ends the call politely: "It's answering from his facts. Let me show you those." Move on. |
-| Telegram message doesn't arrive | Point at the **Sent to the farmer** panel, which shows the alert was created, then go to 5d. Don't press Send alert again. |
-| Mini App doesn't open (on the phone) | Use the dashboard's **🛒 Farmer's market** tab on the projector. Or send `/market` in the chat and press **➕ Join** under the list: same result. |
-| Market tab shows an error | Open `https://16-178-148-109.sslip.io/app?fid=F001` by hand. If it still fails, send `/market` on the iPhone and use **➕ Join**. |
-| Join says the group is closed or the order has gone | Someone joined after the reset. Say "this group already filled this morning; here's the sheet", open the sheet from `GET /pools` and go on with **Paid cash**. Reset before the next run. |
-| Delivery sheet link not at hand | `/docs` → `GET /pools` → Execute → open the `sheet` link of the harvester pool. If that is slow, skip the sheet: "the hiring centre now gets the order with a private delivery sheet", and go to the memory line. |
-| Receipt doesn't reach the phone | Point at the market tab after a reload: the card says it was received and paid ₹3,450 by cash, and **My updates** shows it. |
-| Film has no sound | Keep it playing; the Kannada lines are subtitled. Subhash reads the narrator's lines live (from `video/SCRIPT-same-harvest.md`). |
-| Running long | Cut 5e to one sentence ("Same engine works in Hindi and English, for any farmer"), drop the memory line in §6, and Rohan skips the architecture list (slide 7 speaks for itself). |
+| Venue Wi-Fi down | Switch the laptop to **Rishi's hotspot** (10 s). If that fails too: run beats 4 to 7 from the **screenshots** folder (one per beat, taken in the dry run) and say "this is from this morning's run". The film and slides work offline. |
+| Film won't play | Subhash tells it in three lines: "Ramesh had his best crop in five years. His loans were timed against his harvest, and in April, at Ugadi, the money ran out. Seen in September, one swap to his 0% cooperative loan would have saved about thirty-one thousand rupees." Then go straight to the dashboard; you gain about 75 s, so place the AI call in beat 7. |
+| Ramesh's meter isn't 90 (or the fix isn't 49) | Someone saved a plan or loan as Ramesh. Say "the numbers match the film after a reset", run the F001 reset in a terminal tab, reload. |
+| `/onboard` says the phone is already registered | Change the last digit of the test number and press **Register farmer** again. |
+| The map won't load (tiles) | Switch **Trace boundary** to **Just a pin**, paste the coordinates, **Go**, tap once in the middle. "With a pin, the satellite watches a square of his acres around it." |
+| `/fpo` doesn't show him within 10 s | Reload once. If still not: skip it ("he's already on the FPO register") and go on. |
+| Join says the group is closed or ordered | Someone joined after the reset. "This group filled this morning; here's the sheet." Open its `sheet` from the Pools tab and go on with **Paid cash**. |
+| Can't find the sheet link quickly | Skip the sheet: "the hiring centre now has the order with a private delivery sheet; he pays ₹3,000 at delivery." Go to beat 7. |
+| Receipt doesn't reach the phone | Reload the market tab: the card says paid ₹3,000 by cash, and **My updates** shows it. |
+| n8n won't load | Rohan says the lines over the deck's slide 9 (its status box names the schedules). |
+| The call doesn't ring within 20 s | "Calls go through a trial line; you heard one in the film." Move on. Don't press twice. |
+| The agent answers oddly | Rishi ends the call: "It answers only from his facts." Move on. |
+| The deck's source link is slow | Don't open links on stage. Read the figure with its source. |
 
-## Likely judge questions (short answers)
+## Q&A pointers (full answers in [`judge-qa.md`](judge-qa.md))
 
-More, with longer answers, in [`judge-qa.md`](judge-qa.md).
-
-- **Is the forecast accurate?** Version 1 is a transparent rule model: health index → yield multiplier → simulated income range. We show a range, never one number. The trained model replaces only one function.
-- **What if it's cloudy (monsoon)?** We use only images where over 60% of the plot is cloud-free. Sentinel-1 radar, which sees through clouds, is the next step: the code to fetch it is already written.
-- **Why would a farmer trust an AI call?** It's his own cooperative's 0% loan and his own soil card, said in his language. And the AI can't invent numbers: the fact-check blocks them.
-- **Is Ramesh real?** No, he's an illustrative demo farmer, but his plot outline is real, and his loans and crops match typical small farmers near Mysuru. Real farmers who sign up get live satellite data and live mandi prices.
-- **Where do the slide 2 figures come from?** NSO Situation Assessment Survey 2019 (77th round), linked on the slide. The full list is in `docs/deck-sources.md`.
-- **How is this different from banks or crop advisory apps?** Banks use satellite data for their own risk; advisory apps advise on the crop. We join his field to all his loans, formal and informal, and prove each fix by re-simulating his year.
-- **Who holds the money in Buy together?** Nobody, in advance. When the group is full, the order goes to the wholesaler, who delivers and collects from each farmer at delivery, in cash or UPI, and marks it on his delivery sheet. BELE-SAALA never handles money.
-- **Why no urea or DAP in the market?** Urea, DAP and MOP sell at a fixed MRP, so buying together doesn't lower the price. We save on them by advising fewer bags (the soil-test dose).
-- **Are the market prices real?** They are indicative demo prices in `belesaala/data/catalog.py`, marked VERIFY. An FPO replaces them with its wholesaler's real quotes.
-- **What's the AI actually doing?** It turns facts into speech and text in three languages, answers follow-up questions, reads voice notes and loan-card photos, and on a call can join a group or tick off a task. Maths stays in code.
-- **Data privacy?** Consent for calls, own-number linking only, Telegram's signed sign-in for the Mini App, phones masked on public pages, the delivery sheet only on a private link, keys never in git.
-- **Cost per farmer?** A Telegram message is free. A two-minute call costs about ₹20. A Claude answer costs a few paise.
-- **Is it fully automatic today?** Not yet. The daily alerts, reminders and unread-to-call are server endpoints; the n8n schedule that calls them is being connected. Today we trigger them from the dashboard.
-- **How do you know it works?** 50 automated tests, including full Telegram chat flows and the group purchase from join to payment, with no network calls; and the live system you just saw.
-- **Business model?** Not validated yet. FPOs, cooperatives and NBFCs that want fewer defaults, and state agriculture departments, would pay per farmer served. We take no cut of the farmer's payment.
+- **Is the forecast accurate?** District yield model tested forward in time: 19.1% error (MAPE) on 2021-23; ML lost, so the simple model ships. The farmer's own satellite health and rain adjust it. Not yet validated on real plots.
+- **Are Ramesh and the others real?** Demo farmers on a fixed date (20 Sep 2025) so the story never moves. Anyone registered today is assessed live, on today's date.
+- **Are prices real?** Market: real retail vs bulk listings seen 11 Dec 2026 (ragi seed still demo; bulk prices may exclude GST and freight). Crop prices: live Agmarknet, MSP as fallback.
+- **Why n8n?** A cron could do it; n8n lets the FPO see, pause and change the schedule without a programmer.
+- **Security?** No admin key or webhook secret is set today so judges can open everything; both are one `.env` line each.
+- **Privacy?** Consent on registration (DPDP), calls only with consent, phones masked, the FPO can delete a farmer.
+- **Cost?** Telegram free, a 2-minute call about ₹20, an AI answer a few paise, one small server.

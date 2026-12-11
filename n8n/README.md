@@ -1,31 +1,37 @@
 # n8n workflows
 
-Three workflows, all for n8n cloud. The server URL is already filled in: `https://16-178-148-109.sslip.io`.
+n8n is BELE-SAALA's clock. The server decides who gets what and sends it; n8n calls the server on a schedule, with an execution log the FPO can see, pause or change without a programmer. Every request carries the `X-Cron-Key` header (the `CRON_KEY` from the server's `.env`), so nobody else can trigger mass messages or calls.
 
-| File | Trigger | What it does |
-|---|---|---|
-| `events_to_fpo.json` | Webhook (BELE-SAALA calls it) | Every event (new farmer registered, farmer joined a group, group order placed, paid at delivery, refused) becomes a Telegram message to the FPO coordinator, with dashboard, map and delivery-sheet links. |
-| `daily_alerts.json` | Every day 7 AM IST | `POST /alerts/daily` (report to every farmer not "safe"), then `POST /reminders/run` (EMI, sowing, rain reminders). |
-| `unread_to_call.json` | Every 15 min | `POST /alerts/escalate`: a Telegram alert nobody opened becomes an AI phone call. |
+Server address in the files (and in the live workflows): `https://16-178-148-109.sslip.io`. `https://khaosplus.xyz` reaches the same server and works too.
 
-## Set up (10 minutes)
+| File | Status | Trigger | What it does |
+|---|---|---|---|
+| `daily_alerts.json` | **Active** | Every day, 07:00 IST | `POST /alerts/daily`: report to every farmer whose meter isn't "safe" (Telegram, or an AI call if he has no Telegram; unfinished sign-ups are skipped). Then `POST /reminders/run`: EMI, sowing (with a soil-test shopping list) and spray-before-rain reminders, each sent once as a task. |
+| `unread_to_call.json` | **Active** | Every 15 min | `POST /alerts/escalate`: a Telegram alert unopened for 2 hours (`ESCALATE_AFTER_MIN`) becomes an ElevenLabs AI phone call, one per farmer, only with his call consent. |
+| `events_to_fpo.json` | Optional, **not used** | Webhook (the server calls it) | Would forward each event (farmer registered, joined a group, order placed, paid, refused) to an FPO Telegram chat. Not needed: the FPO's live feed is the **Activity** panel on [`/fpo`](https://khaosplus.xyz/fpo). |
 
-1. n8n → **Workflows → Import from file** → pick each JSON.
-2. **events_to_fpo**
-   - Open the "Tell the FPO on Telegram" node → Credential → **Create new** → paste the bot token (`TELEGRAM_BOT_TOKEN` from the server `.env`).
-   - Chat ID: the coordinator's Telegram chat id (send any message to the bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` and read `chat.id`).
-   - Open the "BELE-SAALA event" Webhook node and copy the **Production URL** (`https://<you>.app.n8n.cloud/webhook/belesaala`).
-   - Activate the workflow.
-   - On the server (Rohan): add `N8N_WEBHOOK_URL=<that production URL>` to `/opt/belesaala/.env`, then `docker compose up -d`.
-3. **daily_alerts / unread_to_call**: replace `PASTE-CRON_KEY-FROM-.env` with `CRON_KEY` from the server `.env` (if `CRON_KEY` is empty the header is ignored). Activate.
+## Set up (5 minutes)
 
-## On demo day
+1. n8n → **Workflows → Import from file** → pick `daily_alerts.json`, then `unread_to_call.json`.
+2. In each HTTP Request node, replace `PASTE-CRON_KEY-FROM-.env` in the `X-Cron-Key` header with the server's `CRON_KEY`. Never paste it anywhere else.
+3. **Publish / Activate** both workflows.
+4. Test safely: in each HTTP node add `?dry_run=true` to the end of the URL, press **Execute workflow**, and check that every node turns green with `1 item` (a `401` means the key is wrong). Then **remove `?dry_run=true`** and publish. Without it, **Execute workflow sends real messages and places real calls.**
 
-- Activate **events_to_fpo** any time: it only reacts to what you do.
-- Do **not** activate **unread_to_call** before the pitch: it turns unread alerts into real calls to the demo phones every 15 minutes. Show it in the editor and press **Execute workflow** once instead.
-- If **daily_alerts** ran at 7 AM, reset Ramesh before the pitch: `POST /demo/reset?fid=F001`.
+## On pitch day
 
-## The event the server sends
+- Leave **daily_alerts** active. If it ran at 07:00, reset the demo farmers before the pitch: `POST /demo/reset?fid=F001` (and `F002`), so no Telegram alert is sitting unread.
+- **Pause unread_to_call** (toggle it off) for the length of the pitch, so no call rings on stage. Show it in the editor instead. **Switch it back on afterwards.**
+- **Watch the cost:** a farmer *not* linked to Telegram gets reminders as calls, one per reminder. Twilio is a trial: it only calls verified numbers.
+
+## Optional: events_to_fpo
+
+Only if an FPO wants events in a Telegram chat as well as on `/fpo`:
+
+1. Import `events_to_fpo.json`. In "Tell the FPO on Telegram", create a Telegram credential with the bot token, and set the chat id of the coordinator.
+2. Copy the Webhook node's **Production URL**, activate the workflow.
+3. On the server: add `N8N_WEBHOOK_URL=<that URL>` (optional `N8N_WEBHOOK_KEY`, sent as `X-BeleSaala-Key`) to `/opt/belesaala/.env`, then `docker compose up -d`.
+
+The event the server sends (no phone numbers):
 
 ```json
 {"event": "farmer_registered", "at": 1797002612,
@@ -34,4 +40,4 @@ Three workflows, all for n8n cloud. The server URL is already filled in: `https:
           "crops": ["ragi"], "loans": 2, "costly_loans": 2, "dashboard": "/dashboard?fid=F004"}}
 ```
 
-Events: `farmer_registered`, `pool_joined`, `pool_ordered`, `delivery_paid`, `delivery_refused`. No phone numbers are sent. Optional: set `N8N_WEBHOOK_KEY` on the server; it is sent as the `X-BeleSaala-Key` header, and an IF node in n8n can check it.
+Events: `farmer_registered`, `pool_joined`, `pool_ordered`, `delivery_paid`, `delivery_refused`.
