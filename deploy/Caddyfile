@@ -1,10 +1,12 @@
-{$DOMAIN} {
+# Two addresses for the same site: DOMAIN (the sslip.io name, always works and is what the deploy checks)
+# and CUSTOM_DOMAIN (your own domain; "localhost" when not set, which is harmless).
+{$DOMAIN}, {$CUSTOM_DOMAIN} {
 	reverse_proxy api:8000
 }
 
-# The farmers' market on its own address: market.<DOMAIN> (sslip.io resolves any sub-name to the same IP).
+# The farmers' market on its own address: market.<domain>.
 # Only the market (Telegram Mini App) and the wholesaler's delivery sheet are served here; anything else goes to the market.
-market.{$DOMAIN} {
+market.{$DOMAIN}, market.{$CUSTOM_DOMAIN} {
 	@market path /app /app/* /deliver/*
 	handle @market {
 		reverse_proxy api:8000

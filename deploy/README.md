@@ -86,6 +86,13 @@ Set `GEE_PROJECT` in `.env` too. Then delete the file from Downloads.
 
 **Changing a key later:** `nano /opt/belesaala/.env` on the server, then `cd /opt/belesaala && docker compose up -d --force-recreate api`. Deploys never overwrite `.env`.
 
+**Your own domain** (optional; the sslip.io address keeps working next to it):
+1. At the domain company, add two A records to the server IP: `@` and `market`.
+2. In `/opt/belesaala/.env` add `CUSTOM_DOMAIN=yourdomain.com` and change `PUBLIC_URL=https://yourdomain.com`
+   (optional: `MARKET_URL=https://market.yourdomain.com/app`). Leave `DOMAIN` as the sslip.io name: the deploy checks it.
+3. `cd /opt/belesaala && docker compose --env-file .env up -d --force-recreate` (Caddy fetches the certificates).
+4. Re-run the `set_webhook` command above, then move the ElevenLabs tool URLs and the n8n URLs to the new domain.
+
 n8n (Subhash's n8n cloud): see `n8n/README.md`. Import the three workflows, set the Telegram credential and chat id, then put the events webhook's production URL in `.env` as `N8N_WEBHOOK_URL` and run `docker compose up -d`.
 
 ## 5. After the hackathon: delete everything
