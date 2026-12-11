@@ -8,3 +8,4 @@ secrets/
 *.json.key
 gee-key*.json
 .DS_Store
+model/experiments/
