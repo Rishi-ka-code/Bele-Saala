@@ -26,7 +26,20 @@ docker compose --env-file .env up -d --build
 - n8n (your n8n cloud): import `n8n/*.json`, replace `YOUR-SERVER` with `<ip-with-dashes>.sslip.io` and the `X-Cron-Key` value with `CRON_KEY` from `.env`, then activate both workflows.
 - Telegram webhook: `docker compose exec api python -c "from belesaala.channels import telegram; print(telegram.set_webhook('https://<ip-with-dashes>.sslip.io/telegram/webhook'))"`
 
-## 3. After the hackathon: delete everything
+## 3. Auto-deploy on push to main (GitHub Actions)
+`.github/workflows/deploy.yml` runs the tests on every push and PR. On a push to `main` that passes the tests,
+it copies the code to `/opt/belesaala` (rsync; the server's `.env` and data are never touched), runs
+`docker compose up -d --build`, and checks that `https://<ip-with-dashes>.sslip.io/dashboard` returns 200.
+
+One-time setup (needs admin on the GitHub repo): **Settings → Secrets and variables → Actions → New repository secret**
+- `EC2_HOST`: the server's public IP, e.g. `13.233.10.20`
+- `EC2_SSH_KEY`: the whole contents of `~/.ssh/belesaala.pem`, including the BEGIN/END lines
+
+Until both are set, the deploy job is skipped and only the tests run. Run it by hand from the **Actions** tab → CI/CD → Run workflow.
+The server must keep port 22 open to the internet (step 1 does this), because GitHub's runners have no fixed IP.
+Do the first deploy by hand (step 2) so that `.env`, `DOMAIN` and `PUBLIC_URL` exist on the server.
+
+## 4. After the hackathon: delete everything
 ```bash
 aws ec2 terminate-instances --instance-ids <id>   # then delete the security group and key pair
 ```

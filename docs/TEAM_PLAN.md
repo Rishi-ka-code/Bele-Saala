@@ -32,7 +32,7 @@
 3. Copy the `.env` with the real keys to the server with `scp`, never through git. Then run `docker compose up -d --build`.
 4. Set the Telegram webhook with the command in `deploy/README.md`. Check that `https://<server>/dashboard` opens on a phone.
 5. Give Subhash the server address (for n8n) and Rishi the address (for the voice-agent tools).
-6. Keep the server alive through the night. After every push: `git pull && docker compose up -d --build`.
+6. Add the `EC2_HOST` and `EC2_SSH_KEY` repo secrets (`deploy/README.md` §3): every push to `main` then tests and redeploys automatically. Keep the server alive through the night.
 7. **After the event:** terminate the instance, then delete the security group and key pair.
 
 ### Rishi: AI phone call (ElevenLabs + Twilio)
