@@ -10,15 +10,12 @@
 
 ## Who does what
 
-### Subhash: Telegram bot, AWS account, n8n, integration lead
+### Subhash: Telegram bot, n8n, CI/CD, integration lead
 1. **Telegram bot:**
    - In Telegram, open @BotFather and send `/newbot`. Name it `BELE-SAALA`; the username must end in `bot`.
    - Put the token in `.env` as `TELEGRAM_BOT_TOKEN`.
    - Press **Start** on the bot, then test a message from the local server.
-2. **AWS account:**
-   - Make sure billing is OK.
-   - Create an IAM user for Rohan with EC2 access, and send him the access keys privately.
-   - Approve before anything that costs money is created.
+2. **CI/CD:** `.github/workflows/deploy.yml` tests every push and auto-deploys `main` to the server (`deploy/README.md` §3). Rohan adds the server secrets.
 3. **n8n Pro, after Rohan's deploy:**
    - Import `n8n/daily_alerts.json` and `n8n/unread_to_call.json`.
    - Replace `YOUR-SERVER` with the server address.
@@ -27,7 +24,7 @@
 4. **Integration:** collect every key, run `.venv/bin/python -m pytest -q`, and check that the dashboard status pills turn on one by one.
 
 ### Rohan: AWS deploy and the live server
-1. Install and configure the AWS CLI with the IAM keys from Subhash. Use region `ap-south-1` (Mumbai).
+1. The AWS account is Rohan's own. Check billing, then install and configure the AWS CLI with his own access keys. Use region `ap-south-1` (Mumbai).
 2. Follow `deploy/README.md`: one **t3.small** EC2 server, Docker, and Caddy for automatic HTTPS on `<ip-with-dashes>.sslip.io`.
 3. Copy the `.env` with the real keys to the server with `scp`, never through git. Then run `docker compose up -d --build`.
 4. Set the Telegram webhook with the command in `deploy/README.md`. Check that `https://<server>/dashboard` opens on a phone.
@@ -64,7 +61,7 @@ Follow `docs/elevenlabs-agent.md`.
 
 | Time | Subhash | Rohan | Rishi | Chaithanya |
 |---|---|---|---|---|
-| **10:30–12:00** | Telegram bot live locally; IAM user for Rohan | AWS CLI set up; read `deploy/README.md` | Twilio signup, number, verify phones | Earth Engine signup (first), then watsonx |
+| **10:30–12:00** | Telegram bot live locally; CI/CD workflow | AWS CLI set up; read `deploy/README.md` | Twilio signup, number, verify phones | Earth Engine signup (first), then watsonx |
 | **12:00–15:00** | Plug in keys as they arrive; run tests | **Deploy the server**, HTTPS working | ElevenLabs agent + phone number; first test call | watsonx tested; data.gov.in key; start the `VERIFY` numbers |
 | **15:00–18:00** | n8n workflows on the live server | Server `.env`, Telegram webhook, dashboard on phone | Agent tools on the live server; Kannada call test | Earth Engine live (if approved); finish the `VERIFY` numbers |
 | **18:00–21:00** | **Full end-to-end run on the live server:** dashboard → Telegram → unread → AI call | Fix deploy issues | Call reliability | Judge Q&A sheet |
@@ -130,7 +127,7 @@ FastAPI app. My job is the AWS deploy: read README.md, docs/TEAM_PLAN.md (my sec
 deploy/README.md first.
 
 Help me:
-1. Set up the AWS CLI with the IAM keys Subhash gave me (region ap-south-1) and check access with
+1. Set up the AWS CLI with my own AWS account's access keys (region ap-south-1) and check access with
    `aws sts get-caller-identity`.
 2. Follow deploy/README.md: one t3.small EC2 instance, Ubuntu 24.04, Docker + docker compose, Caddy with
    automatic HTTPS on <ip-with-dashes>.sslip.io. Show me each AWS command and wait for my OK before running
