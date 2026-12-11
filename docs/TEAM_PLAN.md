@@ -23,14 +23,15 @@
    - Activate both workflows.
 4. **Integration:** collect every key, run `.venv/bin/python -m pytest -q`, and check that the dashboard status pills turn on one by one.
 
-### Rohan: AWS deploy and the live server
-1. The AWS account is Rohan's own. Check billing, then install and configure the AWS CLI with his own access keys. Use region `ap-south-1` (Mumbai).
-2. Follow `deploy/README.md`: one **t3.small** EC2 server, Docker, and Caddy for automatic HTTPS on `<ip-with-dashes>.sslip.io`.
-3. Copy the `.env` with the real keys to the server with `scp`, never through git. Then run `docker compose up -d --build`.
-4. Set the Telegram webhook with the command in `deploy/README.md`. Check that `https://<server>/dashboard` opens on a phone.
+### Rohan: AWS deploy and the live server (his own AWS account, from Windows, no AWS CLI)
+Follow `deploy/README.md` step by step:
+1. Check billing in your AWS account. Then, in the AWS Console, launch one **t3.small** Ubuntu 24.04 server in `ap-south-1` (Mumbai), with `deploy/user-data.sh` as user data.
+2. Copy the `.env` (from Subhash, privately) to the server with `scp`, never through git. Add `DOMAIN` and `PUBLIC_URL` first.
+3. Add the `EC2_HOST` and `EC2_SSH_KEY` repo secrets, then run **Actions → CI/CD → Run workflow**. A green run means `https://<ip-with-dashes>.sslip.io/dashboard` is live. After that, every push to `main` redeploys by itself.
+4. Set the Telegram webhook (§4). Check the dashboard on a phone.
 5. Give Subhash the server address (for n8n) and Rishi the address (for the voice-agent tools).
-6. Add the `EC2_HOST` and `EC2_SSH_KEY` repo secrets (`deploy/README.md` §3): every push to `main` then tests and redeploys automatically. Keep the server alive through the night.
-7. **After the event:** terminate the instance, then delete the security group and key pair.
+6. Keep the server running through the night; don't stop it, or the IP changes.
+7. **After the event:** terminate the instance, then delete the security group, the key pair and the GitHub secrets.
 
 ### Rishi: AI phone call (ElevenLabs + Twilio)
 Follow `docs/elevenlabs-agent.md`.
@@ -127,16 +128,14 @@ FastAPI app. My job is the AWS deploy: read README.md, docs/TEAM_PLAN.md (my sec
 deploy/README.md first.
 
 Help me:
-1. Set up the AWS CLI with my own AWS account's access keys (region ap-south-1) and check access with
-   `aws sts get-caller-identity`.
-2. Follow deploy/README.md: one t3.small EC2 instance, Ubuntu 24.04, Docker + docker compose, Caddy with
-   automatic HTTPS on <ip-with-dashes>.sslip.io. Show me each AWS command and wait for my OK before running
-   anything that creates a billable resource.
-3. Copy the .env Subhash gives me to the server with scp (never through git), add DOMAIN and PUBLIC_URL, and
-   start it with `docker compose up -d --build`. Check that https://<server>/dashboard and /docs load.
-4. Set the Telegram webhook with the command in deploy/README.md and confirm it with getWebhookInfo.
-5. Write me a short redeploy command (git pull + docker compose up -d --build) and a health check I can run
-   overnight.
+1. Walk me through deploy/README.md on Windows (PowerShell, no AWS CLI). I launch the t3.small Ubuntu 24.04
+   server in the AWS Console myself; tell me what to click and check what I chose before I press Launch.
+2. Help me fix the .pem permissions, copy the .env Subhash gives me to the server with scp (never through
+   git), and add DOMAIN and PUBLIC_URL.
+3. Help me add the EC2_HOST and EC2_SSH_KEY GitHub secrets and run the CI/CD workflow; if it fails, read the
+   log with me and fix the cause.
+4. Set the Telegram webhook from deploy/README.md and confirm it with getWebhookInfo.
+5. Give me a health check I can run overnight from PowerShell.
 
 Rules: never print, log or commit a key or the .pem file. Ask before creating, changing or deleting AWS
 resources. Don't change the app code; if something in it breaks on the server, tell me and Subhash.
