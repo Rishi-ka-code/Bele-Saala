@@ -32,7 +32,7 @@ app = FastAPI(title="BELE-SAALA", version="0.3")
 def facts(res: dict) -> dict:
     """Engine facts + the farmer's memory (recent updates, open tasks, group purchases): the chat AI and the
     call agent answer from this, so they know what he already did and said."""
-    return {**_engine_facts(res), **sangha.memory(res["farmer"]), **sangha.suggestions(res["farmer"], _today(None))}
+    return {**_engine_facts(res), **sangha.memory(res["farmer"]), **sangha.suggestions(res["farmer"], _today(None, res["farmer"]))}
 WEB = Path(__file__).resolve().parent / "web"
 
 
@@ -55,9 +55,14 @@ def _admin_key(x_admin_key: str | None = Depends(_ADMIN_HEADER)):
 ADMIN = [Depends(_admin_key)]
 
 
-def _today(d: str | None) -> dt.date:
-    d = d or config.DEMO_DATE
-    return dt.date.fromisoformat(d) if d else dt.date.today()
+def _today(d: str | None, f: Farmer | None = None) -> dt.date:
+    """The date a farmer is assessed on: an explicit ?date= wins; real (registered) farmers live in today's date;
+    the demo farmers F001-F003 stay on DEMO_DATE so their scripted mid-season story never moves."""
+    if d:
+        return dt.date.fromisoformat(d)
+    if f is not None and f.live_data:
+        return dt.date.today()
+    return dt.date.fromisoformat(config.DEMO_DATE) if config.DEMO_DATE else dt.date.today()
 
 
 # ------------------------------------------------------------------ dashboard
@@ -89,7 +94,8 @@ def model_card():
 
 @app.get("/farmers")
 def farmers():
-    return [{"id": f.id, "name": f.name, "village": f.village, "district": f.district, "lang": f.lang}
+    return [{"id": f.id, "name": f.name, "village": f.village, "district": f.district, "lang": f.lang,
+             "demo": not f.live_data}
             for f in registry.all_farmers()]
 
 
@@ -104,7 +110,7 @@ def _public(f: Farmer) -> dict:
 def view(fid: str, lang: str | None = None, date: str | None = None):
     """Everything the dashboard draws, in one call."""
     f = _farmer(fid)
-    today = _today(date)
+    today = _today(date, f)
     res = analyse(f, today)
     r = res["report"]
     curves = []
@@ -283,14 +289,14 @@ def _cron_key(x_cron_key: str | None = Header(default=None)):
 @app.post("/farmers/{fid}/alert", dependencies=ADMIN)
 def send_alert(fid: str, lang: str | None = None, date: str | None = None, dry_run: bool = False):
     f = _farmer(fid)
-    res = analyse(f, _today(date))
+    res = analyse(f, _today(date, f))
     return router.deliver(f, "report", report_messages(f, res["forecasts"], res["report"], lang), facts(res), dry_run=dry_run)
 
 
 @app.post("/farmers/{fid}/call", dependencies=ADMIN)
 def call_now(fid: str, date: str | None = None):
     f = _farmer(fid)
-    res = analyse(f, _today(date))
+    res = analyse(f, _today(date, f))
     lines = report_messages(f, res["forecasts"], res["report"])
     a = store.new_alert(fid, "report", lines, "call")
     if voice.available():
@@ -305,7 +311,9 @@ def daily(date: str | None = None, dry_run: bool = False):
     """n8n: every morning, push the report to every farmer whose Debt-Trap Meter is not 'safe'."""
     out = []
     for f in registry.all_farmers():
-        res = analyse(f, _today(date))
+        if not f.plans:          # sign-up not finished (no crop yet): no daily warning, the bot asks for /plan instead
+            continue
+        res = analyse(f, _today(date, f))
         if res["report"].level != "safe":
             out.append(router.deliver(f, "report", report_messages(f, res["forecasts"], res["report"]), facts(res), dry_run))
     return {"sent": len(out), "alerts": out}
@@ -318,7 +326,7 @@ def run_reminders(date: str | None = None, dry_run: bool = False):
     out = []
     for f in registry.all_farmers():
         rain = weather.rain_next_days(f.plots[0].lat, f.plots[0].lon) if f.plots else []
-        for t in sangha.sync_tasks(f, _today(date), rain):
+        for t in sangha.sync_tasks(f, _today(date, f), rain):
             out.append(router.deliver(f, t["kind"], [t["title"]], dry_run=dry_run))
             if not dry_run:
                 tasks.mark_sent(t["id"])
@@ -329,7 +337,7 @@ def run_reminders(date: str | None = None, dry_run: bool = False):
 def escalate(dry_run: bool = False):
     """n8n: every 15 min. Unread chat alerts become AI phone calls."""
     return {"escalated": router.escalate(registry.get, dry_run=dry_run,
-                                         get_facts=lambda f: facts(analyse(f, _today(None))))}
+                                         get_facts=lambda f: facts(analyse(f, _today(None, f))))}
 
 
 @app.get("/alerts")
@@ -355,7 +363,7 @@ def demo_unread_to_call(fid: str = "F001"):
 @app.post("/ask")
 def ask(fid: str, question: str, lang: str | None = None):
     f = _farmer(fid)
-    fx = facts(analyse(f, _today(None)))
+    fx = facts(analyse(f, _today(None, f)))
     answer = llm.ask(question, fx, lang or f.lang)
     return {"answer": answer, "grounded": answer is not None}
 
@@ -373,7 +381,7 @@ def _voice_farmer(body: dict) -> Farmer:
 def voice_tool_report(body: dict):
     """ElevenLabs agent tool: caller's phone -> script + facts to speak from."""
     f = _voice_farmer(body)
-    res = analyse(f, _today(None))
+    res = analyse(f, _today(None, f))
     return {"script": " ".join(report_messages(f, res["forecasts"], res["report"])), "facts": facts(res)}
 
 
@@ -381,7 +389,7 @@ def voice_tool_report(body: dict):
 def voice_tool_market(body: dict):
     """ElevenLabs agent tool: group purchases he can join (numbered), to read out and offer."""
     f = _voice_farmer(body)
-    today = _today(None)
+    today = _today(None, f)
     item = sangha.find_item(f, body.get("want") or "", today) if body.get("want") else None
     if item:
         try:
@@ -402,7 +410,7 @@ def voice_tool_market(body: dict):
 def voice_tool_join(body: dict):
     """ElevenLabs agent tool: he said yes on the call. Body: phone + one of pool_id / item / number, optional qty."""
     f = _voice_farmer(body)
-    today = _today(None)
+    today = _today(None, f)
     ps = pools.for_farmer(f, today)
     n = body.get("number")
     p = next((x for x in ps if x["id"] == body.get("pool_id") or (body.get("item") and x["item"] == body.get("item"))), None) \
@@ -462,7 +470,7 @@ HELP = {"en": "Send /report for your forecast, /plan to check your crop plan, /l
 
 def _with_offer(chat: int, f: Farmer, text: str, via: str, fresh: Farmer | None = None) -> str:
     """After advice, offer the inputs he will need, bought together (reply YES)."""
-    offer = sangha.offer_after_advice(fresh or f, _today(None))
+    offer = sangha.offer_after_advice(fresh or f, _today(None, f))
     if not offer:
         return text
     store.set_session(chat, {"flow": "market_offer", "pids": offer[1], "via": via})
@@ -470,7 +478,7 @@ def _with_offer(chat: int, f: Farmer, text: str, via: str, fresh: Farmer | None 
 
 
 def _send_market(chat: int, f: Farmer) -> None:
-    text, ps = sangha.market_text(f, _today(None))
+    text, ps = sangha.market_text(f, _today(None, f))
     rows = []
     if sangha.app_url().startswith("https://"):      # Mini Apps need https
         rows.append([{"text": sangha.OPEN_APP[f.lang], "web_app": {"url": sangha.app_url()}}])
@@ -499,7 +507,7 @@ def _handle_text(chat: int, f: Farmer, text: str, via: str = "telegram") -> str:
         _send_tasks(chat, f); return ""
     if text.startswith("/report"):
         store.set_session(chat, None)
-        res = analyse(f, _today(None))
+        res = analyse(f, _today(None, f))
         return _with_offer(chat, f, "\n\n".join(report_messages(f, res["forecasts"], res["report"])), via)
     if text.startswith("/plan"):
         return intake.start(chat, "plan", f.lang)
@@ -517,7 +525,7 @@ def _handle_text(chat: int, f: Farmer, text: str, via: str = "telegram") -> str:
         return HELP[f.lang]
     sess = store.get_session(chat)
     if sess and sess.get("flow") == "market_offer":       # he is answering "want these cheaper together?"
-        reply, nxt = sangha.answer_offer(f, sess, text, _today(None), registry.get)
+        reply, nxt = sangha.answer_offer(f, sess, text, _today(None, f), registry.get)
         store.set_session(chat, nxt)
         if reply:
             return reply
@@ -541,12 +549,12 @@ def _handle_text(chat: int, f: Farmer, text: str, via: str = "telegram") -> str:
         done = sangha.done_from_words(f, text, via)
         if done:
             return done
-        want = sangha.market_intent(f, text, _today(None))      # "I want a sprayer", "ಟಾರ್ಪಾಲಿನ್ ಬೇಕು", "market"
+        want = sangha.market_intent(f, text, _today(None, f))      # "I want a sprayer", "ಟಾರ್ಪಾಲಿನ್ ಬೇಕು", "market"
         if want:
             reply, pids = want
             store.set_session(chat, {"flow": "market_offer", "pids": pids, "via": via} if pids else None)
             return reply
-    answer = llm.ask(text, facts(analyse(f, _today(None))), f.lang)
+    answer = llm.ask(text, facts(analyse(f, _today(None, f))), f.lang)
     return answer or HELP[f.lang]
 
 
@@ -567,7 +575,7 @@ async def telegram_webhook(req: Request):
             if f:
                 try:
                     if data.startswith("join:"):
-                        reply = sangha.join_pool(f, data[5:], None, "telegram", _today(None), registry.get)["reply"]
+                        reply = sangha.join_pool(f, data[5:], None, "telegram", _today(None, f), registry.get)["reply"]
                     else:
                         t = sangha.complete_task(f, data[5:], "telegram")
                         reply = sangha.TASK_DONE[f.lang].format(title=t["title"])
@@ -715,13 +723,13 @@ def field_save(body: dict, f: Farmer = Depends(_app_farmer)):
 
 @app.get("/app/me")
 def app_me(f: Farmer = Depends(_app_farmer)):
-    return sangha.app_me(f, _today(None))
+    return sangha.app_me(f, _today(None, f))
 
 
 @app.post("/app/pools/{pid}/join")
 def app_join(pid: str, body: dict | None = None, f: Farmer = Depends(_app_farmer)):
     try:
-        return sangha.join_pool(f, pid, (body or {}).get("qty"), "app", _today(None), registry.get)
+        return sangha.join_pool(f, pid, (body or {}).get("qty"), "app", _today(None, f), registry.get)
     except (KeyError, ValueError) as e:
         raise _err(e)
 

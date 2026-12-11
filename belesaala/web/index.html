@@ -537,8 +537,14 @@ async function init(){
   setLang(state.lang, false);
   const mkt = () => $("#marketLink").href = `/app?fid=${encodeURIComponent(state.fid)}`;
   mkt();
-  $("#farmer").onchange = e => {state.fid=e.target.value; mkt(); load()};
-  $("#date").onchange = e => {if(e.target.value){state.date=e.target.value; load()}};
+  state.farmers = farmers; state.demoDate = $("#date").value;
+  const syncDate = () => {   // real farmers live in today's date, the demo story stays on its date
+    const live = !(farmers.find(f=>f.id===state.fid) || {demo:true}).demo;
+    if(!state.dateTouched){state.date = live ? new Date().toISOString().slice(0,10) : state.demoDate; $("#date").value = state.date}
+  };
+  syncDate();
+  $("#farmer").onchange = e => {state.fid=e.target.value; mkt(); syncDate(); load()};
+  $("#date").onchange = e => {if(e.target.value){state.date=e.target.value; state.dateTouched=true; load()}};
   document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
   $("#bSend").onclick = e => act(e.currentTarget, `/farmers/${state.fid}/alert?date=${state.date}&lang=${state.lang}`, "Alert sent on the farmer's channel");
   $("#bCall").onclick = e => act(e.currentTarget, `/farmers/${state.fid}/call?date=${state.date}`, "AI call placed");

@@ -30,6 +30,16 @@ T = {
         "hi": "चेतावनी: {month} में कर्ज़ चुकाने के लिए {amount} कम पड़ सकते हैं।",
         "kn": "ಎಚ್ಚರಿಕೆ: {month} ತಿಂಗಳಲ್ಲಿ ಸಾಲ ಕಟ್ಟಲು {amount} ಕೊರತೆ ಆಗಬಹುದು.",
     },
+    "shortfall_home": {
+        "en": "Warning: in {month} your money may be {amount} short of your household spending.",
+        "hi": "चेतावनी: {month} में घर खर्च के लिए {amount} कम पड़ सकते हैं।",
+        "kn": "ಎಚ್ಚರಿಕೆ: {month} ತಿಂಗಳಲ್ಲಿ ಮನೆ ಖರ್ಚಿಗೆ {amount} ಕೊರತೆ ಆಗಬಹುದು.",
+    },
+    "no_crop": {
+        "en": "Add your crop so we can check your season: send /plan.",
+        "hi": "अपनी फ़सल जोड़ें ताकि हम आपका सीज़न जाँच सकें: /plan भेजें।",
+        "kn": "ನಿಮ್ಮ ಬೆಳೆ ಸೇರಿಸಿ, ನಿಮ್ಮ ಹಂಗಾಮು ಪರಿಶೀಲಿಸುತ್ತೇವೆ: /plan ಕಳುಹಿಸಿ.",
+    },
     "safe": {
         "en": "Good news: your money should last through the year.",
         "hi": "अच्छी खबर: आपका पैसा पूरे साल चल जाना चाहिए।",
@@ -84,8 +94,11 @@ def report_messages(farmer, forecasts, report, lang: str | None = None) -> list[
     for f in forecasts:
         lines.append(t("crop", lang, crop=crop_name(f.crop, lang), health=T["health"][f.health][lang],
                        low=rs(f.income[0]), high=rs(f.income[2]), month=month_name(f.harvest_month, lang)))
+    if not farmer.plans:
+        lines.append(t("no_crop", lang))
     if report.shortfall_month:
-        lines.append(t("shortfall", lang, month=month_name(report.worst_month, lang), amount=rs(report.shortfall_amount)))
+        lines.append(t("shortfall" if farmer.loans else "shortfall_home", lang,
+                       month=month_name(report.worst_month, lang), amount=rs(report.shortfall_amount)))
     else:
         lines.append(t("safe", lang))
     for fx in report.fixes:

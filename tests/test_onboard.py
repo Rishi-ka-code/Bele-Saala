@@ -89,3 +89,21 @@ def test_fpo_register_and_feed(client):
     assert feed[0]["kind"] == "farmer_registered" and "Manjunath" in feed[0]["text"]
     client.delete("/farmers/F004")
     assert not any("Manjunath" in e["text"] for e in client.get("/activity").json())   # his lines leave the feed
+
+
+def test_unfinished_signup_gets_no_scary_daily_warning(client):
+    from belesaala import registry
+    f = client.post("/onboard", json=form(plan=None, loans=[], household_monthly_expense=40000, cash_in_hand=20000)).json()["farmer"]
+    v = client.get(f"/farmers/{f['id']}/view?date=2025-09-20").json()
+    en = " ".join(v["messages"]["en"])
+    assert "loan payments" not in en and "household spending" in en and "/plan" in en
+    sent = client.post("/alerts/daily?date=2025-09-20&dry_run=true").json()
+    assert f["id"] not in [a["farmer_id"] for a in sent["alerts"]] and "F001" in [a["farmer_id"] for a in sent["alerts"]]
+
+
+def test_real_farmers_live_in_today_demo_farmers_stay_on_demo_date(client):
+    import datetime as dt
+    fid = client.post("/onboard", json=form()).json()["farmer"]["id"]
+    assert client.get(f"/farmers/{fid}/view").json()["today"] == str(dt.date.today())
+    assert client.get("/farmers/F001/view").json()["today"] == "2025-09-20"
+    assert {f["id"]: f["demo"] for f in client.get("/farmers").json()}[fid] is False
