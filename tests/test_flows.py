@@ -27,7 +27,7 @@ def client(tmp_path, monkeypatch):
 
 
 def msg(text=None, chat=42, **extra):
-    m = {"chat": {"id": chat}, **extra}
+    m = {"chat": {"id": chat}, "from": {"id": chat}, **extra}
     if text is not None:
         m["text"] = text
     return {"message": m}
@@ -41,7 +41,7 @@ def test_link_report_plan_loan_ack(client):
     c = client
     c.post("/telegram/webhook", json=msg("/start"))
     assert "phone" in last_text(c).lower()
-    c.post("/telegram/webhook", json=msg(contact={"phone_number": "+91 0000000000"}))
+    c.post("/telegram/webhook", json=msg(contact={"phone_number": "+91 0000000000", "user_id": 42}))
     assert "Ramesh" in last_text(c)
 
     c.post("/telegram/webhook", json=msg("/report"))
@@ -69,7 +69,7 @@ def test_link_report_plan_loan_ack(client):
 
 def test_unread_alert_escalates_to_call(client):
     c = client
-    c.post("/telegram/webhook", json=msg(contact={"phone_number": "0000000000"}))
+    c.post("/telegram/webhook", json=msg(contact={"phone_number": "0000000000", "user_id": 42}))
     a = c.post("/farmers/F001/alert").json()
     r = c.post("/demo/unread-to-call?fid=F001").json()
     assert [x["id"] for x in r["escalated"]] == [a["id"]]
@@ -113,3 +113,46 @@ def test_schedule_endpoints_need_cron_key(client, monkeypatch):
     assert client.post("/alerts/escalate?dry_run=true").status_code == 401
     assert client.post("/alerts/escalate?dry_run=true", headers={"X-Cron-Key": "wrong"}).status_code == 401
     assert client.post("/alerts/escalate?dry_run=true", headers={"X-Cron-Key": "s3cret"}).status_code == 200
+
+
+def test_forwarded_contact_is_refused(client):
+    c = client
+    c.post("/telegram/webhook", json=msg(contact={"phone_number": "+91 0000000000", "user_id": 999}))
+    assert "own number" in last_text(c)
+    assert c.post("/telegram/webhook", json=msg("/report")) and "phone" in last_text(c).lower()   # still not linked
+
+
+def test_three_demo_farmers(client):
+    names = {f["id"]: (f["name"], f["lang"]) for f in client.get("/farmers").json()}
+    assert names == {"F001": ("Ramesh", "kn"), "F002": ("Lakshmi", "hi"), "F003": ("Suresh", "en")}
+    c = client
+    c.post("/telegram/webhook", json=msg(contact={"phone_number": "+910000000002", "user_id": 42}))
+    assert "Lakshmi" in last_text(c)
+
+
+def test_new_number_signs_up_then_gets_report(client):
+    c = client
+    c.post("/telegram/webhook", json=msg(contact={"phone_number": "919812345678", "user_id": 42, "first_name": "Kavya"}))
+    assert "English" in last_text(c)                       # language choice
+    for answer in ["3", "Nanjangud", "2", "9000", "4000", "15000"]:
+        c.post("/telegram/webhook", json=msg(answer))
+    assert "Registered" in last_text(c) and "crop" in last_text(c).lower()
+    for answer in ["maize", "2", "June", "2", "1", "1", "8", "16000"]:
+        c.post("/telegram/webhook", json=msg(answer))
+    c.post("/telegram/webhook", json=msg(location={"latitude": 12.12, "longitude": 76.68}))
+    assert "location" in last_text(c).lower()
+    c.post("/telegram/webhook", json=msg("/report"))
+    assert "₹" in last_text(c)
+    f = next(x for x in c.get("/farmers").json() if x["name"] == "Kavya")
+    v = c.get(f"/farmers/{f['id']}/view").json()["farmer"]
+    from belesaala import registry
+    assert registry.get(f["id"]).phone == "+919812345678" and v["phone"] == "+91" + "•" * 8 + "78"
+    assert v["village"] == "Nanjangud" and v["lang"] == "en"
+    assert v["plans"][0]["crop"] == "maize" and v["plots"][0]["lat"] == 12.12 and v["cash_in_hand"] == 15000
+
+
+def test_signup_can_be_switched_off(client, monkeypatch):
+    from belesaala import config
+    monkeypatch.setattr(config, "OPEN_SIGNUP", False)
+    client.post("/telegram/webhook", json=msg(contact={"phone_number": "919812345678", "user_id": 42}))
+    assert "not registered" in last_text(client)

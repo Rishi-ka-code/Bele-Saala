@@ -17,3 +17,6 @@ def no_external_services(monkeypatch):
     for k in EXTERNAL:
         monkeypatch.setattr(config, k, "")
     monkeypatch.setattr(config, "DEMO_PHONE", "+910000000000")
+    monkeypatch.setattr(config, "DEMO_PHONE_2", "+910000000002")
+    monkeypatch.setattr(config, "DEMO_PHONE_3", "+910000000003")
+    monkeypatch.setattr(config, "OPEN_SIGNUP", True)

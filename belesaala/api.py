@@ -61,6 +61,13 @@ def farmers():
             for f in registry.all_farmers()]
 
 
+def _public(f: Farmer) -> dict:
+    """Farmer as the open API shows it: phone masked (the server is on the public internet)."""
+    d = asdict(f)
+    d["phone"] = d["phone"][:3] + "•" * max(0, len(d["phone"]) - 5) + d["phone"][-2:]
+    return d
+
+
 @app.get("/farmers/{fid}/view")
 def view(fid: str, lang: str | None = None, date: str | None = None):
     """Everything the dashboard draws, in one call."""
@@ -76,7 +83,7 @@ def view(fid: str, lang: str | None = None, date: str | None = None):
                        "observed": series, "normal": [(d, round(normal_ndvi(plan.crop, d), 3)) for d in range(0, L + 1, 5)]})
     plot = f.plots[0]
     return {
-        "farmer": {**asdict(f), "polygon": satellite._polygon(plot)},
+        "farmer": {**_public(f), "polygon": satellite._polygon(plot)},
         "today": str(today),
         "facts": facts(res),
         "messages": {l: report_messages(f, res["forecasts"], r, l) for l in ("kn", "hi", "en")},
@@ -107,7 +114,7 @@ def register(body: dict):
                            float(body.get("acres", 1)), polygon=body.get("polygon"),
                            soil_n=body.get("soil_n", "medium"), soil_p=body.get("soil_p", "medium"),
                            soil_k=body.get("soil_k", "medium"))])
-    return asdict(registry.save(f))
+    return _public(registry.save(f))
 
 
 @app.post("/farmers/{fid}/plans")
@@ -124,7 +131,7 @@ def add_loan(fid: str, loan: dict):
     f = _farmer(fid)
     f.loans.append(Loan(**loan))
     registry.save(f)
-    return asdict(f)
+    return _public(f)
 
 
 @app.post("/plan/check")
@@ -295,10 +302,22 @@ async def telegram_webhook(req: Request):
     if not chat:
         return {"ok": True}
     if "contact" in msg:
-        f = registry.by_phone(msg["contact"]["phone_number"])
+        contact = msg["contact"]
+        if contact.get("user_id") is None or contact.get("user_id") != (msg.get("from") or {}).get("id"):
+            telegram.ask_contact(chat, "Please share your own number with the button below.")   # not a forwarded card
+            return {"ok": True}
+        f = registry.by_phone(contact["phone_number"])
         if f:
             store.link_telegram(f.id, chat)
             telegram.send(chat, f"✅ {f.name}\n\n{HELP[f.lang]}")
+        elif config.OPEN_SIGNUP:
+            f = registry.save(Farmer(
+                id=registry.new_id(), name=(contact.get("first_name") or "Farmer")[:40],
+                phone="+" + "".join(c for c in contact["phone_number"] if c.isdigit()), lang="kn",
+                village="", district="Mysuru", cash_in_hand=0, household_monthly_expense=8000, other_monthly_income=0,
+                has_internet=True, plots=[Plot("P1", "", "", 12.2958, 76.6394, 1.0)]))   # Mysuru until he shares 📍
+            store.link_telegram(f.id, chat)
+            telegram.send(chat, intake.start_signup(chat))
         else:
             telegram.send(chat, "Number not registered yet. Please contact your FPO / Raitha Samparka Kendra.")
         return {"ok": True}
@@ -307,6 +326,13 @@ async def telegram_webhook(req: Request):
         telegram.ask_contact(chat, "ನಮಸ್ಕಾರ! BELE-SAALA (ಬೆಳೆ-ಸಾಲ). Please share your phone number to begin.")
         return {"ok": True}
     f = registry.get(fid)
+    if "location" in msg:
+        f.plots[0].lat, f.plots[0].lon = float(msg["location"]["latitude"]), float(msg["location"]["longitude"])
+        f.plots[0].polygon = None
+        registry.save(f)
+        telegram.send(chat, {"en": "📍 Farm location saved.", "hi": "📍 खेत की लोकेशन सेव हो गई।",
+                             "kn": "📍 ಜಮೀನಿನ ಲೊಕೇಶನ್ ಉಳಿಸಲಾಗಿದೆ."}[f.lang])
+        return {"ok": True}
     if "voice" in msg or "audio" in msg:
         media = msg.get("voice") or msg.get("audio")
         text = speech.transcribe(telegram.download(media["file_id"]), f.lang)

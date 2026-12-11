@@ -43,4 +43,7 @@ STATE_FILE = Path(get("STATE_FILE", str(VAR / "state.json")))
 FARMERS_FILE = Path(get("FARMERS_FILE", str(VAR / "farmers.json")))
 DEMO_DATE = get("DEMO_DATE", "2025-09-20")            # dashboard default "today" (mid-season story); "" = real today
 PUBLIC_URL = get("PUBLIC_URL", "http://localhost:8000")
-DEMO_PHONE = get("DEMO_PHONE") or "+910000000000"   # demo phone: links Telegram (share contact) and gets the AI call
+DEMO_PHONE = get("DEMO_PHONE") or "+910000000000"
+DEMO_PHONE_2 = get("DEMO_PHONE_2") or "+910000000002"   # Lakshmi (Hindi, watch)
+DEMO_PHONE_3 = get("DEMO_PHONE_3") or "+910000000003"   # Suresh (English, safe)
+OPEN_SIGNUP = (get("OPEN_SIGNUP") or "true").lower() in ("1", "true", "yes")   # unknown numbers can register in Telegram   # demo phone: links Telegram (share contact) and gets the AI call

@@ -36,6 +36,64 @@ Q = {
                   "kn": "ತಿಂಗಳ ಕಂತು ಎಷ್ಟು? (ಅಥವಾ ಯಾವ ತಿಂಗಳು ಕಟ್ಟಬೇಕು)"}),
     ],
 }
+SIGNUP_LANG = "ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ / भाषा चुनें / Choose language:\n1 = ಕನ್ನಡ\n2 = हिंदी\n3 = English"
+SIGNUP = [
+    ("village", {"en": "Which village is your farm in?", "hi": "आपका खेत किस गाँव में है?", "kn": "ನಿಮ್ಮ ಜಮೀನು ಯಾವ ಊರಿನಲ್ಲಿದೆ?"}),
+    ("acres", {"en": "How many acres do you farm in total?", "hi": "कुल कितने एकड़ में खेती करते हैं?",
+               "kn": "ಒಟ್ಟು ಎಷ್ಟು ಎಕರೆ ಬೇಸಾಯ ಮಾಡುತ್ತೀರಿ?"}),
+    ("household_monthly_expense", {"en": "How much does your household spend in a month, in rupees?",
+                                   "hi": "घर का महीने का खर्च कितने रुपये है?", "kn": "ಮನೆಯ ತಿಂಗಳ ಖರ್ಚು ಎಷ್ಟು ರೂಪಾಯಿ?"}),
+    ("other_monthly_income", {"en": "Other income per month (milk, wages, pension), in rupees? 0 if none",
+                              "hi": "महीने की दूसरी आमदनी (दूध, मज़दूरी, पेंशन) कितने रुपये? न हो तो 0",
+                              "kn": "ತಿಂಗಳ ಇತರ ಆದಾಯ (ಹಾಲು, ಕೂಲಿ, ಪಿಂಚಣಿ) ಎಷ್ಟು ರೂಪಾಯಿ? ಇಲ್ಲದಿದ್ದರೆ 0"}),
+    ("cash_in_hand", {"en": "How much cash or savings do you have now, in rupees?", "hi": "अभी हाथ में या बचत में कितने रुपये हैं?",
+                      "kn": "ಈಗ ಕೈಯಲ್ಲಿ ಅಥವಾ ಉಳಿತಾಯದಲ್ಲಿ ಎಷ್ಟು ರೂಪಾಯಿ ಇದೆ?"}),
+]
+SIGNED_UP = {"en": "✅ Registered! Now your main crop. (Later: /loan to add each loan, 📍 share your farm location for satellite.)",
+             "hi": "✅ पंजीकरण हो गया! अब आपकी मुख्य फसल। (बाद में: /loan से हर कर्ज़ जोड़ें, 📍 खेत की लोकेशन भेजें।)",
+             "kn": "✅ ನೋಂದಣಿ ಆಯಿತು! ಈಗ ನಿಮ್ಮ ಮುಖ್ಯ ಬೆಳೆ. (ನಂತರ: /loan ಮೂಲಕ ಪ್ರತಿ ಸಾಲ ಸೇರಿಸಿ, 📍 ಜಮೀನಿನ ಲೊಕೇಶನ್ ಕಳುಹಿಸಿ.)"}
+
+
+def start_signup(chat_id: int) -> str:
+    store.set_session(chat_id, {"flow": "signup", "step": -1, "data": {}})
+    return SIGNUP_LANG
+
+
+def _signup_lang(text: str) -> str | None:
+    t = text.strip().lower()
+    if t.startswith("1") or "ಕನ್ನ" in t or "kann" in t:
+        return "kn"
+    if t.startswith("2") or "हिं" in t or "hindi" in t:
+        return "hi"
+    if t.startswith("3") or "eng" in t:
+        return "en"
+    return None
+
+
+def _signup(chat_id: int, farmer, step: int, data: dict, text: str) -> str:
+    if step == -1:
+        lang = _signup_lang(text)
+        if not lang:
+            return SIGNUP_LANG
+        farmer.lang = lang; registry.save(farmer)
+        store.set_session(chat_id, {"flow": "signup", "step": 0, "data": data})
+        return SIGNUP[0][1][lang]
+    key, q = SIGNUP[step]
+    val = text.strip()[:40] if key == "village" else parse.number(text)
+    if val is None or val == "":
+        return RETRY[farmer.lang] + q[farmer.lang]
+    data[key] = val
+    if step + 1 < len(SIGNUP):
+        store.set_session(chat_id, {"flow": "signup", "step": step + 1, "data": data})
+        return SIGNUP[step + 1][1][farmer.lang]
+    farmer.village = farmer.plots[0].village = data["village"]
+    farmer.plots[0].acres = float(data["acres"]) or 1.0
+    for k in ("household_monthly_expense", "other_monthly_income", "cash_in_hand"):
+        setattr(farmer, k, int(data[k]))
+    registry.save(farmer)
+    return SIGNED_UP[farmer.lang] + "\n\n" + start(chat_id, "plan", farmer.lang)
+
+
 RETRY = {"en": "Sorry, I did not understand. ", "hi": "माफ़ कीजिए, समझ नहीं आया। ", "kn": "ಕ್ಷಮಿಸಿ, ಅರ್ಥವಾಗಲಿಲ್ಲ. "}
 SAVED_LOAN = {"en": "Saved the loan from {lender}. Send /report for your updated forecast.",
               "hi": "{lender} का कर्ज़ दर्ज हो गया। नया अनुमान देखने के लिए /report भेजें।",
@@ -79,6 +137,8 @@ def reply(chat_id: int, farmer, text: str) -> str | None:
     if not sess:
         return None
     flow, step, data, lang = sess["flow"], sess["step"], sess["data"], farmer.lang
+    if flow == "signup":
+        return _signup(chat_id, farmer, step, data, text)
     key, _ = Q[flow][step]
     val = _parse(flow, key, text, data)
     if val is None:
