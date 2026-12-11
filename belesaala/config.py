@@ -33,6 +33,7 @@ WATSONX_PROJECT_ID = get("WATSONX_PROJECT_ID")
 WATSONX_URL = get("WATSONX_URL", "https://us-south.ml.cloud.ibm.com")
 WATSONX_MODEL = get("WATSONX_MODEL", "ibm/granite-3-8b-instruct")
 ESCALATE_AFTER_MIN = int(get("ESCALATE_AFTER_MIN", "120"))     # unacknowledged alert -> AI call
+CRON_KEY = get("CRON_KEY")                             # if set, n8n must send it as X-Cron-Key on the schedule endpoints
 VAR = Path(get("VAR_DIR", str(ROOT / "var")))
 VAR.mkdir(exist_ok=True)
 STATE_FILE = Path(get("STATE_FILE", str(VAR / "state.json")))

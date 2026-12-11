@@ -15,6 +15,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "STATE_FILE", tmp_path / "state.json")
     monkeypatch.setattr(config, "FARMERS_FILE", tmp_path / "farmers.json")
     monkeypatch.setattr(config, "TELEGRAM_BOT_TOKEN", "test")
+    monkeypatch.setattr(config, "CRON_KEY", "")
     sent = []
     from belesaala.channels import telegram
     monkeypatch.setattr(telegram, "_call", lambda method, payload: sent.append((method, payload)) or {"ok": True})
@@ -104,3 +105,10 @@ def test_parse_numbers_any_script():
     assert number("೩ ಚೀಲ") == 3 and number("२ बोरी") == 2 and number("1.5 lakh") == 150000 and number("ಅರ್ಧ") == 0.5
     assert crop("ಕಬ್ಬು") == "sugarcane" and crop("dhan") == "paddy"
     assert month("ಆಗಸ್ಟ್") == 8 and month("aug") == 8 and month("8") == 8
+
+
+def test_schedule_endpoints_need_cron_key(client, monkeypatch):
+    monkeypatch.setattr(config, "CRON_KEY", "s3cret")
+    assert client.post("/alerts/escalate?dry_run=true").status_code == 401
+    assert client.post("/alerts/escalate?dry_run=true", headers={"X-Cron-Key": "wrong"}).status_code == 401
+    assert client.post("/alerts/escalate?dry_run=true", headers={"X-Cron-Key": "s3cret"}).status_code == 200

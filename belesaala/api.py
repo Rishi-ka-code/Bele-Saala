@@ -7,7 +7,7 @@ import time
 from dataclasses import asdict
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse
 
 from belesaala import config, registry, store
@@ -142,6 +142,12 @@ def demo_reset():
 
 
 # ------------------------------------------------------------------ alerts (n8n)
+def _cron_key(x_cron_key: str | None = Header(default=None)):
+    """Schedule endpoints are called by n8n cloud over the internet: require the shared key when one is set."""
+    if config.CRON_KEY and x_cron_key != config.CRON_KEY:
+        raise HTTPException(401, "missing or wrong X-Cron-Key")
+
+
 @app.post("/farmers/{fid}/alert")
 def send_alert(fid: str, lang: str | None = None, date: str | None = None, dry_run: bool = False):
     f = _farmer(fid)
@@ -162,7 +168,7 @@ def call_now(fid: str, date: str | None = None):
     return a
 
 
-@app.post("/alerts/daily")
+@app.post("/alerts/daily", dependencies=[Depends(_cron_key)])
 def daily(date: str | None = None, dry_run: bool = False):
     """n8n: every morning, push the report to every farmer whose Debt-Trap Meter is not 'safe'."""
     out = []
@@ -173,7 +179,7 @@ def daily(date: str | None = None, dry_run: bool = False):
     return {"sent": len(out), "alerts": out}
 
 
-@app.post("/reminders/run")
+@app.post("/reminders/run", dependencies=[Depends(_cron_key)])
 def run_reminders(date: str | None = None, dry_run: bool = False):
     """n8n: daily. EMI, sowing and spray-before-rain reminders."""
     out = []
@@ -184,7 +190,7 @@ def run_reminders(date: str | None = None, dry_run: bool = False):
     return {"sent": len(out), "alerts": out}
 
 
-@app.post("/alerts/escalate")
+@app.post("/alerts/escalate", dependencies=[Depends(_cron_key)])
 def escalate(dry_run: bool = False):
     """n8n: every 15 min. Unread chat alerts become AI phone calls."""
     return {"escalated": router.escalate(registry.get, dry_run=dry_run)}

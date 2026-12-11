@@ -1,16 +1,97 @@
 {
   "name": "BELE-SAALA · daily alerts & reminders",
   "nodes": [
-    {"parameters": {"rule": {"interval": [{"field": "cronExpression", "expression": "0 7 * * *"}]}},
-     "name": "Every day 7 AM", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [0, 0]},
-    {"parameters": {"method": "POST", "url": "http://api:8000/alerts/daily", "options": {}},
-     "name": "Push report to farmers at risk", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [260, 0]},
-    {"parameters": {"method": "POST", "url": "http://api:8000/reminders/run", "options": {}},
-     "name": "EMI / sowing / rain reminders", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [520, 0]}
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * *"
+            }
+          ]
+        }
+      },
+      "name": "Every day 7 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-SERVER/alerts/daily",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Cron-Key",
+              "value": "PASTE-CRON_KEY-FROM-.env"
+            }
+          ]
+        }
+      },
+      "name": "Push report to farmers at risk",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-SERVER/reminders/run",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Cron-Key",
+              "value": "PASTE-CRON_KEY-FROM-.env"
+            }
+          ]
+        }
+      },
+      "name": "EMI / sowing / rain reminders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ]
+    }
   ],
   "connections": {
-    "Every day 7 AM": {"main": [[{"node": "Push report to farmers at risk", "type": "main", "index": 0}]]},
-    "Push report to farmers at risk": {"main": [[{"node": "EMI / sowing / rain reminders", "type": "main", "index": 0}]]}
+    "Every day 7 AM": {
+      "main": [
+        [
+          {
+            "node": "Push report to farmers at risk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Push report to farmers at risk": {
+      "main": [
+        [
+          {
+            "node": "EMI / sowing / rain reminders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": {"timezone": "Asia/Kolkata"}
+  "settings": {
+    "timezone": "Asia/Kolkata"
+  }
 }

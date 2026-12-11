@@ -1,19 +1,10 @@
-# One server: API + n8n + Caddy (automatic HTTPS). DOMAIN e.g. 13-233-10-20.sslip.io (your server IP with dashes).
+# One server: API + Caddy (automatic HTTPS). DOMAIN e.g. 13-233-10-20.sslip.io (your server IP with dashes).
+# Schedules run in n8n cloud (n8n/*.json), which calls this server over HTTPS with the X-Cron-Key header.
 services:
   api:
     build: .
     env_file: .env
     volumes: ["api-data:/data"]
-    restart: unless-stopped
-  n8n:
-    image: n8nio/n8n:latest
-    environment:
-      - N8N_HOST=n8n.${DOMAIN}
-      - N8N_PROTOCOL=https
-      - WEBHOOK_URL=https://n8n.${DOMAIN}/
-      - GENERIC_TIMEZONE=Asia/Kolkata
-      - TZ=Asia/Kolkata
-    volumes: ["n8n-data:/home/node/.n8n"]
     restart: unless-stopped
   caddy:
     image: caddy:2
@@ -21,4 +12,4 @@ services:
     environment: ["DOMAIN=${DOMAIN}"]
     volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy-data:/data"]
     restart: unless-stopped
-volumes: {api-data: {}, n8n-data: {}, caddy-data: {}}
+volumes: {api-data: {}, caddy-data: {}}

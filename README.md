@@ -10,10 +10,10 @@ answers questions, and a fact-check rejects any reply with a number not in the f
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/uvicorn belesaala.api:app --reload   # dashboard: http://localhost:8000/dashboard · API docs: /docs
 .venv/bin/python scripts/demo.py kn            # terminal version; en / hi; --weather for live rain
-.venv/bin/python -m pytest -q                  # 15 tests incl. full Telegram chat flows
+.venv/bin/python -m pytest -q                  # 16 tests incl. full Telegram chat flows
 ```
 Fill `.env` (copy `.env.example`) as accounts arrive; the dashboard's status pills turn cyan when a service is connected.
-Demo run-sheet: `docs/demo-script.md` · Voice agent setup: `docs/elevenlabs-agent.md` · AWS: `deploy/README.md`
+**Team plan and schedule: `docs/TEAM_PLAN.md`** · Demo run-sheet: `docs/demo-script.md` · Voice agent setup: `docs/elevenlabs-agent.md` · AWS: `deploy/README.md`
 Missing keys never break the demo: satellite → synthetic NDVI curve, prices → MSP, channels → printed.
 
 ## Layout
@@ -32,8 +32,8 @@ Missing keys never break the demo: satellite → synthetic NDVI curve, prices �
 | `belesaala/sources/loan_card.py` | Loan-card photo → OCR (RapidOCR) → draft loan the farmer confirms |
 | `belesaala/engines/reminders.py` | EMI, sowing shopping list, spray-before-rain |
 | `belesaala/registry.py`, `store.py` | Farmers, alerts, chat sessions (JSON files in `var/`) |
-| `n8n/*.json` | Import into n8n: daily alerts + reminders, unread → call every 15 min |
-| `Dockerfile`, `docker-compose.yml`, `deploy/` | One EC2 server: API + n8n + Caddy HTTPS |
+| `n8n/*.json` | Import into n8n cloud: daily alerts + reminders, unread → call every 15 min (they send `X-Cron-Key`) |
+| `Dockerfile`, `docker-compose.yml`, `deploy/` | One EC2 server: API + Caddy HTTPS (n8n runs in n8n cloud) |
 | `belesaala/data/` | `crops.py` reference numbers (**check every `VERIFY`**), `demo.py` demo farmer |
 
 ## API (used by n8n, Telegram, ElevenLabs, dashboard)
