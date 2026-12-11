@@ -201,7 +201,8 @@ def run_reminders(date: str | None = None, dry_run: bool = False):
 @app.post("/alerts/escalate", dependencies=[Depends(_cron_key)])
 def escalate(dry_run: bool = False):
     """n8n: every 15 min. Unread chat alerts become AI phone calls."""
-    return {"escalated": router.escalate(registry.get, dry_run=dry_run)}
+    return {"escalated": router.escalate(registry.get, dry_run=dry_run,
+                                         get_facts=lambda f: facts(analyse(f, _today(None))))}
 
 
 @app.get("/alerts")

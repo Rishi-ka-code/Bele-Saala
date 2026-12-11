@@ -26,7 +26,7 @@ def deliver(farmer, kind: str, lines: list[str], facts: dict | None = None, dry_
     return alert
 
 
-def escalate(get_farmer, now: float | None = None, dry_run: bool = False) -> list[dict]:
+def escalate(get_farmer, now: float | None = None, dry_run: bool = False, get_facts=None) -> list[dict]:
     """Called on a schedule (n8n cron): unacknowledged chat alerts -> phone call."""
     now = now or time.time()
     done = []
@@ -36,7 +36,8 @@ def escalate(get_farmer, now: float | None = None, dry_run: bool = False) -> lis
             farmer = get_farmer(a["farmer_id"])
             if farmer and farmer.consent_calls:
                 if not dry_run and voice.available():
-                    voice.call(farmer.phone, a["lines"], farmer.lang)
+                    # the agent needs the facts too, so it can answer his questions on the call
+                    voice.call(farmer.phone, a["lines"], farmer.lang, get_facts(farmer) if get_facts else None)
                 store.update_alert(a["id"], escalated=True, escalated_at=now)
                 done.append(a)
     return done

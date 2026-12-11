@@ -156,3 +156,17 @@ def test_signup_can_be_switched_off(client, monkeypatch):
     monkeypatch.setattr(config, "OPEN_SIGNUP", False)
     client.post("/telegram/webhook", json=msg(contact={"phone_number": "919812345678", "user_id": 42}))
     assert "not registered" in last_text(client)
+
+
+def test_escalated_call_carries_facts(client, monkeypatch):
+    """The auto-call after an unread alert must give the agent the farmer's facts, so it can answer questions."""
+    from belesaala.channels import voice
+    calls = []
+    monkeypatch.setattr(voice, "available", lambda: True)
+    monkeypatch.setattr(voice, "call", lambda to, lines, lang, facts=None: calls.append((to, lang, facts)) or {"ok": True})
+    c = client
+    c.post("/telegram/webhook", json=msg(contact={"phone_number": "+91 0000000000", "user_id": 42}))
+    c.post("/farmers/F001/alert")
+    c.post("/demo/unread-to-call?fid=F001")
+    assert calls and calls[0][0] == "+910000000000" and calls[0][1] == "kn"
+    assert calls[0][2]["debt_trap_meter"] == 90 and calls[0][2]["fixes"][0]["action"].startswith("Close the")
