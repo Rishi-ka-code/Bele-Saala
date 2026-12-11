@@ -16,6 +16,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "FARMERS_FILE", tmp_path / "farmers.json")
     monkeypatch.setattr(config, "TELEGRAM_BOT_TOKEN", "test")
     monkeypatch.setattr(config, "CRON_KEY", "")
+    monkeypatch.setattr(config, "DEMO_PHONE", "+910000000000")
     sent = []
     from belesaala.channels import telegram
     monkeypatch.setattr(telegram, "_call", lambda method, payload: sent.append((method, payload)) or {"ok": True})

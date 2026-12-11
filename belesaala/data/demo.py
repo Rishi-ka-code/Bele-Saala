@@ -1,5 +1,6 @@
 """Demo farmer 'Ramesh' (illustrative, matches the pitch deck). Replace with a real
 team-member farm before the demo: plot pin, crop plan, and (anonymised) loans."""
+from belesaala import config
 from belesaala.models import CropPlan, Farmer, Loan, Plot
 
 
@@ -7,7 +8,7 @@ def ramesh() -> Farmer:
     return Farmer(
         id="F001",
         name="Ramesh",
-        phone="+910000000000",
+        phone=config.DEMO_PHONE,          # set DEMO_PHONE in .env (kept out of git)
         lang="kn",
         village="K.R. Nagar",
         district="Mysuru",

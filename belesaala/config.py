@@ -40,3 +40,4 @@ STATE_FILE = Path(get("STATE_FILE", str(VAR / "state.json")))
 FARMERS_FILE = Path(get("FARMERS_FILE", str(VAR / "farmers.json")))
 DEMO_DATE = get("DEMO_DATE", "2025-09-20")            # dashboard default "today" (mid-season story); "" = real today
 PUBLIC_URL = get("PUBLIC_URL", "http://localhost:8000")
+DEMO_PHONE = get("DEMO_PHONE") or "+910000000000"   # demo phone: links Telegram (share contact) and gets the AI call
