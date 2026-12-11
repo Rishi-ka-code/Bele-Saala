@@ -1,0 +1,6 @@
+{$DOMAIN} {
+	reverse_proxy api:8000
+}
+n8n.{$DOMAIN} {
+	reverse_proxy n8n:5678
+}

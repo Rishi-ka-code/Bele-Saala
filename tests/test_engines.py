@@ -1,0 +1,71 @@
+import datetime as dt
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from belesaala.data.demo import ramesh
+from belesaala.engines.cashflow import _loan_payment, build_report
+from belesaala.engines.forecast import forecast, health_index, normal_ndvi
+from belesaala.engines.plan_coach import recommended_bags_per_acre
+from belesaala.messages.compose import report_messages
+from belesaala.messages.llm import numbers_ok
+from belesaala.models import CropPlan, Loan, Plot
+from belesaala.pipeline import analyse
+
+DAY = dt.date(2025, 9, 20)
+
+
+def test_normal_curve_rises_then_falls():
+    assert normal_ndvi("paddy", 10) < normal_ndvi("paddy", 70) > normal_ndvi("paddy", 128)
+
+
+def test_healthy_crop_index_is_one():
+    series = [(d, normal_ndvi("paddy", d)) for d in range(20, 80, 5)]
+    assert abs(health_index("paddy", series) - 1) < 1e-9
+
+
+def test_stress_lowers_income_range():
+    plan = CropPlan("paddy", 1.0, 8, 12)
+    ok = forecast(plan, [(d, normal_ndvi("paddy", d)) for d in range(20, 80, 5)])
+    bad = forecast(plan, [(d, 0.75 * normal_ndvi("paddy", d)) for d in range(20, 80, 5)])
+    assert bad.income[1] < ok.income[1]
+    assert ok.income[0] <= ok.income[1] <= ok.income[2]
+    assert bad.health == "stressed"
+
+
+def test_loan_schedules():
+    assert _loan_payment(Loan("m", "mfi", 50000, 24, "monthly", emi=4700, months_left=2), 1, 5) == 4700
+    assert _loan_payment(Loan("m", "mfi", 50000, 24, "monthly", emi=4700, months_left=2), 2, 6) == 0
+    assert _loan_payment(Loan("p", "coop_crop", 60000, 0, "bullet", due_month=3), 0, 3) == 60000
+    assert _loan_payment(Loan("ml", "moneylender", 50000, 36, "interest_only", due_month=1), 0, 12) == 1500
+    assert _loan_payment(Loan("ml", "moneylender", 50000, 36, "interest_only", due_month=1), 0, 1) == 51500
+
+
+def test_high_soil_p_cuts_dap():
+    med = recommended_bags_per_acre("paddy", Plot("x", "1", "v", 0, 0, 1, soil_p="medium"))
+    high = recommended_bags_per_acre("paddy", Plot("x", "1", "v", 0, 0, 1, soil_p="high"))
+    assert high["dap"] <= med["dap"]
+
+
+def test_demo_story_fixes_help():
+    res = analyse(ramesh(), DAY)
+    r = res["report"]
+    assert r.shortfall_month is not None                  # Ramesh is heading into a shortfall
+    assert {f.key for f in r.fixes} >= {"swap_loan", "fertiliser"}
+    assert r.after_fixes.meter < r.meter                  # fixes lower the Debt-Trap Meter
+    assert r.after_fixes.shortfall_amount < r.shortfall_amount
+
+
+def test_messages_all_languages():
+    res = analyse(ramesh(), DAY)
+    for lang in ("en", "hi", "kn"):
+        lines = report_messages(res["farmer"], res["forecasts"], res["report"], lang)
+        assert len(lines) >= 4 and all("{" not in l for l in lines)
+
+
+def test_fact_check_blocks_invented_numbers():
+    facts = {"shortfall_amount": 17768, "rate": 36}
+    assert numbers_ok("You may be ₹17,800 short. Interest is 36%.", facts)
+    assert not numbers_ok("You may be ₹50,000 short.", facts)
+    assert not numbers_ok("Interest is 12%.", facts)

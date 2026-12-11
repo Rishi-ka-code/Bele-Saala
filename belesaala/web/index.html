@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BELE-SAALA · Farmer view</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Tamma+2:wght@500;600;700;800&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --shell:#17351f; --shell-2:#21472b; --shell-ink:#eef4ea; --shell-mute:#b5c8b0;
+  --ground:#edf0e8; --panel:#fbfcf8; --well:#f3f5ef;
+  --line:#d8ded2; --line-2:#bfc9b8;
+  --ink:#17201a; --ink-2:#3f4c43; --mute:#5b685e;
+  --kharif:#3d7a2b; --kharif-tint:#dcebd2; --kharif-deep:#2b5c1e;
+  --rabi:#b07c14; --rabi-tint:#f2e4c2;
+  --summer:#9b8a6c; --summer-tint:#e8e2d5;
+  --red:#b8341b; --red-tint:#f7ddd4; --red-ink:#8f2410;
+  --amber:#93600b; --amber-tint:#f5e5c5;
+  --safe:#2e7438; --safe-tint:#d9ecd9;
+  --indigo:#2b4e9c; --indigo-tint:#dfe6f5;
+  --cash:#58803a;
+  --r:10px;
+  --font:"Noto Sans","Noto Sans Kannada","Noto Sans Devanagari",system-ui,sans-serif;
+  --display:"Baloo Tamma 2","Noto Sans Kannada","Noto Sans",system-ui,sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box}
+html{scrollbar-color:var(--line-2) var(--ground)}
+html,body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+::selection{background:var(--kharif-tint);color:var(--kharif-deep)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:var(--ground)}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:10px;border:2px solid var(--ground)}
+input,select,textarea{caret-color:var(--kharif)}
+button,select,input{font:inherit;color:inherit}
+a{color:var(--kharif-deep);text-underline-offset:3px}
+:focus-visible{outline:2.5px solid var(--indigo);outline-offset:2px;border-radius:6px}
+.num,td,svg text{font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.01em;margin:0;text-wrap:balance}
+p{margin:0}
+.icon{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- shell ---------- */
+.bar{position:sticky;top:0;z-index:1000;background:var(--shell);color:var(--shell-ink);box-shadow:0 2px 10px rgba(16,36,20,.18)}
+.bar-in{max-width:1480px;margin:0 auto;display:flex;align-items:center;gap:22px;padding:10px 24px;min-height:58px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
+.brand b{font-family:var(--display);font-size:23px;font-weight:800;letter-spacing:.01em}
+.brand span{font-family:var(--display);font-size:20px;font-weight:600;color:var(--shell-mute)}
+.ctl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--shell-mute)}
+.bar select,.bar input{background:var(--shell-2);border:1px solid rgba(238,244,234,.22);border-radius:8px;padding:6px 10px;color:var(--shell-ink);color-scheme:dark;transition:border-color .18s}
+.bar select:hover,.bar input:hover{border-color:rgba(238,244,234,.5)}
+.bar :focus-visible{outline-color:#f2d27a}
+.svc{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.svc li{display:flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px 3px 8px;border-radius:999px;background:rgba(238,244,234,.08);color:var(--shell-mute)}
+.svc li i{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor}
+.svc li.on{color:#cfe9c2}.svc li.on i{background:#8fd16f;border-color:#8fd16f}
+.svc li em{font-style:normal;opacity:.75}
+
+main{max-width:1480px;margin:0 auto;padding:18px 24px 40px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr) 390px;align-items:start}
+.col{display:grid;gap:18px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;min-width:0;box-shadow:0 1px 2px rgba(23,32,26,.05)}
+.panel h2{font-size:21px;line-height:1.2}
+.lede{color:var(--ink-2);font-size:13.5px;margin-top:3px;max-width:72ch}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
+
+/* ---------- verdict strip ---------- */
+.strip{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,560px);gap:28px;align-items:center;padding:16px 22px}
+.strip h1{font-size:30px;line-height:1.15}
+.strip h1 .hot{color:var(--red-ink)}
+.where{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--ink-2);font-size:13.5px;margin-top:6px}
+.where .demo{display:inline-flex;align-items:center;gap:6px;color:var(--amber);font-weight:600}
+.verdict-sub{margin-top:6px;font-size:14.5px;color:var(--ink)}
+.meter-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.meter-top h2{font-size:17px}
+.meter-top span{font-size:13px;color:var(--ink-2)}
+
+/* ---------- calendar ---------- */
+.cal-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+#cal{display:block;width:100%;min-width:940px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--ink-2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:14px;height:10px;border-radius:2px;display:inline-block}
+.grow{transform-box:fill-box;animation:grow .52s var(--ease) backwards;animation-delay:calc(var(--i) * 35ms)}
+.grow.up{transform-origin:50% 100%}.grow.down{transform-origin:50% 0}
+@keyframes grow{from{transform:scaleY(.02)}}
+.draw{stroke-dasharray:var(--len) var(--len);animation:draw .9s var(--ease) .45s backwards}
+@keyframes draw{from{stroke-dashoffset:var(--len)}}
+#cal .halo{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.still *{animation:none!important;transition:none!important}
+
+/* ---------- lower grid ---------- */
+.pair{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+.fix{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.fix:first-child{border-top:0;padding-top:4px}
+.fix .ic{grid-row:span 2;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--kharif-tint);color:var(--kharif-deep)}
+.fix .ic.loan{background:var(--indigo-tint);color:var(--indigo)}
+.fix .t{font-weight:600;text-wrap:balance}
+.fix .s{font-weight:700;color:var(--safe);text-align:right;white-space:nowrap}
+.fix .d{grid-column:2/-1;color:var(--ink-2);font-size:13.5px}
+.fix .d b{font-weight:600;color:var(--ink)}
+.total{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin-top:4px;padding:12px 0 0;border-top:3px double var(--ink-2);align-items:baseline}
+.total .k{font-weight:600}.total .v{font-family:var(--display);font-size:24px;font-weight:800;color:var(--safe)}
+.total .m{grid-column:1/-1;font-size:13.5px;color:var(--ink-2)}
+.crop{padding-top:12px;border-top:1px solid var(--line);margin-top:12px}
+.crop:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.crop-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.crop-h b{font-family:var(--display);font-size:17px;text-transform:capitalize}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.badge.good{background:var(--safe-tint);color:var(--safe)}
+.badge.average{background:var(--amber-tint);color:var(--amber)}
+.badge.poor{background:var(--red-tint);color:var(--red-ink)}
+.badge.trap{background:var(--red-tint);color:var(--red-ink)}
+.badge.watch{background:var(--amber-tint);color:var(--amber)}
+.badge.safe{background:var(--safe-tint);color:var(--safe)}
+.note{font-size:12.5px;color:var(--mute);margin-top:2px}
+
+/* ---------- right column ---------- */
+.hear .ch{display:flex;align-items:center;gap:8px;color:var(--ink-2);font-size:13.5px;margin-top:4px}
+.seg{display:inline-flex;background:var(--well);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:5px 11px;border-radius:7px;cursor:pointer;color:var(--ink-2);font-size:13.5px;transition:background .18s,color .18s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(23,32,26,.14)}
+.lines{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.lines li{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.5}
+.lines li .icon{margin-top:2px;color:var(--mute)}
+.lines li.greet{color:var(--ink-2)}
+.lines li.warn{background:var(--red-tint);color:var(--red-ink);margin-inline:-20px;padding-inline:24px;border-bottom-color:transparent}.lines li.warn .icon{color:var(--red)}
+.lines li.tip .icon{color:var(--kharif)}
+.lines li.crop .icon{color:var(--kharif)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line-2);background:var(--panel);color:var(--ink);border-radius:9px;padding:10px 12px;cursor:pointer;font-weight:600;font-size:14px;transition:background .18s,border-color .18s,transform .18s var(--ease)}
+.btn:hover{border-color:var(--ink-2);background:var(--well)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--shell);border-color:var(--shell);color:var(--shell-ink)}
+.btn.primary:hover{background:var(--shell-2)}
+.btn.wide{grid-column:1/-1;font-size:13.5px;padding:8px 12px;color:var(--ink-2)}
+.btn[aria-busy=true]{cursor:progress;opacity:.7}
+.btn:disabled{cursor:not-allowed;opacity:.55}
+.log{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.log h3{font-size:15px;margin-bottom:6px}
+.log ul{list-style:none;margin:0;padding:0;max-height:180px;overflow:auto}
+.log li{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);padding:6px 0;border-bottom:1px solid var(--line)}
+.log li:last-child{border-bottom:0}
+.log .empty{color:var(--mute)}
+.chip{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap;background:var(--well);color:var(--ink-2)}
+.chip.tg{background:var(--indigo-tint);color:var(--indigo)}
+.chip.call{background:var(--amber-tint);color:var(--amber)}
+.chip.ok{background:var(--safe-tint);color:var(--safe)}
+#map{height:190px;border-radius:8px;border:1px solid var(--line);background:#c9d1c0;margin:12px 0}
+.leaflet-container{font-family:var(--font)}
+dl.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin:0}
+dl.facts div{min-width:0}
+dl.facts dt{font-size:12.5px;color:var(--mute)}
+dl.facts dd{margin:0;font-weight:600;font-size:14.5px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px}
+th{text-align:left;color:var(--mute);font-weight:500;font-size:12.5px;padding:6px 4px;border-bottom:1px solid var(--line-2)}
+td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+td small{display:block;color:var(--mute);font-size:12.5px}
+.costly{color:var(--red-ink);font-weight:700}
+.costly small{color:var(--red-ink);font-weight:600}
+
+footer{max-width:1480px;margin:0 auto;padding:0 24px 32px;color:var(--mute);font-size:12.5px;display:flex;flex-wrap:wrap;gap:6px 20px}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--shell);color:var(--shell-ink);
+  padding:10px 16px;border-radius:10px;box-shadow:0 8px 24px rgba(16,36,20,.25);transition:opacity .22s,transform .22s var(--ease);z-index:2000;font-weight:500}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:var(--red-ink)}
+
+.scroll-hint{display:none;font-size:12.5px;color:var(--mute);margin:-6px 0 8px}
+.loans td{white-space:normal}
+@media (max-width:1180px){
+  main{grid-template-columns:minmax(0,1fr)}
+  .col{display:contents}
+  .strip{order:0}#calPanel{order:1}.hear{order:2}.pair{order:3}.loans{order:4}#plotPanel{order:5}
+  .strip{grid-template-columns:minmax(0,1fr)}
+  .pair{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .bar-in{padding:10px 14px;gap:10px 14px}
+  main{padding:12px 12px 32px;gap:12px}
+  .panel{padding:14px}
+  .strip{padding:14px}
+  .strip{gap:14px}
+  .strip h1{font-size:23px}
+  .verdict-sub{font-size:13.5px}
+  .scroll-hint{display:block}
+  .actions{grid-template-columns:1fr}
+  .svc{display:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <div class="brand"><b>BELE-SAALA</b><span lang="kn">ಬೆಳೆ-ಸಾಲ</span></div>
+    <label class="ctl">Farmer <select id="farmer"></select></label>
+    <label class="ctl">As of <input type="date" id="date"></label>
+    <ul class="svc" id="status" aria-label="Connected services"></ul>
+  </div>
+</header>
+
+<main>
+  <section class="panel strip" aria-labelledby="verdict">
+    <div>
+      <h1 id="verdict">Loading farmer…</h1>
+      <p class="verdict-sub num" id="verdictSub"></p>
+      <p class="where" id="where"></p>
+    </div>
+    <div>
+      <div class="meter-top"><h2>Debt-Trap Meter</h2><span class="num" id="meterNote"></span></div>
+      <svg id="meter" viewBox="0 0 560 84" width="100%" height="84" role="img" aria-label="Debt-Trap Meter"></svg>
+    </div>
+  </section>
+
+  <div class="col">
+    <section class="panel" id="calPanel" aria-labelledby="calTitle">
+      <div class="head">
+        <div>
+          <h2 id="calTitle">The year ahead</h2>
+          <p class="lede">Seasons, crops, loan payments and cash in hand on one calendar. Bars show cash on the likely harvest; the whiskers run from a bad to a good harvest.</p>
+        </div>
+      </div>
+      <p class="scroll-hint">Swipe the calendar sideways to see all 12 months.</p>
+      <div class="cal-wrap"><svg id="cal" role="img" aria-label="Crop and cash calendar"></svg></div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="sw" style="background:var(--cash)"></i>Cash, likely harvest</span>
+        <span><svg width="14" height="10"><rect width="14" height="10" rx="2" fill="url(#hatchL)"/></svg>Short of money</span>
+        <span><svg width="10" height="14"><path d="M5 1v12M2 1h6M2 13h6" stroke="#3f4c43" stroke-width="1.5" fill="none"/></svg>Bad to good harvest</span>
+        <span><svg width="20" height="10"><path d="M1 5h18" stroke="#2b4e9c" stroke-width="2.5"/><circle cx="10" cy="5" r="3" fill="#2b4e9c"/></svg>After fixes</span>
+        <span><svg width="16" height="12"><rect x="1" y="1" width="14" height="10" rx="3" fill="none" stroke="#b8341b" stroke-width="2"/></svg>Month the money runs out</span>
+      </div>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+        <pattern id="hatchL" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#b8341b"/><rect width="2" height="5" fill="#e88a75"/></pattern>
+      </defs></svg>
+    </section>
+
+    <div class="pair">
+      <section class="panel" aria-labelledby="fixTitle">
+        <div class="head"><div><h2 id="fixTitle">What changes</h2><p class="lede">Each fix is re-run through the same forecast. Every rupee here is calculated by code, not by the AI.</p></div></div>
+        <div id="fixes"></div>
+        <div class="total"><span class="k">Saved this year</span><span class="v num" id="saved"></span><span class="m num" id="savedNote"></span></div>
+      </section>
+      <section class="panel" aria-labelledby="ndviTitle">
+        <div class="head"><div><h2 id="ndviTitle">Crop health from space</h2><p class="lede">Greenness (NDVI) of the plot against a healthy crop of the same age.</p></div></div>
+        <div id="ndvi"></div>
+      </section>
+    </div>
+
+    <section class="panel loans" aria-labelledby="loanTitle">
+      <div class="head"><div><h2 id="loanTitle">Loans</h2><p class="lede">What he owes today. Loans above 12% interest are marked high cost.</p></div></div>
+      <table><thead><tr><th>Lender</th><th>Repayment</th><th class="r">Owed</th><th class="r">Interest</th></tr></thead><tbody id="loans"></tbody></table>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="panel hear" aria-labelledby="hearTitle">
+      <div class="head" style="margin-bottom:0">
+        <div>
+          <h2 id="hearTitle">What he hears</h2>
+          <p class="ch" id="hearSub"></p>
+        </div>
+        <div class="seg" role="group" aria-label="Message language">
+          <button data-lang="kn" aria-pressed="true" lang="kn">ಕನ್ನಡ</button><button data-lang="hi" aria-pressed="false" lang="hi">हिंदी</button><button data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="bSend"></button>
+        <button class="btn" id="bCall"></button>
+        <button class="btn wide" id="bEsc">Simulate unread alert → auto-call</button>
+      </div>
+      <ul class="lines" id="lines"></ul>
+      <div class="log">
+        <h3>Sent to the farmer</h3>
+        <ul id="log"></ul>
+      </div>
+    </section>
+
+    <section class="panel" id="plotPanel" aria-labelledby="plotTitle">
+      <h2 id="plotTitle">Plot</h2>
+      <div id="map" role="img" aria-label="Satellite view of an illustrative plot location"></div>
+      <p class="note" style="margin:-6px 0 12px">Illustrative plot location for the demo farmer.</p>
+      <dl class="facts" id="facts"></dl>
+    </section>
+
+  </div>
+</main>
+<footer>
+  <span>Illustrative farmer and loans for the demo. No real person's data is shown.</span>
+  <span id="srcNote"></span>
+  <span>Team Khaos · Ramaiah Institute of Technology · HACKKSHETRA 3.0</span>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONTH = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const inr = n => (n<0?"−":"") + "₹" + Math.abs(Math.round(n)).toLocaleString("en-IN");
+const k = n => {const a=Math.abs(n), s=n<0?"−":""; return s+"₹"+(a>=1000 ? (a/1000).toFixed(a>=10000?0:1).replace(/\.0$/,"")+"k" : Math.round(a))};
+const SCHED = {monthly:"monthly instalment", bullet:"all at once", interest_only:"interest monthly"};
+const LEVEL = {trap:"Trap risk", watch:"Watch", safe:"Safe"};
+const LANG = {kn:"Kannada", hi:"Hindi", en:"English"};
+const C = {ink:"#17201a", ink2:"#3f4c43", mute:"#5b685e", line:"#d8ded2", line2:"#bfc9b8", well:"#f3f5ef", panel:"#fbfcf8",
+  kharif:"#3d7a2b", kharifT:"#dcebd2", kharifD:"#2b5c1e", rabi:"#b07c14", rabiT:"#f2e4c2", summer:"#9b8a6c", summerT:"#e8e2d5",
+  red:"#b8341b", redT:"#f7ddd4", redI:"#8f2410", amber:"#93600b", indigo:"#2b4e9c", cash:"#58803a", safe:"#2e7438"};
+const I = {
+  send:'<path d="M21 3 10 14"/><path d="M21 3 14.5 21l-4-7-7-4z"/>',
+  phone:'<path d="M5 3h3l2 5-2.5 1.5a11 11 0 0 0 7 7L16 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+  warn:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>',
+  leaf:'<path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/>',
+  sprout:'<path d="M12 21v-9"/><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6z"/><path d="M12 10c0-3 2-5 6-5 0 3-2 5-6 5z"/>',
+  loan:'<path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18M12 3l9 5H3z"/>',
+  wave:'<path d="M3 12h2l2-6 4 12 3-9 2 3h5"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/>',
+};
+const icon = (n, cls="icon") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+let state = {fid:null, lang:"kn", date:null, data:null, map:null, layer:null};
+
+function toast(t, err=false){const el=$("#toast");el.textContent=t;el.classList.toggle("err",err);el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),3000)}
+const svgEl = (tag, attrs={}, text) => {const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const[a,v] of Object.entries(attrs))e.setAttribute(a,v);if(text!=null)e.textContent=text;return e};
+async function api(path, opts){const r=await fetch(path,opts);if(!r.ok)throw new Error((await r.text()).slice(0,120)||r.statusText);return r.json()}
+
+async function init(){
+  $("#bSend").innerHTML = icon("send")+"Send alert";
+  $("#bCall").innerHTML = icon("phone")+"Place AI call";
+  const [farmers, health] = await Promise.all([api("/farmers"), api("/health")]);
+  $("#farmer").innerHTML = farmers.map(f=>`<option value="${f.id}">${f.name} · ${f.village}</option>`).join("");
+  state.fid = farmers[0]?.id; state.lang = farmers[0]?.lang || "kn";
+  $("#date").value = health.demo_date || new Date().toISOString().slice(0,10);
+  state.date = $("#date").value;
+  const st = [["Telegram",health.telegram],["AI call",health.call],["Satellite",health.satellite],["Granite",health.llm]];
+  $("#status").innerHTML = st.map(([n,on])=>`<li class="${on?"on":""}"><i></i>${n} <em>${on?"live":"demo"}</em></li>`).join("");
+  setLang(state.lang, false);
+  $("#farmer").onchange = e => {state.fid=e.target.value; load()};
+  $("#date").onchange = e => {if(e.target.value){state.date=e.target.value; load()}};
+  document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+  $("#bSend").onclick = e => act(e.currentTarget, `/farmers/${state.fid}/alert?date=${state.date}&lang=${state.lang}`, "Alert sent on the farmer's channel");
+  $("#bCall").onclick = e => act(e.currentTarget, `/farmers/${state.fid}/call?date=${state.date}`, "AI call placed");
+  $("#bEsc").onclick = e => act(e.currentTarget, `/demo/unread-to-call?fid=${state.fid}`, "Unread alert turned into a phone call");
+  await load();
+}
+function setLang(l, reload=true){state.lang=l;document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===l));if(reload&&state.data)renderHear()}
+
+async function act(btn, path, msg){
+  const btns=document.querySelectorAll(".actions .btn"); const label=btn.innerHTML;
+  btns.forEach(b=>b.disabled=true); btn.setAttribute("aria-busy","true"); btn.disabled=false; btn.style.pointerEvents="none";
+  btn.innerHTML = (btn.id==="bEsc"?"":icon(btn.id==="bCall"?"phone":"send")) + "Working…";
+  try{const r=await api(path,{method:"POST"}); toast(r.escalated && !r.escalated.length ? "No unread alert to turn into a call. Send an alert first." : msg); await load(false)}
+  catch(e){toast("That did not go through: "+e.message, true)}
+  finally{btn.innerHTML=label; btn.removeAttribute("aria-busy"); btn.style.pointerEvents=""; btns.forEach(b=>b.disabled=false)}
+}
+
+async function load(full=true){
+  state.data = await api(`/farmers/${state.fid}/view?date=${state.date}&lang=${state.lang}`);
+  const d = state.data;
+  if(full){renderVerdict(d); renderMeter(d); renderCalendar(d); renderFixes(d); renderNdvi(d); renderPlot(d); renderLoans(d)}
+  renderHear();
+}
+
+/* ---------- verdict + meter ---------- */
+function worstMonth(rows){return rows.reduce((a,r)=>r.balance.likely<a.v?{v:r.balance.likely,m:r.month}:a,{v:0,m:null})}
+function renderVerdict(d){
+  const f=d.farmer, fx=d.facts, w=worstMonth(d.cashflow), a=fx.after_fixes;
+  const crops=d.forecasts.map(x=>x.crop).join(" and ");
+  $("#verdict").innerHTML = fx.shortfall_month
+    ? `${f.name}'s money runs out in <span class="hot">${MONTH[fx.shortfall_month-1]}</span>`
+    : `${f.name}'s money lasts the year`;
+  const after = a ? (a.shortfall_amount ? `After the fixes he is still ${inr(a.shortfall_amount)} short.` : "After the fixes it lasts the year on a likely harvest.") : "";
+  $("#verdictSub").textContent = fx.shortfall_month
+    ? `Worst month ${MONTH[w.m-1]}: ${inr(-w.v)} short of his loan payments on a likely harvest. ${after}`
+    : `On a likely harvest his cash stays above zero every month. ${after}`;
+  const p=f.plots[0];
+  $("#where").innerHTML = `<span>${f.village}, ${f.district}</span><span>${p.acres} acres · ${crops}</span><span class="demo">${icon("info","icon")}Illustrative demo farmer</span>`;
+}
+
+function renderMeter(d){
+  const s=$("#meter"); s.innerHTML="";
+  const MW=Math.max(300,Math.round(s.getBoundingClientRect().width)||560); s.setAttribute("viewBox",`0 0 ${MW} 84`);
+  const now=d.facts.debt_trap_meter, after=d.facts.after_fixes?.meter, lv=d.facts.level, alv=d.facts.after_fixes?.level;
+  const x=v=>14+v/100*(MW-28), y=46;
+  [[0,35,C.safe,"#d9ecd9","Safe"],[35,65,C.amber,"#f5e5c5","Watch"],[65,100,C.red,C.redT,"Trap risk"]].forEach(([a,b,ink,tint,t])=>{
+    s.append(svgEl("rect",{x:x(a)+1,y:y-6,width:x(b)-x(a)-2,height:12,rx:3,fill:tint,stroke:ink,"stroke-opacity":.35}));
+    s.append(svgEl("text",{x:(x(a)+x(b))/2,y:y+26,"text-anchor":"middle","font-size":12.5,"font-weight":600,fill:ink},t));
+  });
+  if(after!=null && after!==now){
+    const x1=x(now), x2=x(after), dir=x2<x1?1:-1;
+    s.append(svgEl("path",{d:`M${x1-dir*12},${y} L${x2+dir*14},${y}`,stroke:C.indigo,"stroke-width":2.5}));
+    s.append(svgEl("path",{d:`M${x2+dir*8},${y} l${dir*9},-6 v12 z`,fill:C.indigo}));
+  }
+  const mark=(v,fill,label,anchor)=>{
+    s.append(svgEl("circle",{cx:x(v),cy:y,r:9,fill,stroke:C.panel,"stroke-width":3}));
+    s.append(svgEl("text",{x:x(v),y:y-17,"text-anchor":anchor,"font-size":13.5,"font-weight":700,fill},label));
+  };
+  const goLeft = after!=null && after<now;
+  if(after!=null) mark(after,C.indigo,`${after} after fixes`, goLeft?"middle":"start");
+  mark(now,C.redI,`${now} today`, goLeft?"end":"middle");
+  s.setAttribute("aria-label",`Debt-Trap Meter ${now} of 100 today (${LEVEL[lv]})${after!=null?`, ${after} after fixes (${LEVEL[alv]})`:""}`);
+  $("#meterNote").innerHTML = `<span class="badge ${lv}">${LEVEL[lv]}</span>${after!=null?` → <span class="badge ${alv}">${LEVEL[alv]}</span>`:""}`;
+}
+
+/* ---------- the crop calendar ---------- */
+function season(m){return (m>=6&&m<=10)?"Kharif":(m===11||m===12||m<=2)?"Rabi":"Summer"}
+function renderCalendar(d){
+  const s=$("#cal"); s.innerHTML="";
+  const rows=d.cashflow, after=d.after||[], f=d.farmer, fx=d.facts;
+  const months=rows.map(r=>r.month), idx=m=>months.indexOf(m), n=months.length;
+  const W=940, L=152, R=10, cw=(W-L-R)/n, x0=i=>L+i*cw, cx=i=>L+(i+.5)*cw;
+  const HEAD=40, SEASON=26, CROP=38, LOAN=34, CASH=200, GAP=14, AFT=after.length?34:0;
+  const plans=f.plans.filter(p=>d.forecasts.some(x=>x.crop===p.crop));
+  const yS=HEAD, yC=yS+SEASON+GAP, yL=yC+plans.length*CROP+GAP, yK=yL+f.loans.length*LOAN+GAP, yA=yK+CASH+6, H=yA+AFT+26;
+  s.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const startYear=+state.date.slice(0,4);
+  const g=svgEl("g"); s.append(g);
+  const T=(x,y,t,a={})=>g.append(svgEl("text",{x,y,"font-size":12.5,fill:C.ink2,...a},t));
+  const pin=svgEl("g",{class:"pin"});
+  pin.append(svgEl("rect",{x:-80,y:0,width:L+76,height:H,fill:C.panel}));
+  const PT=(x,y,t,a={})=>pin.append(svgEl("text",{x,y,"font-size":12.5,fill:C.ink2,...a},t));
+
+  // today column, month guides, month header
+  g.append(svgEl("rect",{x:x0(0),y:0,width:cw,height:H,fill:C.well}));
+  for(let i=0;i<=n;i++) g.append(svgEl("line",{x1:x0(i),x2:x0(i),y1:HEAD-6,y2:H-22,stroke:C.line,"stroke-width":1}));
+  const ringSlot=svgEl("g"); g.append(ringSlot);
+  months.forEach((m,i)=>{
+    T(cx(i),17,MON[m-1],{"text-anchor":"middle","font-size":14,"font-weight":700,fill:C.ink});
+    const yr = i===0 || m===1 ? String(m<months[0]?startYear+1:startYear) : "";
+    if(i===0) T(cx(i),32,"today",{"text-anchor":"middle","font-size":12,"font-weight":700,fill:C.kharifD});
+    else if(yr) T(cx(i),32,yr,{"text-anchor":"middle","font-size":12,fill:C.mute});
+  });
+  // section rules + labels
+  const rule=y=>g.append(svgEl("line",{x1:0,x2:W-R,y1:y,y2:y,stroke:C.line2,"stroke-width":1}));
+  [yC-GAP/2,yL-GAP/2,yK-GAP/2].forEach(rule);
+
+  // season band
+  PT(0,yS+16,"Season",{"font-weight":600,fill:C.ink});
+  let a=0;
+  for(let i=1;i<=n;i++){
+    if(i===n || season(months[i])!==season(months[a])){
+      const sn=season(months[a]), fill={Kharif:C.kharifT,Rabi:C.rabiT,Summer:C.summerT}[sn], ink={Kharif:C.kharifD,Rabi:"#7a560c",Summer:"#5f5440"}[sn];
+      g.append(svgEl("rect",{x:x0(a)+2,y:yS+2,width:(i-a)*cw-4,height:SEASON-4,rx:4,fill}));
+      const KN={Kharif:"ಮುಂಗಾರು",Rabi:"ಹಿಂಗಾರು",Summer:"ಬೇಸಿಗೆ"};
+      T((x0(a)+x0(i))/2,yS+17,(i-a)>=2?`${sn} · ${KN[sn]}`:sn.slice(0,3),{"text-anchor":"middle","font-size":12,"font-weight":600,fill:ink});
+      a=i;
+    }
+  }
+
+  // crops
+  plans.forEach((p,j)=>{
+    const fc=d.forecasts.find(x=>x.crop===p.crop), y=yC+j*CROP, h=idx(p.harvest_month), so=idx(p.sowing_month);
+    PT(0,y+16,p.crop[0].toUpperCase()+p.crop.slice(1),{"font-weight":600,fill:C.ink});
+    PT(0,y+32,`${p.acres} ac · ${Math.round(fc.health_index*100)}% health`,{"font-size":12.5,fill:C.mute});
+    if(h<0) return;
+    const st=(so>=0 && so<h) ? so : 0, by=y+6, bh=22;
+    g.append(svgEl("rect",{x:x0(st)+3,y:by,width:(h-st+1)*cw-6,height:bh,rx:11,fill:C.kharifT,stroke:C.kharif,"stroke-width":1.2}));
+    g.append(svgEl("rect",{x:x0(h)+3,y:by,width:cw-6,height:bh,rx:11,fill:C.kharif}));
+    T(cx(h),by+15,"Harvest",{"text-anchor":"middle","font-size":11.5,"font-weight":700,fill:"#fff"});
+    if(h-st>=2) T(x0(st)+12,by+15,`Growing · sells for ${k(fc.income[0])}–${k(fc.income[2])}`,{"font-size":12,fill:C.kharifD,"font-weight":500});
+    if(so>h){
+      g.append(svgEl("rect",{x:x0(so)+3,y:by,width:(n-so)*cw-6,height:bh,rx:11,fill:"none",stroke:C.kharif,"stroke-dasharray":"4 3"}));
+      T(cx(so),by+15,"Sow",{"text-anchor":"middle","font-size":11.5,"font-weight":600,fill:C.kharifD});
+    }
+  });
+
+  // loans
+  f.loans.forEach((l,j)=>{
+    const y=yL+j*LOAN, high=l.annual_rate>12;
+    const name=l.lender.length>20?l.lender.slice(0,19)+"…":l.lender;
+    PT(0,y+14,name,{"font-weight":600,fill:C.ink});
+    PT(0,y+30,`${l.annual_rate}%${high?" · high cost":" interest"}`,{"font-size":12.5,fill:high?C.redI:C.mute,"font-weight":high?700:400});
+    rows.forEach((r,i)=>{
+      const p=(r.loan_payments||[]).find(([who])=>who===l.lender); if(!p) return;
+      const amt=p[1], big=amt>=10000;
+      if(big){
+        g.append(svgEl("rect",{x:x0(i)+3,y:y+5,width:cw-6,height:22,rx:5,fill:high?C.redT:"#e6eae1",stroke:high?C.red:C.ink2,"stroke-width":1.2}));
+        T(cx(i),y+20,k(amt),{"text-anchor":"middle","font-size":12,"font-weight":700,fill:high?C.redI:C.ink});
+      } else {
+        g.append(svgEl("circle",{cx:cx(i)-17,cy:y+16,r:3,fill:high?C.red:C.ink2}));
+        T(cx(i)+3,y+20,k(amt),{"text-anchor":"middle","font-size":12,fill:C.ink2});
+      }
+    });
+  });
+
+  // cash
+  PT(0,yK+14,"Cash in hand",{"font-weight":600,fill:C.ink});
+  PT(0,yK+29,"end of month",{"font-size":12.5,fill:C.mute});
+  const vals=rows.flatMap(r=>[r.balance.bad,r.balance.good,r.balance.likely]).concat(after.map(r=>r.balance.likely),[0]);
+  let lo=Math.min(...vals), hi=Math.max(...vals); const pad=(hi-lo)*.1; lo-=pad; hi+=pad;
+  const top=yK+8, bot=yK+CASH-8, sy=v=>top+(hi-v)/(hi-lo)*(bot-top), bw=cw*.44;
+  const step=Math.pow(10,Math.floor(Math.log10((hi-lo)/4))), tick=[1,2,2.5,5,10].map(m=>m*step).find(t=>(hi-lo)/t<=5);
+  for(let v=Math.ceil(lo/tick)*tick; v<=hi; v+=tick){
+    if(v===0) continue;
+    g.append(svgEl("line",{x1:L,x2:W-R,y1:sy(v),y2:sy(v),stroke:C.line,"stroke-dasharray":"2 4"}));
+    PT(L-8,sy(v)+4,k(v),{"text-anchor":"end","font-size":12,fill:C.mute});
+  }
+  const defs=svgEl("defs"); defs.innerHTML=`<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${C.red}"/><rect width="2.2" height="6" fill="#e88a75"/></pattern>`; s.prepend(defs);
+  const cashLabels=svgEl("g"); g.append(cashLabels);
+  const TL=(x,y,t,a={})=>cashLabels.append(svgEl("text",{x,y,"font-size":12.5,fill:C.ink2,class:"halo",...a},t));
+  rows.forEach((r,i)=>{
+    const v=r.balance.likely, y0=sy(0), y1=sy(v), neg=v<0;
+    g.insertBefore(svgEl("rect",{x:cx(i)-bw/2,y:Math.min(y0,y1),width:bw,height:Math.max(1.5,Math.abs(y1-y0)),rx:3,fill:neg?"url(#hatch)":C.cash,class:`grow ${neg?"down":"up"}`,style:`--i:${i}`}), cashLabels);
+    if(r.balance.good!==r.balance.bad){
+      const ya=sy(r.balance.good), yb=sy(r.balance.bad), wx=cx(i)+bw/2+6;
+      g.insertBefore(svgEl("path",{d:`M${wx},${ya}V${yb}M${wx-3},${ya}h6M${wx-3},${yb}h6`,stroke:C.ink2,"stroke-width":1.3,fill:"none"}), cashLabels);
+    }
+    const ly = neg ? y1+15 : y1-7;
+    TL(cx(i)-3,Math.min(ly,bot+14),k(v),{"text-anchor":"middle","font-size":11.5,"font-weight":neg?700:500,fill:neg?C.redI:C.ink2});
+  });
+  g.insertBefore(svgEl("line",{x1:L,x2:W-R,y1:sy(0),y2:sy(0),stroke:C.ink,"stroke-width":1.2}), cashLabels);
+  PT(L-8,sy(0)+4,"₹0",{"text-anchor":"end","font-size":12,"font-weight":700,fill:C.ink});
+  if(after.length){
+    const pts=after.map((r,i)=>`${cx(i)},${sy(r.balance.likely)}`).join(" ");
+    const line=svgEl("polyline",{points:pts,fill:"none",stroke:C.indigo,"stroke-width":2.5,"stroke-linejoin":"round"});
+    g.insertBefore(line, cashLabels); const len=Math.ceil(line.getTotalLength?line.getTotalLength():2000);
+    line.style.setProperty("--len",len); line.classList.add("draw");
+    after.forEach((r,i)=>g.insertBefore(svgEl("circle",{cx:cx(i),cy:sy(r.balance.likely),r:3.5,fill:C.indigo,stroke:C.panel,"stroke-width":1.5}), cashLabels));
+    const li=after.length-1; TL(W-R-2,sy(after[li].balance.likely)-10,"after fixes",{"text-anchor":"end","font-size":12,"font-weight":700,fill:C.indigo});
+  }
+
+  if(AFT){
+    g.append(svgEl("line",{x1:0,x2:W-R,y1:yA-2,y2:yA-2,stroke:C.line2}));
+    PT(0,yA+16,"After fixes",{"font-weight":700,fill:C.indigo});
+    PT(0,yA+30,"cash, likely harvest",{"font-size":12.5,fill:C.mute});
+    after.forEach((r,i)=>{const v=r.balance.likely;
+      T(cx(i),yA+21,k(v),{"text-anchor":"middle","font-size":12.5,"font-weight":700,fill:v<0?C.redI:C.indigo})});
+  }
+  // the month the money runs out
+  const sm=fx.shortfall_month, si=sm?idx(sm):-1;
+  if(si>=0 && after[si]){
+    const v=after[si].balance.likely, yy=sy(v);
+    if(v>=0){
+      const ax=x0(si+1)+8;
+      cashLabels.append(svgEl("line",{x1:cx(si)+4,x2:ax-2,y1:yy-4,y2:sy(0)-44,stroke:C.indigo,"stroke-width":1.2}));
+      ["After fixes:","PACS repaid,",`${k(v)} left`].forEach((t,j)=>TL(ax,sy(0)-74+j*15,t,{"font-size":12,"font-weight":700,fill:C.indigo}));
+    }
+  }
+  if(si>=0){
+    ringSlot.append(svgEl("rect",{x:x0(si)+1.5,y:1.5,width:cw-3,height:H-20,rx:8,fill:"none",stroke:C.red,"stroke-width":2.2}));
+    T(cx(si),H-4,"runs out",{"text-anchor":"middle","font-size":12,"font-weight":700,fill:C.redI});
+  }
+  g.append(pin);
+  const wrap=s.parentElement, scale=s.getBoundingClientRect().width/W||1;
+  wrap.onscroll=()=>pin.setAttribute("transform",`translate(${wrap.scrollLeft/scale},0)`);
+  if(si>=0 && wrap.scrollWidth>wrap.clientWidth+4) wrap.scrollLeft=Math.max(0,(x0(si)-L-cw*0.25)*scale);
+  wrap.onscroll();
+  const w=worstMonth(rows);
+  s.setAttribute("aria-label",`Calendar from ${MONTH[months[0]-1]} to ${MONTH[months[n-1]-1]}. `+
+    (sm?`Cash runs out in ${MONTH[sm-1]}; worst ${MONTH[w.m-1]}, ${inr(-w.v)} short. `:"Cash stays positive. ")+
+    plans.map(p=>`${p.crop} harvest in ${MONTH[p.harvest_month-1]}`).join(", ")+".");
+}
+
+/* ---------- fixes, crop health ---------- */
+function renderFixes(d){
+  const LBL={swap_loan:"Move to the 0% crop loan",fertiliser:"Soil-test fertiliser dose",align_emi:"Time a repayment to harvest",pmfby:"Report crop loss within 72 hours"};
+  const IC={swap_loan:"loan",fertiliser:"sprout",align_emi:"loan",pmfby:"leaf"};
+  const fx=d.facts.fixes;
+  $("#fixes").innerHTML = fx.length ? fx.map(x=>{
+    let det="";
+    if(x.key==="swap_loan") det=`Borrow ${inr(x.amount)} from the cooperative at 0% and repay it in ${MON[x.repay_month-1]}, after the harvests.`;
+    if(x.key==="fertiliser") det=`Bags per acre: urea ${x.planned.urea} → ${x.recommended.urea}, DAP ${x.planned.dap} → ${x.recommended.dap}, MOP ${x.planned.mop} → ${x.recommended.mop}.`;
+    if(x.key==="align_emi") det=`Ask the lender to move the ${MON[x.month-1]} payment after the ${MON[x.harvest_month-1]} harvest.`;
+    if(x.key==="pmfby") det=`Insured crop under stress: ${x.crops.join(", ")}. Call 14447 within 72 hours of damage.`;
+    const cap=t=>t?t[0].toUpperCase()+t.slice(1):"";
+    const title = x.key==="swap_loan" ? `Swap ${x.lender} (${x.rate}%) for PACS 0%` : x.key==="fertiliser" ? `${cap(x.crop)}: soil-test fertiliser dose` : (LBL[x.key]||x.key);
+    return `<div class="fix"><span class="ic ${IC[x.key]==="loan"?"loan":""}">${icon(IC[x.key]||"leaf")}</span><span class="t">${title}</span><span class="s num">${x.saving?inr(x.saving):""}</span><span class="d num">${det}</span></div>`}).join("")
+    : `<p class="note">No fixes needed for this plan.</p>`;
+  $("#saved").textContent = inr(fx.reduce((a,x)=>a+(x.saving||0),0));
+  const f=d.facts, a=f.after_fixes;
+  $("#savedNote").textContent = a ? `Debt-Trap Meter ${f.debt_trap_meter} → ${a.meter}. ${a.shortfall_amount?`Still ${inr(a.shortfall_amount)} short in the worst month.`:"No month short of money on a likely harvest."}` : "";
+}
+
+function renderNdvi(d){
+  const box=$("#ndvi"); box.innerHTML="";
+  d.ndvi.forEach(c=>{
+    const fc=d.forecasts.find(f=>f.crop===c.crop);
+    const W=460,H=132,P={l:30,r:8,t:8,b:22}, s=svgEl("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"img","aria-label":`${c.crop}: greenness is ${Math.round(fc.health_index*100)}% of a healthy crop`});
+    const sx=v=>P.l+v/c.season_days*(W-P.l-P.r), sy=v=>P.t+(0.85-v)/0.75*(H-P.t-P.b);
+    [0.2,0.5,0.8].forEach(v=>{s.append(svgEl("line",{x1:P.l,x2:W-P.r,y1:sy(v),y2:sy(v),stroke:C.line}));
+      s.append(svgEl("text",{x:P.l-6,y:sy(v)+4,"text-anchor":"end","font-size":11,fill:C.mute},v.toFixed(1)))});
+    const norm=c.normal.map(([x,y])=>`${sx(x)},${sy(y)}`);
+    s.append(svgEl("polygon",{points:[`${sx(c.normal[0][0])},${sy(0.1)}`,...norm,`${sx(c.normal.at(-1)[0])},${sy(0.1)}`].join(" "),fill:C.kharifT,"fill-opacity":.55}));
+    s.append(svgEl("polyline",{points:norm.join(" "),fill:"none",stroke:C.kharif,"stroke-width":1.5,"stroke-dasharray":"4 4"}));
+    const obs=c.observed.filter(([x])=>x<=c.season_days), col=fc.health==="good"?C.kharifD:fc.health==="average"?C.amber:C.red;
+    if(obs.length){
+      s.append(svgEl("polyline",{points:obs.map(([x,y])=>`${sx(x)},${sy(y)}`).join(" "),fill:"none",stroke:col,"stroke-width":2.6,"stroke-linejoin":"round"}));
+      const [lx,ly]=obs.at(-1); s.append(svgEl("circle",{cx:sx(lx),cy:sy(ly),r:4.5,fill:col,stroke:C.panel,"stroke-width":2}));
+      s.append(svgEl("text",{x:sx(lx)+8,y:sy(ly)+4,"font-size":11.5,"font-weight":700,fill:col},`day ${lx}`));
+    }
+    s.append(svgEl("text",{x:W-P.r,y:H-5,"text-anchor":"end","font-size":11,fill:C.mute},`days after sowing, of ${c.season_days}`));
+    const wrap=document.createElement("div"); wrap.className="crop";
+    const word={good:"Healthy",average:"A little weak",poor:"Weak"}[fc.health]||fc.health;
+    wrap.innerHTML=`<div class="crop-h"><b>${c.crop}</b><span class="badge ${fc.health}">${word} · ${Math.round(fc.health_index*100)}% of normal</span></div>`;
+    wrap.append(s);
+    const n=document.createElement("p"); n.className="note num";
+    n.textContent=`Solid: this plot. Dashed: healthy crop. ${c.source==="demo"?"Demo curve until Earth Engine is connected.":"Sentinel-2 satellite."}`;
+    wrap.append(n); box.append(wrap);
+  });
+}
+
+/* ---------- right column ---------- */
+function renderPlot(d){
+  const f=d.farmer, p=f.plots[0];
+  $("#plotTitle").textContent = `Plot · survey ${p.survey_no}`;
+  const facts=[["Area",`${p.acres} acres`],["Soil test",`N ${p.soil_n}, P ${p.soil_p}, K ${p.soil_k}`],["Cash in hand",inr(f.cash_in_hand)],
+    ["Household spend",inr(f.household_monthly_expense)+" / month"],["Other income",inr(f.other_monthly_income)+" / month"],["Crop insurance",f.pmfby_enrolled?"PMFBY enrolled":"Not enrolled"]];
+  $("#facts").innerHTML = facts.map(([a,b])=>`<div><dt>${a}</dt><dd class="num">${b}</dd></div>`).join("");
+  if(typeof L==="undefined"){ $("#map").textContent="Map needs an internet connection."; return; }
+  const poly=f.polygon.map(([lon,lat])=>[lat,lon]);
+  if(!state.map){
+    state.map=L.map("map",{zoomControl:false,attributionControl:true,scrollWheelZoom:false});
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Esri World Imagery"}).addTo(state.map);
+  }
+  if(state.layer) state.layer.remove();
+  state.layer=L.polygon(poly,{color:"#f4e27a",weight:2.5,fillColor:"#f4e27a",fillOpacity:.12}).addTo(state.map);
+  state.map.fitBounds(state.layer.getBounds(),{padding:[28,28],maxZoom:17});
+}
+
+function renderLoans(d){
+  $("#loans").innerHTML = d.farmer.loans.map(l=>{
+    const high=l.annual_rate>12;
+    const how=`${(SCHED[l.schedule]||l.schedule).replace(/^./,c=>c.toUpperCase())}${l.emi?` · ${inr(l.emi)}`:""}${l.due_month?` · due ${MON[l.due_month-1]}`:""}`;
+    return `<tr><td><b style="font-weight:600">${l.lender}</b></td><td>${how}</td><td class="r">${inr(l.principal)}</td>
+      <td class="r ${high?"costly":""}">${l.annual_rate}%${high?"<small>high cost</small>":""}</td></tr>`}).join("");
+}
+
+function renderHear(){
+  const d=state.data, l=state.lang;
+  const tg = d.channel==="telegram";
+  $("#hearTitle").textContent = `What ${d.farmer.name} hears`;
+  $("#hearSub").innerHTML = `${icon(tg?"send":"phone")}${tg?"Telegram message, he is online":"AI phone call, he has no internet"} · ${LANG[l]}`;
+  $("#lines").setAttribute("lang", l);
+  $("#lines").innerHTML = (d.messages[l]||[]).map((t,i)=>{
+    if(i===0) return `<li class="greet">${icon("wave")}<span>${t}</span></li>`;
+    const warn=/⚠|Warning|ಎಚ್ಚರಿಕೆ|चेतावनी/.test(t), tip=/Tip|ಸಲಹೆ|सलाह|soil|ಮಣ್ಣು|मिट्टी/.test(t);
+    return `<li class="${warn?"warn":tip?"tip":"crop"}">${icon(warn?"warn":tip?"leaf":"sprout")}<span>${t}</span></li>`}).join("");
+  $("#log").innerHTML = (d.alerts||[]).slice().reverse().map(a=>{
+    const when=new Date(a.sent_at*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+    const st = a.escalated ? `<span class="chip call">Unread, so called</span>` : a.acked ? `<span class="chip ok">Read by farmer</span>` : `<span class="chip ${a.channel==="telegram"?"tg":"call"}">${a.channel==="telegram"?"Sent on Telegram":"AI call"}</span>`;
+    const KIND={report:"Debt-trap alert",emi_reminder:"Repayment reminder",spray_rain:"Rain warning",sowing_soon:"Sowing reminder"};
+    return `<li><span class="num">${when} · ${KIND[a.kind]||String(a.kind).replace(/_/g," ")}</span>${st}</li>`}).join("") || `<li class="empty">Nothing sent yet.</li>`;
+  const src=d.sources||{}, demo=Object.values(src).some(x=>x.ndvi==="demo"), msp=Object.values(src).some(x=>x.price&&x.price.startsWith("msp"));
+  $("#srcNote").textContent = `Satellite: ${demo?"demo curve":"Sentinel-2"} · Prices: ${msp?"MSP 2025-26":"Agmarknet"} · Forecast date ${d.today}`;
+}
+let _rs; addEventListener("resize",()=>{clearTimeout(_rs);_rs=setTimeout(()=>state.data&&renderMeter(state.data),150)});
+if(new URLSearchParams(location.search).has("still")) document.documentElement.classList.add("still");
+init().catch(e=>{ $("#verdict").textContent="Could not load the farmer"; toast("Could not load: "+e.message, true)});
+</script>
+</body>
+</html>

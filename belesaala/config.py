@@ -1,0 +1,41 @@
+"""Settings from environment / .env. Every external service is optional: when its
+key is missing the app falls back to demo data so the pipeline always runs."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_dotenv() -> None:
+    env = ROOT / ".env"
+    if not env.exists():
+        return
+    for line in env.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+_load_dotenv()
+get = lambda k, d="": os.environ.get(k, d)
+
+GEE_PROJECT = get("GEE_PROJECT")                       # Google Cloud project registered for Earth Engine
+DATA_GOV_API_KEY = get("DATA_GOV_API_KEY")             # data.gov.in (Agmarknet prices)
+TELEGRAM_BOT_TOKEN = get("TELEGRAM_BOT_TOKEN")
+ELEVENLABS_API_KEY = get("ELEVENLABS_API_KEY")
+ELEVENLABS_AGENT_ID = get("ELEVENLABS_AGENT_ID")
+ELEVENLABS_PHONE_NUMBER_ID = get("ELEVENLABS_PHONE_NUMBER_ID")   # Twilio number imported into ElevenLabs
+WATSONX_API_KEY = get("WATSONX_API_KEY")
+WATSONX_PROJECT_ID = get("WATSONX_PROJECT_ID")
+WATSONX_URL = get("WATSONX_URL", "https://us-south.ml.cloud.ibm.com")
+WATSONX_MODEL = get("WATSONX_MODEL", "ibm/granite-3-8b-instruct")
+ESCALATE_AFTER_MIN = int(get("ESCALATE_AFTER_MIN", "120"))     # unacknowledged alert -> AI call
+VAR = Path(get("VAR_DIR", str(ROOT / "var")))
+VAR.mkdir(exist_ok=True)
+STATE_FILE = Path(get("STATE_FILE", str(VAR / "state.json")))
+FARMERS_FILE = Path(get("FARMERS_FILE", str(VAR / "farmers.json")))
+DEMO_DATE = get("DEMO_DATE", "2025-09-20")            # dashboard default "today" (mid-season story); "" = real today
+PUBLIC_URL = get("PUBLIC_URL", "http://localhost:8000")

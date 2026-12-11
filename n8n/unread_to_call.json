@@ -1,0 +1,11 @@
+{
+  "name": "BELE-SAALA · unread alert → AI call",
+  "nodes": [
+    {"parameters": {"rule": {"interval": [{"field": "minutes", "minutesInterval": 15}]}},
+     "name": "Every 15 min", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [0, 0]},
+    {"parameters": {"method": "POST", "url": "http://api:8000/alerts/escalate", "options": {}},
+     "name": "Escalate unread alerts", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [260, 0]}
+  ],
+  "connections": {"Every 15 min": {"main": [[{"node": "Escalate unread alerts", "type": "main", "index": 0}]]}},
+  "settings": {"timezone": "Asia/Kolkata"}
+}
