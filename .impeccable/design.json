@@ -1,0 +1,636 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T07:07:09+00:00",
+  "title": "Design System: BELE-SAALA",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(21.8% 0.006 92)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#262523",
+          "#43423f",
+          "#62615e",
+          "#83827f",
+          "#a6a5a2",
+          "#cac9c7",
+          "#efeeed"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "oklch(38.5% 0.013 82)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#272521",
+          "#45423c",
+          "#65615a",
+          "#86827b",
+          "#a8a59e",
+          "#cbc9c4",
+          "#f0eeea"
+        ]
+      },
+      "mute": {
+        "role": "neutral",
+        "displayName": "Mute",
+        "canonical": "oklch(50.5% 0.017 85)",
+        "tonalRamp": [
+          "#0c0b08",
+          "#272520",
+          "#45423b",
+          "#656158",
+          "#878278",
+          "#a9a59c",
+          "#ccc9c2",
+          "#f1eee9"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "oklch(95.5% 0.005 95)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252523",
+          "#434240",
+          "#62615e",
+          "#83827f",
+          "#a6a5a2",
+          "#cac9c7",
+          "#efeeed"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "oklch(99.7% 0.004 91)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252524",
+          "#424240",
+          "#62615f",
+          "#838280",
+          "#a6a5a3",
+          "#cac9c7",
+          "#efeeed"
+        ]
+      },
+      "well": {
+        "role": "neutral",
+        "displayName": "Well",
+        "canonical": "oklch(96.7% 0.007 89)",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#262523",
+          "#43423f",
+          "#63615d",
+          "#84827e",
+          "#a6a5a1",
+          "#cac9c6",
+          "#efeeec"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(91.0% 0.014 89)",
+        "tonalRamp": [
+          "#0c0b08",
+          "#272521",
+          "#44423c",
+          "#646159",
+          "#85827a",
+          "#a8a59e",
+          "#cbc9c3",
+          "#f0eeea"
+        ]
+      },
+      "line-2": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "oklch(83.4% 0.019 86)",
+        "tonalRamp": [
+          "#0d0b08",
+          "#27251f",
+          "#45423a",
+          "#666156",
+          "#878277",
+          "#a9a59b",
+          "#ccc9c1",
+          "#f1eee9"
+        ]
+      },
+      "red": {
+        "role": "primary",
+        "displayName": "Almanac Red",
+        "canonical": "oklch(54.0% 0.198 29)",
+        "tonalRamp": [
+          "#220000",
+          "#4c0302",
+          "#7f0905",
+          "#b12017",
+          "#da4a3c",
+          "#f47d6d",
+          "#fbb5aa",
+          "#fee9e6"
+        ]
+      },
+      "red-ink": {
+        "role": "primary",
+        "displayName": "Deep Almanac Red",
+        "canonical": "oklch(46.0% 0.168 29)",
+        "tonalRamp": [
+          "#210000",
+          "#4a0704",
+          "#771c14",
+          "#a73327",
+          "#ce5749",
+          "#e98576",
+          "#feb4a8",
+          "#ffe9e5"
+        ]
+      },
+      "red-tint": {
+        "role": "primary",
+        "displayName": "Red Wash",
+        "canonical": "oklch(94.0% 0.027 32)",
+        "tonalRamp": [
+          "#100908",
+          "#2c2220",
+          "#4c3e3b",
+          "#6f5c58",
+          "#917d79",
+          "#b2a19d",
+          "#d3c6c3",
+          "#f6ecea"
+        ]
+      },
+      "blue": {
+        "role": "secondary",
+        "displayName": "Almanac Blue",
+        "canonical": "oklch(44.5% 0.146 261)",
+        "tonalRamp": [
+          "#000924",
+          "#0a234e",
+          "#1d3f7b",
+          "#325eac",
+          "#5281d2",
+          "#7da5ea",
+          "#adcafc",
+          "#e6efff"
+        ]
+      },
+      "blue-ink": {
+        "role": "secondary",
+        "displayName": "Blue Ink",
+        "canonical": "oklch(37.5% 0.121 261)",
+        "tonalRamp": [
+          "#020a20",
+          "#102447",
+          "#254172",
+          "#3b60a0",
+          "#5b82c5",
+          "#84a6df",
+          "#afcaf8",
+          "#e6effe"
+        ]
+      },
+      "blue-tint": {
+        "role": "secondary",
+        "displayName": "Blue Wash",
+        "canonical": "oklch(93.6% 0.020 264)",
+        "tonalRamp": [
+          "#090b0f",
+          "#22252b",
+          "#3e424a",
+          "#5c616c",
+          "#7d828e",
+          "#a0a5af",
+          "#c5c9d1",
+          "#eceef4"
+        ]
+      },
+      "green": {
+        "role": "tertiary",
+        "displayName": "Leaf Green",
+        "canonical": "oklch(51.6% 0.123 147)",
+        "tonalRamp": [
+          "#001001",
+          "#052e0d",
+          "#184f22",
+          "#2d7238",
+          "#509459",
+          "#7eb583",
+          "#abd6ae",
+          "#d9f9db"
+        ]
+      },
+      "green-deep": {
+        "role": "tertiary",
+        "displayName": "Deep Leaf",
+        "canonical": "oklch(42.2% 0.102 147)",
+        "tonalRamp": [
+          "#011002",
+          "#0e2d13",
+          "#234d29",
+          "#3a6f41",
+          "#5b9261",
+          "#85b289",
+          "#b1d4b3",
+          "#ddf7de"
+        ]
+      },
+      "green-tint": {
+        "role": "tertiary",
+        "displayName": "Green Wash",
+        "canonical": "oklch(93.6% 0.029 137)",
+        "tonalRamp": [
+          "#090c08",
+          "#21271f",
+          "#3d4539",
+          "#5a6556",
+          "#7b8677",
+          "#9fa89b",
+          "#c4ccc1",
+          "#ebf1e9"
+        ]
+      },
+      "cash": {
+        "role": "tertiary",
+        "displayName": "Cash Green",
+        "canonical": "oklch(57.5% 0.127 139)",
+        "tonalRamp": [
+          "#011000",
+          "#0f2d05",
+          "#254d17",
+          "#3c702a",
+          "#5d934c",
+          "#87b479",
+          "#b1d5a7",
+          "#ddf8d6"
+        ]
+      },
+      "gold": {
+        "role": "tertiary",
+        "displayName": "Marigold",
+        "canonical": "oklch(75.2% 0.152 77)",
+        "tonalRamp": [
+          "#160800",
+          "#342100",
+          "#583c07",
+          "#815804",
+          "#ab7706",
+          "#cd9b4b",
+          "#eac287",
+          "#ffecd0"
+        ]
+      },
+      "gold-ink": {
+        "role": "tertiary",
+        "displayName": "Marigold Ink",
+        "canonical": "oklch(49.6% 0.106 71)",
+        "tonalRamp": [
+          "#160700",
+          "#362001",
+          "#5c3a02",
+          "#835713",
+          "#a7783b",
+          "#c59d6d",
+          "#e3c39d",
+          "#feebd5"
+        ]
+      },
+      "gold-tint": {
+        "role": "tertiary",
+        "displayName": "Marigold Wash",
+        "canonical": "oklch(95.3% 0.044 90)",
+        "tonalRamp": [
+          "#0e0b04",
+          "#2a2516",
+          "#49412e",
+          "#6a6147",
+          "#8c8267",
+          "#ada58e",
+          "#cfc9b7",
+          "#f3eee1"
+        ]
+      },
+      "summer": {
+        "role": "tertiary",
+        "displayName": "Summer Stone",
+        "canonical": "oklch(68.8% 0.030 87)",
+        "tonalRamp": [
+          "#0d0b06",
+          "#29251b",
+          "#474134",
+          "#68604f",
+          "#8a8270",
+          "#aba495",
+          "#cec9bc",
+          "#f2eee5"
+        ]
+      },
+      "summer-tint": {
+        "role": "tertiary",
+        "displayName": "Summer Wash",
+        "canonical": "oklch(93.1% 0.014 89)",
+        "tonalRamp": [
+          "#0c0b08",
+          "#272521",
+          "#44423c",
+          "#646159",
+          "#85827a",
+          "#a8a59e",
+          "#cbc9c3",
+          "#f0eeea"
+        ]
+      },
+      "shell-2": {
+        "role": "neutral",
+        "displayName": "Shell",
+        "canonical": "oklch(28.2% 0.008 85)",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#262523",
+          "#43423f",
+          "#63615d",
+          "#84827e",
+          "#a7a5a1",
+          "#cac9c6",
+          "#efeeec"
+        ]
+      },
+      "shell-ink": {
+        "role": "neutral",
+        "displayName": "Shell Ink",
+        "canonical": "oklch(96.4% 0.012 92)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262521",
+          "#44423d",
+          "#63615a",
+          "#85827b",
+          "#a7a59f",
+          "#cbc9c4",
+          "#f0eeeb"
+        ]
+      },
+      "shell-mute": {
+        "role": "neutral",
+        "displayName": "Shell Mute",
+        "canonical": "oklch(76.5% 0.019 86)",
+        "tonalRamp": [
+          "#0d0b07",
+          "#27251f",
+          "#454239",
+          "#666156",
+          "#878277",
+          "#a9a59b",
+          "#ccc9c1",
+          "#f1eee8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "numeral": {
+        "displayName": "Leaf Numeral",
+        "purpose": "The month on the tear-off leaf only."
+      },
+      "display": {
+        "displayName": "Verdict",
+        "purpose": "Hero verdict headline."
+      },
+      "headline": {
+        "displayName": "Panel Heading",
+        "purpose": "Panel headings over the 2px ink rule."
+      },
+      "title": {
+        "displayName": "Figure",
+        "purpose": "Anek figures inside components: savings, crop names, loan amounts."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text, trilingual."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "One-line explanation under each panel heading."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Table heads, badges, fact terms."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lift",
+        "value": "0 1px 2px rgba(27,26,23,.05),0 6px 18px -8px rgba(27,26,23,.14)",
+        "purpose": "Every panel at rest; secondary button hover."
+      },
+      {
+        "name": "lift-hi",
+        "value": "0 2px 4px rgba(27,26,23,.06),0 14px 30px -12px rgba(27,26,23,.22)",
+        "purpose": "Primary button hover."
+      },
+      {
+        "name": "paper-stack",
+        "value": "0 1px 0 #fff,0 3px 0 -1px var(--line),0 4px 0 -1px var(--line-2),0 10px 22px -10px rgba(27,26,23,.35)",
+        "purpose": "Tear-off leaf only: the pad's sheets beneath."
+      },
+      {
+        "name": "toast",
+        "value": "0 14px 34px -10px rgba(27,26,23,.45)",
+        "purpose": "Bottom toast."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Default ease-out for entrances, nav tab, hovers."
+      },
+      {
+        "name": "ease-in",
+        "value": "cubic-bezier(.5,0,.75,0)",
+        "purpose": "Leaf tearing away (280ms)."
+      },
+      {
+        "name": "leaf-hang",
+        "value": "1000ms ease-out, rotateX -80deg to 12deg to -5deg to 0",
+        "purpose": "Leaf hanging in on load and after a tear."
+      },
+      {
+        "name": "rise",
+        "value": "550ms, translateY 10px, 70ms stagger",
+        "purpose": "Fix rows entering; message lines use 450ms with 55ms stagger."
+      },
+      {
+        "name": "grow",
+        "value": "600ms, scaleY from .02, 40ms per month",
+        "purpose": "Calendar cash bars."
+      },
+      {
+        "name": "draw",
+        "value": "1100ms stroke-dashoffset, .55s delay",
+        "purpose": "After-fixes line drawing in."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation:none; transition:none",
+        "purpose": "All motion off under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "hero-stack",
+        "value": "1260px"
+      },
+      {
+        "name": "rail-stack",
+        "value": "1100px"
+      },
+      {
+        "name": "phone",
+        "value": "680px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Send alert; one per panel.",
+      "html": "<button class=\"ds-btn ds-btn-primary\"><svg class=\"ds-ic\" viewBox=\"0 0 24 24\"><path d=\"M21 3 10 14\"/><path d=\"M21 3 14.5 21l-4-7-7-4z\"/></svg>Send alert</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #cec8bb;background:#fffefb;color:#1b1a17;border-radius:11px;padding:11px 14px;cursor:pointer;font:600 14.5px/1.3 'Noto Sans',system-ui,sans-serif;transition:background .2s,border-color .2s,transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s cubic-bezier(.16,1,.3,1)} .ds-ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s cubic-bezier(.16,1,.3,1)} .ds-btn:hover .ds-ic{transform:translateX(2px) rotate(-8deg)} .ds-btn:active{transform:translateY(1px);box-shadow:none} .ds-btn:focus-visible{outline:2.5px solid #1f4fa3;outline-offset:2px} .ds-btn-primary{background:#1b1a17;border-color:#1b1a17;color:#f6f3ea} .ds-btn-primary:hover{background:#000;transform:translateY(-1px);box-shadow:0 2px 4px rgba(27,26,23,.06),0 14px 30px -12px rgba(27,26,23,.22)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Place AI call; paper with a rule border.",
+      "html": "<button class=\"ds-btn2\">Call farmer</button>",
+      "css": ".ds-btn2{border:1px solid #cec8bb;background:#fffefb;color:#1b1a17;border-radius:11px;padding:11px 14px;cursor:pointer;font:600 14.5px/1.3 'Noto Sans',system-ui,sans-serif;transition:border-color .2s,transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s cubic-bezier(.16,1,.3,1)} .ds-btn2:hover{border-color:#47433c;transform:translateY(-1px);box-shadow:0 1px 2px rgba(27,26,23,.05),0 6px 18px -8px rgba(27,26,23,.14)} .ds-btn2:focus-visible{outline:2.5px solid #1f4fa3;outline-offset:2px}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Demo-only secondary action, dashed.",
+      "html": "<button class=\"ds-btn3\">Simulate unread alert → auto-call</button>",
+      "css": ".ds-btn3{border:1px dashed #cec8bb;background:transparent;color:#47433c;border-radius:11px;padding:9px 12px;cursor:pointer;font:600 13.5px/1.3 'Noto Sans',system-ui,sans-serif;transition:background .2s} .ds-btn3:hover{background:#f6f4ef;border-style:solid} .ds-btn3:focus-visible{outline:2.5px solid #1f4fa3;outline-offset:2px}"
+    },
+    {
+      "name": "Language Switch",
+      "kind": "input",
+      "refersTo": "segmented",
+      "description": "Message language: Kannada, Hindi, English.",
+      "html": "<div class=\"ds-seg\"><button aria-pressed=\"true\" lang=\"kn\">ಕನ್ನಡ</button><button aria-pressed=\"false\" lang=\"hi\">हिंदी</button><button aria-pressed=\"false\">EN</button></div>",
+      "css": ".ds-seg{display:inline-flex;background:#f6f4ef;border:1px solid #e5e1d7;border-radius:11px;padding:3px;gap:2px} .ds-seg button{border:0;background:transparent;padding:6px 12px;border-radius:8px;cursor:pointer;color:#69645a;font:500 14px 'Noto Sans','Noto Sans Kannada','Noto Sans Devanagari',sans-serif;transition:background .25s,color .2s} .ds-seg button:hover{color:#1b1a17;background:rgba(255,255,255,.6)} .ds-seg button[aria-pressed=true]{background:#fffefb;color:#1b1a17;font-weight:700;box-shadow:0 1px 3px rgba(27,26,23,.16)} .ds-seg button:focus-visible{outline:2.5px solid #1f4fa3;outline-offset:2px}"
+    },
+    {
+      "name": "Section Rail",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Sticky section links with a red tab on the current one.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"true\">Overview</a><a href=\"#\">The year ahead</a><a href=\"#\">What changes</a><a href=\"#\">Loans</a></nav>",
+      "css": ".ds-nav{display:flex;gap:2px;background:rgba(255,254,251,.92);border-bottom:1px solid #e5e1d7;padding:0 8px} .ds-nav a{position:relative;padding:12px 12px 11px;font:600 14px 'Noto Sans',sans-serif;color:#69645a;text-decoration:none;transition:color .2s} .ds-nav a::after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:#c8261c;transform:scaleX(0);transition:transform .35s cubic-bezier(.16,1,.3,1)} .ds-nav a:hover{color:#1b1a17} .ds-nav a:hover::after{transform:scaleX(.35)} .ds-nav a[aria-current=true]{color:#1b1a17} .ds-nav a[aria-current=true]::after{transform:scaleX(1)} .ds-nav a:focus-visible{outline:2.5px solid #1f4fa3;outline-offset:-2px;border-radius:6px}"
+    },
+    {
+      "name": "Status Badges",
+      "kind": "chip",
+      "refersTo": "badge-trap",
+      "description": "Wash plus deep ink plus word, for trap, watch and safe.",
+      "html": "<span class=\"ds-badge ds-trap\">Trap risk</span> <span class=\"ds-badge ds-watch\">Watch</span> <span class=\"ds-badge ds-safe\">Safe</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;font:600 12.5px 'Noto Sans',sans-serif;padding:3px 10px;border-radius:999px;border:1px solid transparent} .ds-trap{background:#fde5e0;color:#a11d14;border-color:#f6c2b9} .ds-watch{background:#fbefcf;color:#875600;border-color:#f0d996} .ds-safe{background:#e1efdc;color:#1f5c2a;border-color:#c3dfbb}"
+    },
+    {
+      "name": "Ruled Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Paper panel headed by an Anek heading over a 2px ink rule.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-head\"><h2>Loans</h2><p>What he owes today. Loans above 12% interest are marked high cost.</p></div><p class=\"ds-body\">Panel content sits here.</p></section>",
+      "css": ".ds-panel{background:#fffefb;border:1px solid #e5e1d7;border-radius:14px;padding:22px 24px;box-shadow:0 1px 2px rgba(27,26,23,.05),0 6px 18px -8px rgba(27,26,23,.14);color:#1b1a17;font:16px/1.55 'Noto Sans',sans-serif} .ds-head{padding-bottom:12px;margin-bottom:16px;border-bottom:2px solid #1b1a17} .ds-head h2{margin:0;font:700 24px/1.15 'Anek Latin','Anek Kannada','Noto Sans',sans-serif;letter-spacing:-.01em} .ds-head p{margin:4px 0 0;color:#69645a;font-size:14px} .ds-body{margin:0}"
+    },
+    {
+      "name": "Tear-off Calendar Leaf",
+      "kind": "custom",
+      "refersTo": "calendar-leaf",
+      "description": "Signature: the red-letter month the money runs out.",
+      "html": "<div class=\"ds-leaf\"><div class=\"ds-ring\"><i></i><i></i></div><div class=\"ds-sheet\"><span class=\"ds-k\">Runs out</span><b class=\"ds-m\">Mar</b><span class=\"ds-y\">2027</span></div></div>",
+      "css": ".ds-leaf{width:164px;transform-origin:50% 0;transition:transform .6s cubic-bezier(.16,1,.3,1)} .ds-leaf:hover{transform:rotate(-2.5deg)} .ds-ring{height:24px;background:#1b1a17;border-radius:10px 10px 0 0;display:flex;justify-content:center;gap:56px;align-items:center} .ds-ring i{width:10px;height:10px;border-radius:50%;background:#f1f0ec;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)} .ds-sheet{background:#fff;border:1px solid #cec8bb;border-top:0;border-radius:0 0 10px 10px;padding:10px 10px 14px;text-align:center;box-shadow:0 1px 0 #fff,0 3px 0 -1px #e5e1d7,0 4px 0 -1px #cec8bb,0 10px 22px -10px rgba(27,26,23,.35);background-image:linear-gradient(90deg,#cec8bb 50%,transparent 0);background-size:8px 1px;background-repeat:repeat-x;background-position:0 4px} .ds-k{display:block;font:700 13.5px 'Anek Latin',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#a11d14;margin-top:6px} .ds-m{display:block;font-family:'Anek Latin',sans-serif;font-stretch:80%;font-weight:800;font-size:76px;line-height:.92;color:#c8261c;margin-top:4px} .ds-y{display:block;font:600 17px 'Anek Latin',sans-serif;color:#47433c;margin-top:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Red-Letter Almanac",
+    "overview": "The dashboard is a Kannada panchanga wall calendar hung on a cool-neutral wall. The year is the organising object; the month the money runs out is printed as a red-letter day, exactly as a festival is in a village almanac. The print is two-colour: ink black carries the masthead, rules and numerals, almanac red carries the one answer and every danger. Three data inks join it only where data needs them: almanac blue for the after-fixes plan, leaf green for cash and the kharif season, marigold for rabi and \"watch\".\n\nDensity is moderate and legible from across a room: paper panels sit on the ground with hairline borders and a soft lift, each opened by a heading over a heavy ink rule, the way an almanac column is headed. Numerals are condensed, bold Anek in Latin, Kannada and Devanagari; reading text is Noto Sans in the same three scripts, so a Kannada farmer and a judge on a projector read the same page.\n\nThe build refuses the category default of a grid of same-size white cards with a green accent: green is one data ink among four, never the brand colour, and the hero is a tear-off calendar leaf, not a stat card.",
+    "keyCharacteristics": [
+      "Two-colour almanac print (ink + red) on bright paper, with blue, green and marigold as data inks only.",
+      "A black masthead with a red bottom rule, then a frosted paper section rail.",
+      "Paper panels headed by a 2px ink rule under the heading.",
+      "Condensed, heavy Anek numerals; Noto Sans for reading; all three scripts first-class.",
+      "The tear-off leaf as the signature object: it hangs in, tears away and re-hangs on change.",
+      "Every colour signal is doubled with a word, icon or pattern."
+    ],
+    "rules": [
+      {
+        "name": "The Red-Letter Rule",
+        "body": "Almanac red marks the one answer (the month the money runs out) and danger. It is not decoration: no red headings, no red buttons, no red panels.",
+        "section": "colors"
+      },
+      {
+        "name": "The One-Ink-One-Meaning Rule",
+        "body": "Blue means \"after fixes\", green means cash, kharif and safe, marigold means rabi and watch. A data ink is never borrowed for an unrelated meaning.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tint-Plus-Ink Rule",
+        "body": "Every state chip, badge or message line pairs a wash background with the matching deep ink text and a slightly darker wash border (#f6c2b9 red, #f0d996 marigold, #c3dfbb green), and always carries a word.",
+        "section": "colors"
+      },
+      {
+        "name": "The Anek-for-Numbers Rule",
+        "body": "Money, months, meter labels and headings are set in Anek; sentences are set in Noto Sans. Tabular figures (`tabular-nums`) everywhere numbers sit in a column.",
+        "section": "typography"
+      },
+      {
+        "name": "The Three-Scripts Rule",
+        "body": "Every font stack lists the Latin, Kannada and Devanagari faces of the same family. A new font that lacks Kannada does not enter the system.",
+        "section": "typography"
+      },
+      {
+        "name": "The Pinned Paper Rule",
+        "body": "Panels rest at Lift, never higher. Stronger shadow is a response to hover or a transient overlay.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Pad-Edge Exception",
+        "body": "Zero-blur offset edges belong to the calendar pad as a physical object (the leaf). They are not a general card style.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** reserve almanac red (#c8261c) for the run-out month and danger, and pair it with a word (\"Runs out\", \"Trap risk\", \"Short of money\").",
+      "**Do** head every panel with an Anek heading over a 2px ink rule and a one-line mute lede.",
+      "**Do** set money, months and figures in Anek with tabular figures, and sentences in Noto Sans.",
+      "**Do** use blue (#1f4fa3) only for the after-fixes plan and for focus.",
+      "**Do** keep every font stack trilingual (Latin, Kannada, Devanagari).",
+      "**Do** double every colour signal with a word, an icon or a pattern (hatching for shortfall, a ring for the run-out month).",
+      "**Do** honour reduced motion: all animation and transitions switch off, and the leaf paints without hanging.",
+      "**Do** say \"illustrative\" wherever demo farmer data appears."
+    ],
+    "donts": [
+      "**Don't** build a grid of same-size white cards with a green accent; green is a data ink, not the brand colour.",
+      "**Don't** use red for headings, buttons, panel fills or decoration.",
+      "**Don't** put marigold (#e3a019) text on paper; use marigold ink (#875600).",
+      "**Don't** lift panels above the Lift shadow at rest.",
+      "**Don't** use zero-blur offset shadows anywhere except the tear-off pad.",
+      "**Don't** add a display face that lacks Kannada and Devanagari, and don't set headings in the system font.",
+      "**Don't** let colour be the only signal of status."
+    ]
+  }
+}

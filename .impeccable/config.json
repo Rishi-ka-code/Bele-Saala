@@ -1,0 +1,46 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "belesaala/web/index.html"
+        ],
+        "createdAt": "2026-12-11T07:04:23.339Z",
+        "reason": "Claude: full-width masthead rule under the black header, not a side bar on a rounded box"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "belesaala/web/index.html"
+        ],
+        "createdAt": "2026-12-11T07:04:23.363Z",
+        "reason": "Claude: meter-box has 30px inset from its divider; narrow layout uses a top rule with 18px padding"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "zilla slab",
+        "createdAt": "2026-12-11T09:03:19.380Z"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "baloo tamma 2",
+        "createdAt": "2026-12-11T09:03:19.399Z"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "baloo 2",
+        "createdAt": "2026-12-11T09:03:19.413Z"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "mukta",
+        "createdAt": "2026-12-11T09:03:19.427Z"
+      }
+    ]
+  }
+}
