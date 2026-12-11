@@ -1,5 +1,4 @@
 """urllib with a proper CA bundle (python.org macOS builds ship without one)."""
-import json
 import ssl
 import urllib.request
 
@@ -19,8 +18,3 @@ def urlopen(req, timeout: int = 20):
     if not req.has_header("User-agent"):
         req.add_header("User-Agent", UA)
     return urllib.request.urlopen(req, timeout=timeout, context=_CTX)
-
-
-def get_json(url: str, timeout: int = 20) -> dict:
-    with urlopen(url, timeout) as r:
-        return json.load(r)

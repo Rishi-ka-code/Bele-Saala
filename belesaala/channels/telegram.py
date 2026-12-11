@@ -65,8 +65,3 @@ def download(file_id: str) -> bytes:
 def send_buttons(chat_id: int, text: str, rows: list[list[dict]]) -> dict:
     """Message with inline buttons. A button is {"text", "callback_data"} or {"text", "web_app": {"url"}}."""
     return _call("sendMessage", {"chat_id": chat_id, "text": text, "reply_markup": {"inline_keyboard": rows}})
-
-
-def set_menu_button(url: str, text: str = "🛒 Market") -> dict:
-    """The bot's menu button opens the Mini App (needs an https URL)."""
-    return _call("setChatMenuButton", {"menu_button": {"type": "web_app", "text": text, "web_app": {"url": url}}})
