@@ -1,4 +1,5 @@
-"""HTTP API: dashboard, n8n (schedules + fallback), Telegram webhook, ElevenLabs agent tools."""
+"""HTTP API: dashboard, n8n (schedules + fallback), Telegram webhook + Mini App, ElevenLabs agent tools,
+wholesaler delivery sheet."""
 from __future__ import annotations
 
 import datetime as dt
@@ -11,8 +12,10 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.security import APIKeyHeader
 
-from belesaala import config, registry, store
-from belesaala.channels import intake, router, speech, telegram, voice
+from belesaala import config, db, registry, sangha, store
+from belesaala.channels import intake, router, speech, telegram, voice, webapp
+from belesaala.data.demo import FARMERS as DEMO_FARMERS
+from belesaala.engines import pools, tasks
 from belesaala.data.crops import CROPS
 from belesaala.engines.forecast import normal_ndvi
 from belesaala.engines.plan_coach import coach
@@ -20,10 +23,16 @@ from belesaala.engines import reminders
 from belesaala.messages import llm
 from belesaala.messages.compose import plan_advice_lines, report_messages
 from belesaala.models import CropPlan, Farmer, Loan, Plot
-from belesaala.pipeline import analyse, facts
+from belesaala.pipeline import analyse, facts as _engine_facts
 from belesaala.sources import loan_card, satellite, weather
 
-app = FastAPI(title="BELE-SAALA", version="0.2")
+app = FastAPI(title="BELE-SAALA", version="0.3")
+
+
+def facts(res: dict) -> dict:
+    """Engine facts + the farmer's memory (recent updates, open tasks, group purchases): the chat AI and the
+    call agent answer from this, so they know what he already did and said."""
+    return {**_engine_facts(res), **sangha.memory(res["farmer"]), **sangha.suggestions(res["farmer"], _today(None))}
 WEB = Path(__file__).resolve().parent / "web"
 
 
@@ -110,6 +119,7 @@ def view(fid: str, lang: str | None = None, date: str | None = None):
         "sources": res["sources"],
         "alerts": sorted([a for a in store.alerts() if a["farmer_id"] == fid], key=lambda a: -a["sent_at"])[:12],
         "channel": "telegram" if (f.telegram_chat_id or store.telegram_chat(fid)) else "call",
+        "market": sangha.app_me(f, today),
     }
 
 
@@ -163,9 +173,9 @@ def demo_reset(fid: str | None = None):
     if fid:
         if not registry.reset_one(fid):
             raise HTTPException(404, "not a demo farmer")
-        store.reset_farmer(fid)
+        store.reset_farmer(fid); sangha.reset_farmer(fid)
         return {"ok": True, "reset": fid}
-    registry.reset_demo(); store.reset()
+    registry.reset_demo(); store.reset(); db.reset()
     return {"ok": True, "reset": "all"}
 
 
@@ -209,12 +219,15 @@ def daily(date: str | None = None, dry_run: bool = False):
 
 @app.post("/reminders/run", dependencies=[Depends(_cron_key)])
 def run_reminders(date: str | None = None, dry_run: bool = False):
-    """n8n: daily. EMI, sowing and spray-before-rain reminders."""
+    """n8n: daily. EMI, sowing and spray-before-rain reminders. Each reminder becomes a task in his list and is
+    sent once (EMI and sowing once a month, rain once a day), so a daily run never repeats it."""
     out = []
     for f in registry.all_farmers():
         rain = weather.rain_next_days(f.plots[0].lat, f.plots[0].lon) if f.plots else []
-        for kind, line in reminders.due(f, _today(date), rain):
-            out.append(router.deliver(f, kind, [line], dry_run=dry_run))
+        for t in sangha.sync_tasks(f, _today(date), rain):
+            out.append(router.deliver(f, t["kind"], [t["title"]], dry_run=dry_run))
+            if not dry_run:
+                tasks.mark_sent(t["id"])
     return {"sent": len(out), "alerts": out}
 
 
@@ -261,6 +274,73 @@ def voice_tool_report(body: dict):
     return {"script": " ".join(report_messages(f, res["forecasts"], res["report"])), "facts": facts(res)}
 
 
+def _voice_farmer(body: dict) -> Farmer:
+    return registry.by_phone(body.get("phone", "") or "") or _farmer(body.get("farmer_id", "F001"))
+
+
+@app.post("/voice/tools/market")
+def voice_tool_market(body: dict):
+    """ElevenLabs agent tool: group purchases he can join (numbered), to read out and offer."""
+    f = _voice_farmer(body)
+    today = _today(None)
+    item = sangha.find_item(f, body.get("want") or "", today) if body.get("want") else None
+    if item:
+        try:
+            p = sangha.pool_for_item(f, item, today)
+            ps = [p]
+            text = pools.line(p, f.lang) + (f" {p['why']}" if p.get("why") else "")
+        except KeyError:
+            text, ps = sangha.MARKET_NONE[f.lang], []
+    else:
+        text, ps = sangha.market_text(f, today)
+    return {"say": text, "offers": [{"number": i + 1, "pool_id": p["id"], "item": p["item"], "label": p["label"],
+                                     "qty": p["my_qty"] or p["suggested_qty"], "unit": p["unit_label"],
+                                     "price": p["pool_price"], "shop_price": p["mrp"], "status": p["status"],
+                                     "joined": p["joined"]} for i, p in enumerate(ps)]}
+
+
+@app.post("/voice/tools/join")
+def voice_tool_join(body: dict):
+    """ElevenLabs agent tool: he said yes on the call. Body: phone + one of pool_id / item / number, optional qty."""
+    f = _voice_farmer(body)
+    today = _today(None)
+    ps = pools.for_farmer(f, today)
+    n = body.get("number")
+    p = next((x for x in ps if x["id"] == body.get("pool_id") or (body.get("item") and x["item"] == body.get("item"))), None) \
+        or (ps[int(n) - 1] if str(n or "").isdigit() and 1 <= int(n) <= len(ps) else None)
+    item = body.get("item") if body.get("item") in pools.ITEMS else \
+        sangha.find_item(f, body.get("want") or body.get("item") or "", today)
+    if not p and item:                    # something outside his crop plan: the nearest open group for it
+        try:
+            p = sangha.pool_for_item(f, item, today)
+        except KeyError:
+            p = None
+    if not p:
+        return {"say": sangha.market_text(f, today)[0]}
+    try:
+        return {"say": sangha.join_pool(f, p["id"], body.get("qty"), "call", today, registry.get)["reply"]}
+    except (KeyError, ValueError) as e:
+        return {"say": str(e)}
+
+
+@app.post("/voice/tools/task_done")
+def voice_tool_task_done(body: dict):
+    """ElevenLabs agent tool: he says he finished something ("I paid the EMI"). Body: phone, what."""
+    f = _voice_farmer(body)
+    what = (body.get("what") or "").strip()
+    say = sangha.done_from_words(f, what if tasks.says_done(what) else f"done {what}", "call")
+    return {"say": say or sangha.tasks_text(f)[0]}
+
+
+@app.post("/voice/tools/note")
+def voice_tool_note(body: dict):
+    """ElevenLabs agent tool: anything he tells us that should be remembered next time (one short sentence)."""
+    f = _voice_farmer(body)
+    if (body.get("text") or "").strip():
+        db.log(f.id, "call", "said", body["text"].strip())
+    return {"ok": True}
+
+
 @app.post("/voice/tools/plan")
 def voice_tool_plan(body: dict):
     """ElevenLabs agent tool: plan collected on the call -> advice to read back."""
@@ -272,16 +352,55 @@ def voice_tool_plan(body: dict):
 
 
 # ------------------------------------------------------------------ Telegram
-HELP = {"en": "Send /report for your forecast, /plan to check your crop plan, /loan to add a loan, or a photo of your loan card. You can also send a voice note.",
-        "hi": "/report से अनुमान, /plan से फसल योजना जाँच, /loan से कर्ज़ जोड़ें, या लोन कार्ड की फोटो भेजें। आवाज़ में भी भेज सकते हैं।",
-        "kn": "ಮುನ್ಸೂಚನೆಗೆ /report, ಬೆಳೆ ಯೋಜನೆ ಪರೀಕ್ಷೆಗೆ /plan, ಸಾಲ ಸೇರಿಸಲು /loan, ಅಥವಾ ಸಾಲದ ಕಾರ್ಡ್ ಫೋಟೋ ಕಳುಹಿಸಿ. ಧ್ವನಿ ಸಂದೇಶವೂ ಕಳುಹಿಸಬಹುದು."}
+HELP = {"en": "Send /report for your forecast, /plan to check your crop plan, /loan to add a loan, or a photo of your loan card. "
+              "/market to buy together with other farmers, /tasks for your to-do list. You can also send a voice note.",
+        "hi": "/report से अनुमान, /plan से फसल योजना जाँच, /loan से कर्ज़ जोड़ें, या लोन कार्ड की फोटो भेजें। "
+              "/market से मिलकर ख़रीदें, /tasks से अपने काम देखें। आवाज़ में भी भेज सकते हैं।",
+        "kn": "ಮುನ್ಸೂಚನೆಗೆ /report, ಬೆಳೆ ಯೋಜನೆ ಪರೀಕ್ಷೆಗೆ /plan, ಸಾಲ ಸೇರಿಸಲು /loan, ಅಥವಾ ಸಾಲದ ಕಾರ್ಡ್ ಫೋಟೋ ಕಳುಹಿಸಿ. "
+              "ಒಟ್ಟಾಗಿ ಖರೀದಿಸಲು /market, ನಿಮ್ಮ ಕೆಲಸಗಳಿಗೆ /tasks. ಧ್ವನಿ ಸಂದೇಶವೂ ಕಳುಹಿಸಬಹುದು."}
 
 
-def _handle_text(chat: int, f: Farmer, text: str) -> str:
+def _with_offer(chat: int, f: Farmer, text: str, via: str, fresh: Farmer | None = None) -> str:
+    """After advice, offer the inputs he will need, bought together (reply YES)."""
+    offer = sangha.offer_after_advice(fresh or f, _today(None))
+    if not offer:
+        return text
+    store.set_session(chat, {"flow": "market_offer", "pids": offer[1], "via": via})
+    return text + "\n\n" + offer[0]
+
+
+def _send_market(chat: int, f: Farmer) -> None:
+    text, ps = sangha.market_text(f, _today(None))
+    rows = []
+    if sangha.app_url().startswith("https://"):      # Mini Apps need https
+        rows.append([{"text": sangha.OPEN_APP[f.lang], "web_app": {"url": sangha.app_url()}}])
+    rows += [[{"text": sangha.JOIN_BTN[f.lang].format(item=p["label"])[:60], "callback_data": f"join:{p['id']}"}]
+             for p in ps if p["status"] == "open" and not p["joined"]]
+    telegram.send_buttons(chat, text, rows) if rows else telegram.send(chat, text)
+
+
+def _send_tasks(chat: int, f: Farmer) -> None:
+    text, open_ = sangha.tasks_text(f)
+    rows = [[{"text": f"✅ {i + 1}", "callback_data": f"done:{t['id']}"}] for i, t in enumerate(open_)
+            if t["kind"] not in tasks.FARMER_CANNOT_CLOSE]
+    telegram.send_buttons(chat, text, rows) if rows else telegram.send(chat, text)
+
+
+def _handle_text(chat: int, f: Farmer, text: str, via: str = "telegram") -> str:
+    """Reply text ('' when the reply was already sent, e.g. a message with buttons)."""
+    if text.startswith("/market"):
+        store.set_session(chat, None); _send_market(chat, f); return ""
+    if text.startswith("/tasks"):
+        store.set_session(chat, None); _send_tasks(chat, f); return ""
+    if text.startswith("/done"):
+        parts = text.split()
+        if len(parts) > 1 and parts[1].isdigit():
+            return sangha.done_by_number(f, int(parts[1]), via)
+        _send_tasks(chat, f); return ""
     if text.startswith("/report"):
         store.set_session(chat, None)
         res = analyse(f, _today(None))
-        return "\n\n".join(report_messages(f, res["forecasts"], res["report"]))
+        return _with_offer(chat, f, "\n\n".join(report_messages(f, res["forecasts"], res["report"])), via)
     if text.startswith("/plan"):
         return intake.start(chat, "plan", f.lang)
     if text.startswith("/loan"):
@@ -294,6 +413,12 @@ def _handle_text(chat: int, f: Farmer, text: str) -> str:
     if text.startswith("/help") or text.startswith("/start"):
         return HELP[f.lang]
     sess = store.get_session(chat)
+    if sess and sess.get("flow") == "market_offer":       # he is answering "want these cheaper together?"
+        reply, nxt = sangha.answer_offer(f, sess, text, _today(None), registry.get)
+        store.set_session(chat, nxt)
+        if reply:
+            return reply
+        sess = None
     if sess and sess.get("flow") == "loan_photo":
         if text.strip().lower() in ("1", "yes", "ok", "haan", "ಹೌದು", "हाँ", "ha"):
             d = sess["data"]
@@ -305,7 +430,19 @@ def _handle_text(chat: int, f: Farmer, text: str) -> str:
         return intake.start(chat, "loan", f.lang)
     flow_reply = intake.reply(chat, f, text)
     if flow_reply:
+        if sess and sess.get("flow") == "plan" and store.get_session(chat) is None:   # plan advice done: offer the inputs
+            return _with_offer(chat, f, flow_reply, via, registry.get(f.id))
         return flow_reply
+    if text and not text.startswith("/"):
+        db.log(f.id, via, "said", text)                  # remembered for the next chat or call
+        done = sangha.done_from_words(f, text, via)
+        if done:
+            return done
+        want = sangha.market_intent(f, text, _today(None))      # "I want a sprayer", "ಟಾರ್ಪಾಲಿನ್ ಬೇಕು", "market"
+        if want:
+            reply, pids = want
+            store.set_session(chat, {"flow": "market_offer", "pids": pids, "via": via} if pids else None)
+            return reply
     answer = llm.ask(text, facts(analyse(f, _today(None))), f.lang)
     return answer or HELP[f.lang]
 
@@ -317,8 +454,23 @@ async def telegram_webhook(req: Request):
     upd = await req.json()
     if "callback_query" in upd:
         cq = upd["callback_query"]
-        if cq.get("data", "").startswith("ack:"):
-            store.update_alert(cq["data"][4:], acked=True, acked_at=time.time())
+        data = cq.get("data", "")
+        if data.startswith("ack:"):
+            store.update_alert(data[4:], acked=True, acked_at=time.time())
+        elif data.startswith(("join:", "done:")):
+            chat_id = ((cq.get("message") or {}).get("chat") or {}).get("id") or (cq.get("from") or {}).get("id")
+            fid = store.chat_farmer(chat_id) if chat_id else None
+            f = registry.get(fid) if fid else None
+            if f:
+                try:
+                    if data.startswith("join:"):
+                        reply = sangha.join_pool(f, data[5:], None, "telegram", _today(None), registry.get)["reply"]
+                    else:
+                        t = sangha.complete_task(f, data[5:], "telegram")
+                        reply = sangha.TASK_DONE[f.lang].format(title=t["title"])
+                except (KeyError, ValueError) as e:
+                    reply = str(e)
+                telegram.send(chat_id, reply)
         telegram.answer_callback(cq["id"])
         return {"ok": True}
     msg = upd.get("message") or {}
@@ -363,7 +515,9 @@ async def telegram_webhook(req: Request):
         if not text:
             telegram.send(chat, HELP[f.lang]); return {"ok": True}
         telegram.send(chat, f"🎙️ “{text}”")
-        telegram.send(chat, _handle_text(chat, f, text))
+        out = _handle_text(chat, f, text, via="telegram voice note")
+        if out:
+            telegram.send(chat, out)
         return {"ok": True}
     if "photo" in msg:
         img = telegram.download(msg["photo"][-1]["file_id"])
@@ -379,5 +533,97 @@ async def telegram_webhook(req: Request):
                                "hi": "क्या यह सही है? 1 = हाँ, 2 = नहीं",
                                "kn": "ಇದು ಸರಿಯೇ? 1 = ಹೌದು, 2 = ಇಲ್ಲ"}[f.lang])
         return {"ok": True}
-    telegram.send(chat, _handle_text(chat, f, (msg.get("text") or "").strip()))
+    out = _handle_text(chat, f, (msg.get("text") or "").strip())
+    if out:
+        telegram.send(chat, out)
     return {"ok": True}
+
+
+# ------------------------------------------------------------------ Telegram Mini App (farmer's market)
+def _app_farmer(request: Request, fid: str | None = None) -> Farmer:
+    """Inside Telegram: the signed initData says who he is (his chat must be linked by sharing his phone).
+    In a plain browser: ?fid= for the demo farmers (APP_BROWSER_DEMO), or any farmer with the admin key."""
+    init = request.headers.get("x-telegram-init-data", "")
+    if init:
+        user = webapp.verify(init, config.TELEGRAM_BOT_TOKEN)
+        if not user:
+            raise HTTPException(401, "Telegram sign-in failed: close and open the market again.")
+        linked = store.chat_farmer(int(user["id"]))
+        if not linked:
+            raise HTTPException(403, "Open the bot, send /start and share your phone number first.")
+        return _farmer(linked)
+    admin_ok = not config.ADMIN_KEY or request.headers.get("x-admin-key") == config.ADMIN_KEY
+    if fid and ((config.APP_BROWSER_DEMO and fid in DEMO_FARMERS) or admin_ok):
+        return _farmer(fid)
+    raise HTTPException(401, "Open this page from the BELE-SAALA Telegram bot (/market).")
+
+
+def _err(e: Exception) -> HTTPException:
+    return HTTPException(404 if isinstance(e, KeyError) else 400, str(e).strip("'\""))
+
+
+@app.get("/app")
+def mini_app():
+    return FileResponse(WEB / "app.html")
+
+
+@app.get("/app/me")
+def app_me(f: Farmer = Depends(_app_farmer)):
+    return sangha.app_me(f, _today(None))
+
+
+@app.post("/app/pools/{pid}/join")
+def app_join(pid: str, body: dict | None = None, f: Farmer = Depends(_app_farmer)):
+    try:
+        return sangha.join_pool(f, pid, (body or {}).get("qty"), "app", _today(None), registry.get)
+    except (KeyError, ValueError) as e:
+        raise _err(e)
+
+
+@app.post("/app/pools/{pid}/leave")
+def app_leave(pid: str, f: Farmer = Depends(_app_farmer)):
+    try:
+        return {"ok": True, "reply": sangha.leave_pool(f, pid, "app")}
+    except (KeyError, ValueError) as e:
+        raise _err(e)
+
+
+@app.post("/app/tasks/{tid}/done")
+def app_task_done(tid: str, f: Farmer = Depends(_app_farmer)):
+    try:
+        t = sangha.complete_task(f, tid, "app")
+    except (KeyError, ValueError) as e:
+        raise _err(e)
+    return {"id": t["id"], "title": t["title"], "status": t["status"], "kind": t["kind"]}
+
+
+# ------------------------------------------------------------------ wholesaler + FPO
+@app.get("/deliver/{token}")
+def deliver_page(token: str):
+    """The wholesaler's delivery sheet. The token in the link is the key: only he (and the FPO) get it."""
+    if not pools.by_token(token):
+        raise HTTPException(404, "order not found")
+    return FileResponse(WEB / "deliver.html")
+
+
+@app.get("/deliver/{token}/sheet")
+def deliver_sheet(token: str):
+    sheet = sangha.delivery_sheet(token, registry.get)
+    if not sheet:
+        raise HTTPException(404, "order not found")
+    return sheet
+
+
+@app.post("/deliver/{token}/rows/{fid}")
+def deliver_mark(token: str, fid: str, body: dict):
+    try:
+        return sangha.record_delivery(token, fid, body.get("status", ""), body.get("pay_mode"), registry.get)
+    except (KeyError, ValueError) as e:
+        raise _err(e)
+
+
+@app.get("/pools", dependencies=ADMIN)
+def all_pools():
+    """FPO view: every group purchase, with members and the delivery-sheet link once ordered."""
+    return [{**{k: v for k, v in p.items() if k != "token"},
+             "sheet": sangha.sheet_url(p) if p.get("token") else None} for p in pools.all_pools()]

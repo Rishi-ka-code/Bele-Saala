@@ -1,3 +1,15 @@
 {$DOMAIN} {
 	reverse_proxy api:8000
 }
+
+# The farmers' market on its own address: market.<DOMAIN> (sslip.io resolves any sub-name to the same IP).
+# Only the market (Telegram Mini App) and the wholesaler's delivery sheet are served here; anything else goes to the market.
+market.{$DOMAIN} {
+	@market path /app /app/* /deliver/*
+	handle @market {
+		reverse_proxy api:8000
+	}
+	handle {
+		redir * /app?{query} 302
+	}
+}

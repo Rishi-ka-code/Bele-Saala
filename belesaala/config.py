@@ -44,6 +44,11 @@ VAR = Path(get("VAR_DIR", str(ROOT / "var")))
 VAR.mkdir(exist_ok=True)
 STATE_FILE = Path(get("STATE_FILE", str(VAR / "state.json")))
 FARMERS_FILE = Path(get("FARMERS_FILE", str(VAR / "farmers.json")))
+DB_FILE = Path(get("DB_FILE", str(VAR / "belesaala.db")))   # SQLite: per-farmer memory, tasks, group purchases
+COORDINATOR_CHAT_ID = get("COORDINATOR_CHAT_ID")   # FPO / sangha leader's Telegram chat: told when a pool fills, is paid...
+SUPPLIER_CHAT_ID = get("SUPPLIER_CHAT_ID")         # demo wholesaler's Telegram: gets each full pool's order + delivery-sheet link
+MARKET_URL = get("MARKET_URL")   # e.g. https://market.<host>/app; Telegram's "Open market" button. Default PUBLIC_URL/app
+APP_BROWSER_DEMO = (get("APP_BROWSER_DEMO") or "true").lower() in ("1", "true", "yes")   # /app?fid=F001 outside Telegram (demo farmers only)
 DEMO_DATE = get("DEMO_DATE", "2025-09-20")            # dashboard default "today" (mid-season story); "" = real today
 PUBLIC_URL = get("PUBLIC_URL", "http://localhost:8000")
 def _phone(v: str, default: str) -> str:

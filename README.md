@@ -59,3 +59,23 @@ send a **photo** of a loan card · send a **voice note** · or just ask a questi
 - Replace `data/demo.py` with a real team-member farm (GPS pin/boundary, crop plan, loans).
 - Verify every `VERIFY` number in `data/crops.py` (UAS Bangalore package of practices, Agmarknet).
 - Have a native speaker check the Kannada and Hindi lines in `messages/compose.py`.
+
+## Buy together (farmers' market)
+
+Farmers of one district who need the same thing in the same month (seed, zinc, sprayer, tarpaulin, harvester hire)
+pool their orders and get the wholesale price. **Nobody pays in advance and BELE-SAALA never handles money:** when a
+group reaches the wholesaler's minimum order, the order goes straight to the wholesaler, who delivers and collects
+from each farmer at delivery (cash or UPI), marking each one on a private delivery sheet.
+
+- **Telegram bot:** `/market` (offers + ➕ Join buttons + 🛒 Open market Mini App), `/tasks`, or just say it:
+  "ನನಗೆ ಟಾರ್ಪಾಲಿನ್ ಬೇಕು" / "बीज चाहिए" / "I want a sprayer" → what's available, how full the group is, "reply YES".
+  After `/report` and plan advice the bot offers the inputs he will need ("reply YES").
+- **AI call:** tools `get_market` (optional `want`), `join_group`, `task_done`, `remember` (see `docs/elevenlabs-agent.md`).
+  The call facts include `market_suggestions` and `memory`.
+- **Mini App:** `GET /app` (`https://market.<host>/app` too). Telegram's signed initData says who he is.
+- **Wholesaler:** `GET /deliver/<token>` (link sent with the order). **FPO:** `GET /pools` (admin key).
+- **Memory:** every chat, voice note, call note, task done, join and payment is logged per farmer (SQLite,
+  `var/belesaala.db`) and fed back into the facts for the next chat answer or call.
+- Server `.env` (optional): `SUPPLIER_CHAT_ID` (demo wholesaler's Telegram chat), `COORDINATOR_CHAT_ID` (FPO),
+  `MARKET_URL` (e.g. `https://market.<host>/app` for the bot's button; default `PUBLIC_URL/app`). Items and demo
+  prices: `belesaala/data/catalog.py` (VERIFY with the FPO's real quotes).

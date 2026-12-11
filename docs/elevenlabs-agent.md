@@ -16,5 +16,14 @@
 5. **Tools** (webhook, POST, JSON body):
    - `get_report` → `https://<host>/voice/tools/report` body `{"phone": "{{system__caller_id}}"}` (incoming calls)
    - `check_plan` → `https://<host>/voice/tools/plan` body: `phone, crop, acres, sowing_month, urea_bags, dap_bags, mop_bags, seed_kg, labour_cost`
+   - `get_market` → `https://<host>/voice/tools/market` body `{"phone": "{{system__caller_id}}"}`: numbered group purchases
+     he can join (buy together with nearby farmers; he pays the wholesaler only at delivery).
+   - `join_group` → `https://<host>/voice/tools/join` body: `phone`, and `number` (from get_market) or `item`, optional `qty`
+   - `task_done` → `https://<host>/voice/tools/task_done` body: `phone`, `what` (his words, e.g. "paid the EMI")
+   - `remember` → `https://<host>/voice/tools/note` body: `phone`, `text` (one short sentence worth remembering)
+   Add to the prompt: "{{facts}} has a `memory` part: his recent updates, open tasks and group purchases. Use it.
+   If he says he finished something, call task_done. If he asks about buying seeds, tools or harvester hire, call
+   get_market and offer it; if he agrees, call join_group. Nobody pays now: the wholesaler collects at delivery.
+   Before hanging up, call remember with anything new he told you."
 6. Outbound calls are started by the API (`POST /farmers/{id}/call`, or automatically for offline farmers and unread alerts).
    The endpoint used is in `belesaala/channels/voice.py` (check it against the current ElevenLabs API docs).

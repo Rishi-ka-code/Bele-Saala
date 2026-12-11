@@ -74,6 +74,9 @@ p{margin:0}
 .svc li.on i::after{content:"";position:absolute;inset:-1.5px;border-radius:50%;border:2px solid #8fd16f;animation:live 2.4s ease-out infinite}
 @keyframes live{from{transform:scale(1);opacity:.8}70%,to{transform:scale(2.6);opacity:0}}
 .svc li em{font-style:normal;opacity:.7;margin-left:auto}
+.mkt{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;padding:11px 12px;border-radius:12px;background:rgba(185,215,168,.12);border:1px solid rgba(185,215,168,.28);color:var(--shell-ink);font-weight:600;font-size:14.5px;text-decoration:none;transition:background .3s var(--ease)}
+.mkt span{grid-row:span 2;font-size:20px}.mkt em{font-style:normal;font-weight:500;font-size:12px;color:var(--shell-mute)}
+.mkt:hover{background:rgba(185,215,168,.22)}
 .main{min-width:0}
 
 /* ---------- page ---------- */
@@ -358,6 +361,7 @@ footer{max-width:1480px;margin:0 auto;padding:16px 28px 36px;color:var(--mute);f
       <li><a href="#plotPanel"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7.5 13 4l7 5-3 11-11.5-2z"/><path d="M7 11l9.4 1.8M6.4 14.6l9.2 1.8M10 5.4l-2.6 12.5" opacity=".7"/></svg>Plot</a></li>
     </ol>
   </nav>
+  <a class="mkt" id="marketLink" href="/app" target="_blank" rel="noopener"><span aria-hidden="true">🛒</span>Farmer's market<em>opens his Telegram app ↗</em></a>
   <ul class="svc" id="status" aria-label="Connected services"></ul>
 </aside>
 <div class="main">
@@ -528,7 +532,9 @@ async function init(){
   const st = [["Telegram",health.telegram],["AI call",health.call],["Satellite",health.satellite],["AI answers",health.llm]];
   $("#status").innerHTML = st.map(([n,on])=>`<li class="${on?"on":""}"><i></i>${n} <em>${on?"live":"demo"}</em></li>`).join("");
   setLang(state.lang, false);
-  $("#farmer").onchange = e => {state.fid=e.target.value; load()};
+  const mkt = () => $("#marketLink").href = `/app?fid=${encodeURIComponent(state.fid)}`;
+  mkt();
+  $("#farmer").onchange = e => {state.fid=e.target.value; mkt(); load()};
   $("#date").onchange = e => {if(e.target.value){state.date=e.target.value; load()}};
   document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
   $("#bSend").onclick = e => act(e.currentTarget, `/farmers/${state.fid}/alert?date=${state.date}&lang=${state.lang}`, "Alert sent on the farmer's channel");

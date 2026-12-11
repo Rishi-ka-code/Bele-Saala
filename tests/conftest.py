@@ -13,7 +13,10 @@ EXTERNAL = ("ELEVENLABS_API_KEY", "ELEVENLABS_AGENT_ID", "ELEVENLABS_PHONE_NUMBE
 
 
 @pytest.fixture(autouse=True)
-def no_external_services(monkeypatch):
+def no_external_services(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "DB_FILE", tmp_path / "belesaala.db")      # never the real var/belesaala.db
+    monkeypatch.setattr(config, "COORDINATOR_CHAT_ID", "")
+    monkeypatch.setattr(config, "SUPPLIER_CHAT_ID", "")
     for k in EXTERNAL:
         monkeypatch.setattr(config, k, "")
     monkeypatch.setattr(config, "DEMO_PHONE", "+910000000000")

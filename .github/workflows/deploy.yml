@@ -63,7 +63,13 @@ jobs:
         if: steps.cfg.outputs.ok == 'true'
         run: |
           ssh -i ~/.ssh/ec2.pem "ubuntu@$EC2_HOST" \
-            'cd /opt/belesaala && docker compose --env-file .env up -d --build --remove-orphans && docker image prune -f'
+            'cd /opt/belesaala && docker compose --env-file .env up -d --build --remove-orphans \
+             && if docker compose exec -T caddy caddy validate --adapter caddyfile --config /dev/stdin < deploy/Caddyfile; \
+                then docker compose --env-file .env up -d --force-recreate --no-deps caddy; \
+                else echo "::warning::new Caddyfile is invalid; caddy keeps the old one"; fi \
+             && docker image prune -f'
+          # caddy is recreated so it reads the new deploy/Caddyfile (a running container keeps the old file),
+          # but only after the running caddy has validated it, so a bad file never takes the site down
 
       - name: Health check
         if: steps.cfg.outputs.ok == 'true'
@@ -74,6 +80,16 @@ jobs:
             echo "try $i: $code"; [ "$code" = 200 ] && exit 0; sleep 6
           done
           echo "::error::$url did not return 200"; exit 1
+
+      - name: Market check (warning only)
+        if: steps.cfg.outputs.ok == 'true'
+        run: |
+          url="https://market.${EC2_HOST//./-}.sslip.io/app"
+          for i in $(seq 1 10); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$url" || true)
+            echo "try $i: $code"; [ "$code" = 200 ] && exit 0; sleep 6
+          done
+          echo "::warning::$url did not return 200 yet (its HTTPS certificate may still be on its way); /app on the main address works too"
 
       - name: Clean up key
         if: always()
