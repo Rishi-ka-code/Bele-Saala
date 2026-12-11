@@ -62,7 +62,7 @@ Follow `docs/elevenlabs-agent.md`.
 
 | Time | Subhash | Rohan | Rishi | Chaithanya |
 |---|---|---|---|---|
-| **10:30–12:00** | Telegram bot live locally; CI/CD workflow | AWS CLI set up; read `deploy/README.md` | Twilio signup, number, verify phones | Earth Engine signup (first), then watsonx |
+| **10:30–12:00** | Telegram bot live locally; CI/CD workflow | Read `deploy/README.md`; launch the server in the AWS Console | Twilio signup, number, verify phones | Earth Engine signup (first), then watsonx |
 | **12:00–15:00** | Plug in keys as they arrive; run tests | **Deploy the server**, HTTPS working | ElevenLabs agent + phone number; first test call | watsonx tested; data.gov.in key; start the `VERIFY` numbers |
 | **15:00–18:00** | n8n workflows on the live server | Server `.env`, Telegram webhook, dashboard on phone | Agent tools on the live server; Kannada call test | Earth Engine live (if approved); finish the `VERIFY` numbers |
 | **18:00–21:00** | **Full end-to-end run on the live server:** dashboard → Telegram → unread → AI call | Fix deploy issues | Call reliability | Judge Q&A sheet |
