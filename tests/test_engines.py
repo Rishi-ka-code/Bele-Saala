@@ -69,3 +69,15 @@ def test_fact_check_blocks_invented_numbers():
     assert numbers_ok("You may be ₹17,800 short. Interest is 36%.", facts)
     assert not numbers_ok("You may be ₹50,000 short.", facts)
     assert not numbers_ok("Interest is 12%.", facts)
+
+
+def test_llm_provider_switch(monkeypatch):
+    from belesaala import config
+    from belesaala.messages import llm
+    monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "k")
+    monkeypatch.setattr(config, "WATSONX_API_KEY", "w"); monkeypatch.setattr(config, "WATSONX_PROJECT_ID", "p")
+    for want, got in (("auto", "claude"), ("claude", "claude"), ("watsonx", "watsonx")):
+        monkeypatch.setattr(config, "LLM_PROVIDER", want); assert llm.provider() == got
+    monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "")
+    monkeypatch.setattr(config, "LLM_PROVIDER", "claude"); assert llm.provider() is None
+    monkeypatch.setattr(config, "LLM_PROVIDER", "auto"); assert llm.provider() == "watsonx"

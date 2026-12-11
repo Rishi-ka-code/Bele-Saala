@@ -34,6 +34,7 @@ WATSONX_URL = get("WATSONX_URL", "https://us-south.ml.cloud.ibm.com")
 WATSONX_MODEL = get("WATSONX_MODEL", "ibm/granite-3-8b-instruct")
 ANTHROPIC_API_KEY = get("ANTHROPIC_API_KEY")         # if set, Claude answers free questions instead of watsonx
 ANTHROPIC_MODEL = get("ANTHROPIC_MODEL") or "claude-opus-5-5"
+LLM_PROVIDER = (get("LLM_PROVIDER") or "auto").strip().lower()   # claude | watsonx | auto (Claude if its key is set)
 ESCALATE_AFTER_MIN = int(get("ESCALATE_AFTER_MIN", "120"))     # unacknowledged alert -> AI call
 CRON_KEY = get("CRON_KEY")                             # if set, n8n must send it as X-Cron-Key on the schedule endpoints
 VAR = Path(get("VAR_DIR", str(ROOT / "var")))

@@ -32,6 +32,12 @@ def _watsonx() -> bool:
 
 
 def provider() -> str | None:
+    """LLM_PROVIDER picks one; 'auto' prefers Claude. A provider without its keys counts as off."""
+    want = config.LLM_PROVIDER
+    if want == "claude":
+        return "claude" if config.ANTHROPIC_API_KEY else None
+    if want == "watsonx":
+        return "watsonx" if _watsonx() else None
     return "claude" if config.ANTHROPIC_API_KEY else "watsonx" if _watsonx() else None
 
 
