@@ -200,7 +200,7 @@ def call_now(fid: str, date: str | None = None):
     lines = report_messages(f, res["forecasts"], res["report"])
     a = store.new_alert(fid, "report", lines, "call")
     if voice.available():
-        store.update_alert(a["id"], call=voice.call(f.phone, lines, f.lang, facts(res)))
+        store.update_alert(a["id"], call=voice.call(f.phone, lines, f.lang, facts(res), f.name, f.id))
     else:
         store.update_alert(a["id"], note="call not configured; printed only")
     return a
@@ -266,16 +266,21 @@ def ask(fid: str, question: str, lang: str | None = None):
     return {"answer": answer, "grounded": answer is not None}
 
 
+def _voice_farmer(body: dict) -> Farmer:
+    """Outbound calls send {{farmer_id}}; inbound calls only have the caller's phone."""
+    fid = (body.get("farmer_id") or "").strip()
+    if fid and registry.get(fid):
+        return registry.get(fid)
+    phone = "".join(c for c in body.get("phone", "") if c.isdigit())
+    return (registry.by_phone(phone) if len(phone) >= 10 else None) or _farmer("F001")
+
+
 @app.post("/voice/tools/report")
 def voice_tool_report(body: dict):
     """ElevenLabs agent tool: caller's phone -> script + facts to speak from."""
-    f = registry.by_phone(body.get("phone", "")) or _farmer(body.get("farmer_id", "F001"))
+    f = _voice_farmer(body)
     res = analyse(f, _today(None))
     return {"script": " ".join(report_messages(f, res["forecasts"], res["report"])), "facts": facts(res)}
-
-
-def _voice_farmer(body: dict) -> Farmer:
-    return registry.by_phone(body.get("phone", "") or "") or _farmer(body.get("farmer_id", "F001"))
 
 
 @app.post("/voice/tools/market")
@@ -344,7 +349,7 @@ def voice_tool_note(body: dict):
 @app.post("/voice/tools/plan")
 def voice_tool_plan(body: dict):
     """ElevenLabs agent tool: plan collected on the call -> advice to read back."""
-    f = registry.by_phone(body.get("phone", "")) or _farmer(body.get("farmer_id", "F001"))
+    f = _voice_farmer(body)
     d = {k: body.get(k) for k in ("crop", "acres", "sowing_month", "urea_bags", "dap_bags", "mop_bags", "seed_kg", "labour_cost")}
     d["crop"] = d["crop"] if d["crop"] in CROPS else "paddy"
     d = {k: (v if v is not None else 0) for k, v in d.items()}

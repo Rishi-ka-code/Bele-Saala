@@ -18,7 +18,7 @@ def deliver(farmer, kind: str, lines: list[str], facts: dict | None = None, dry_
     if channel == "telegram" and telegram.available():
         telegram.send(chat, "\n\n".join(lines) + "\n\n" + t("ack", farmer.lang), ack_id=alert["id"])
     elif channel == "call" and voice.available():
-        res = voice.call(farmer.phone, lines, farmer.lang, facts)
+        res = voice.call(farmer.phone, lines, farmer.lang, facts, name=farmer.name, farmer_id=farmer.id)
         store.update_alert(alert["id"], call=res)
     else:
         store.update_alert(alert["id"], note=f"{channel} not configured; printed only")
@@ -42,7 +42,9 @@ def escalate(get_farmer, now: float | None = None, dry_run: bool = False, get_fa
                 called.add(a["farmer_id"])
                 if not dry_run and voice.available():
                     # the agent needs the facts too, so it can answer his questions on the call
-                    voice.call(farmer.phone, a["lines"], farmer.lang, get_facts(farmer) if get_facts else None)
+                    call = voice.call(farmer.phone, a["lines"], farmer.lang, get_facts(farmer) if get_facts else None,
+                                      name=farmer.name, farmer_id=farmer.id)
+                    store.update_alert(a["id"], call=call)
                 store.update_alert(a["id"], escalated=True, escalated_at=now)
                 done.append(a)
     return done

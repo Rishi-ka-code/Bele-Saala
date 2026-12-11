@@ -163,13 +163,14 @@ def test_escalated_call_carries_facts(client, monkeypatch):
     from belesaala.channels import voice
     calls = []
     monkeypatch.setattr(voice, "available", lambda: True)
-    monkeypatch.setattr(voice, "call", lambda to, lines, lang, facts=None: calls.append((to, lang, facts)) or {"ok": True})
+    monkeypatch.setattr(voice, "call", lambda to, lines, lang, facts=None, **kw: calls.append((to, lang, facts, kw)) or {"ok": True})
     c = client
     c.post("/telegram/webhook", json=msg(contact={"phone_number": "+91 0000000000", "user_id": 42}))
     c.post("/farmers/F001/alert")
     c.post("/demo/unread-to-call?fid=F001")
     assert calls and calls[0][0] == "+910000000000" and calls[0][1] == "kn"
     assert calls[0][2]["debt_trap_meter"] == 90 and calls[0][2]["fixes"][0]["action"].startswith("Close the")
+    assert calls[0][3]["farmer_id"] == "F001"          # the agent's tools find him by id on an outbound call
 
 
 def test_several_unread_alerts_make_one_call(client, monkeypatch):
@@ -177,7 +178,7 @@ def test_several_unread_alerts_make_one_call(client, monkeypatch):
     from belesaala.channels import voice
     calls = []
     monkeypatch.setattr(voice, "available", lambda: True)
-    monkeypatch.setattr(voice, "call", lambda to, lines, lang, facts=None: calls.append(to) or {"ok": True})
+    monkeypatch.setattr(voice, "call", lambda to, lines, lang, facts=None, **kw: calls.append(to) or {"ok": True})
     c = client
     c.post("/telegram/webhook", json=msg(contact={"phone_number": "+91 0000000000", "user_id": 42}))
     for _ in range(3):
