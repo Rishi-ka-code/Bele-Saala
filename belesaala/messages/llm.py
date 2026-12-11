@@ -1,5 +1,5 @@
-"""AI layer: IBM Granite on watsonx.ai answers the farmer's free questions and
-re-phrases advice, grounded on engine facts. A fact-check rejects any reply
+"""AI layer: answers the farmer's free questions, grounded on engine facts.
+Claude (Anthropic API) when ANTHROPIC_API_KEY is set, otherwise IBM Granite on watsonx.ai. A fact-check rejects any reply
 containing a rupee amount or percentage that is not in the facts."""
 from __future__ import annotations
 
@@ -27,8 +27,16 @@ def _iam_token() -> str:
     return d["access_token"]
 
 
-def available() -> bool:
+def _watsonx() -> bool:
     return bool(config.WATSONX_API_KEY and config.WATSONX_PROJECT_ID)
+
+
+def provider() -> str | None:
+    return "claude" if config.ANTHROPIC_API_KEY else "watsonx" if _watsonx() else None
+
+
+def available() -> bool:
+    return provider() is not None
 
 
 SYSTEM = ("You are BELE-SAALA, a kind farm and money advisor for small farmers in Karnataka. "
@@ -39,10 +47,34 @@ LANG_NAME = {"en": "simple English", "hi": "simple Hindi", "kn": "simple Kannada
 
 
 def ask(question: str, facts: dict, lang: str) -> str | None:
-    if not available():
+    p = provider()
+    if p is None:
         return None
-    msgs = [{"role": "system", "content": SYSTEM.format(lang_name=LANG_NAME.get(lang, "English"))},
-            {"role": "user", "content": f"FACTS: {json.dumps(facts, ensure_ascii=False)}\n\nQUESTION: {question}"}]
+    system = SYSTEM.format(lang_name=LANG_NAME.get(lang, "English"))
+    user = f"FACTS: {json.dumps(facts, ensure_ascii=False)}\n\nQUESTION: {question}"
+    text = _claude(system, user) if p == "claude" else _granite(system, user)
+    return text if text and numbers_ok(text, facts) else None
+
+
+def _claude(system: str, user: str) -> str | None:
+    import anthropic
+    try:
+        client = anthropic.Anthropic(api_key=config.ANTHROPIC_API_KEY, timeout=30.0)
+        r = client.beta.messages.create(
+            model=config.ANTHROPIC_MODEL, max_tokens=2000,
+            output_config={"effort": "low"},            # short spoken answers: keep it fast
+            betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+            system=system, messages=[{"role": "user", "content": user}])
+    except anthropic.APIError as e:
+        print(f"[llm] claude failed: {e}")
+        return None
+    if r.stop_reason == "refusal":
+        return None
+    return "".join(b.text for b in r.content if b.type == "text").strip() or None
+
+
+def _granite(system: str, user: str) -> str | None:
+    msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     body = json.dumps({"model_id": config.WATSONX_MODEL, "project_id": config.WATSONX_PROJECT_ID,
                        "messages": msgs, "max_tokens": 250, "temperature": 0.2}).encode()
     req = urllib.request.Request(f"{config.WATSONX_URL}/ml/v1/text/chat?version=2024-10-08", body,
@@ -53,7 +85,7 @@ def ask(question: str, facts: dict, lang: str) -> str | None:
     except Exception as e:                       # noqa: BLE001
         print(f"[llm] watsonx failed: {e}")
         return None
-    return text if numbers_ok(text, facts) else None
+    return text
 
 
 _NUM = re.compile(r"(?:₹|rs\.?\s?)\s?([\d,]+)|(\d+(?:\.\d+)?)\s?%", re.I)

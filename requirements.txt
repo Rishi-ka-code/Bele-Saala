@@ -5,4 +5,5 @@ httpx>=0.27          # for the FastAPI test client
 # optional, for real satellite data:
 # earthengine-api>=0.1.400
 certifi>=2024.2
+anthropic>=1.0
 rapidocr_onnxruntime>=1.3
