@@ -102,3 +102,25 @@ def test_live_data_only_for_real_farmers(monkeypatch):
     real = ramesh(); real.live_data = True
     analyse(real, DAY)
     assert tried                                                         # live prices were requested
+
+
+def test_fact_check_all_languages_and_units():
+    facts = {"income_likely": 64558, "shortfall_amount": 16426, "rate": 36.0, "health_index": 0.909}
+    # true replies pass, in any language / unit spelling
+    for ok in ("You may be short by 16,426 rupees.", "ನಿಮಗೆ ಸುಮಾರು ರೂ 64,600 ಸಿಗಬಹುದು.",
+               "ब्याज 36 प्रतिशत है।", "Crop health is 91%.", "Pay in 3 months. Call 14416.",
+               "ನಿಮಗೆ ₹೬೪೫೫೮ ಸಿಗಬಹುದು."):
+        assert numbers_ok(ok, facts), ok
+    # invented numbers are rejected, in any language / unit spelling
+    for bad in ("You will earn 999999 rupees.", "ನಿಮಗೆ ರೂ 999999 ಸಿಗುತ್ತದೆ.", "ನಿಮಗೆ 999999 ರೂಪಾಯಿ.",
+                "आपको 999999 रुपये मिलेंगे।", "आपको रु 999999 मिलेंगे।", "फसल 73 प्रतिशत स्वस्थ है।",
+                "You will earn ₹9 lakh.", "You will get 99 quintals per acre.", "Interest is 12%.",
+                "ಬಡ್ಡಿ ಶೇ 12.", "ನಿಮಗೆ ₹೯೯೯೯೯೯ ಸಿಗುತ್ತದೆ."):
+        assert not numbers_ok(bad, facts), bad
+
+
+def test_mandi_parses_agmarknet_records():
+    from belesaala.sources.mandi import parse_range
+    recs = [{"modal_price": p} for p in ("2200", "2300", "2350", "2400", "NA", "")]   # shape of data.gov.in records
+    assert parse_range(recs) == (2200.0, 2350.0, 2400.0)
+    assert parse_range(recs[:2]) is None

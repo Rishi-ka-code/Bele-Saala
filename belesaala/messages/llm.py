@@ -95,16 +95,30 @@ def _granite(system: str, user: str) -> str | None:
     return text
 
 
-_NUM = re.compile(r"(?:₹|rs\.?\s?)\s?([\d,]+)|(\d+(?:\.\d+)?)\s?%", re.I)
+# Every number in the reply is checked, whatever the language or unit word around it
+# (₹ / Rs / ರೂ / रु / rupees / ರೂಪಾಯಿ / रुपये, %, ಶೇಕಡಾ / प्रतिशत, quintals, ...).
+# \d also matches Kannada (೦-೯) and Devanagari (०-९) digits.
+_NUM = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(lakhs?|lacs?|crores?|ಲಕ್ಷ|ಕೋಟಿ|लाख|करोड़)?", re.I)
+_SCALE = {"lakh": 1e5, "lakhs": 1e5, "lac": 1e5, "lacs": 1e5, "ಲಕ್ಷ": 1e5, "लाख": 1e5,
+          "crore": 1e7, "crores": 1e7, "ಕೋಟಿ": 1e7, "करोड़": 1e7}
+_UNIT_BEFORE = re.compile(r"(₹|rs\.?|ರೂ|रु|ಶೇ)\s*$", re.I)
+_UNIT_AFTER = re.compile(r"^\s*(%|ರೂ|रु|रुप|rupee|प्रतिशत|फ़ीसदी|ಶೇ)", re.I)
+ALWAYS_OK = {14416.0}      # Tele-MANAS helpline, given in SYSTEM, not in the facts
 
 
 def numbers_ok(text: str, facts: dict) -> bool:
-    """Every rupee amount / percentage in the reply must be (close to) a number in the facts."""
-    known = [float(x.replace(",", "")) for x in re.findall(r"\d[\d,]*\.?\d*", json.dumps(facts))]
+    """Every number in the reply must be (close to) a number in the facts.
+    Exception: a plain 1-12 that is not money or a percentage ("2 loans", "in 3 months")."""
+    known = [float(x.replace(",", "")) for x in re.findall(r"\d[\d,]*(?:\.\d+)?", json.dumps(facts))]
+    known += [round(k * 100, 1) for k in known if 0 < k <= 1]     # health_index 0.909 -> "91%"
     for m in _NUM.finditer(text):
-        pct = m.group(1) is None
-        v = float((m.group(1) or m.group(2)).replace(",", ""))
-        tol = (lambda k: 0.5) if pct else (lambda k: max(100, 0.02 * k))
-        if not any(abs(v - k) <= tol(k) for k in known):
+        v = float(m.group(1).replace(",", "")) * _SCALE.get((m.group(2) or "").lower(), 1)
+        if v in ALWAYS_OK:
+            continue
+        money_or_pct = _UNIT_BEFORE.search(text[max(0, m.start() - 6):m.start()]) or \
+            _UNIT_AFTER.search(text[m.end():m.end() + 10])
+        if v.is_integer() and 1 <= v <= 12 and not m.group(2) and not money_or_pct:
+            continue
+        if not any(abs(v - k) <= max(0.5, 0.02 * k) for k in known):
             return False
     return True
