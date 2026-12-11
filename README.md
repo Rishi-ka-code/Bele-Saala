@@ -79,11 +79,15 @@ The three demo farmers are illustrative: **Ramesh** (F001, Kannada, trap risk), 
 
 Try it yourself: [@belesaala_bot](https://t.me/belesaala_bot). The commands are in [§9](#9-how-to-use-it).
 
-<!-- Telegram screenshots: add docs/screenshots/telegram-{signup,report,market,ask}.png, then restore this table.
-| Sign-up and field | Report | Buy together | Voice note / question |
-|---|---|---|---|
-| <img src="docs/screenshots/telegram-signup.png" width="220" alt="Telegram sign-up"> | <img src="docs/screenshots/telegram-report.png" width="220" alt="Telegram /report"> | <img src="docs/screenshots/telegram-market.png" width="220" alt="Telegram /market"> | <img src="docs/screenshots/telegram-ask.png" width="220" alt="Telegram question"> |
--->
+| Self sign-up (`/start`) | Report (`/report`) | Crop plan check (`/plan`) |
+|---|---|---|
+| <img src="docs/screenshots/telegram-signup.jpg" width="250" alt="Sign-up: share phone, choose language, village, acres, household spending"> | <img src="docs/screenshots/telegram-report.jpg" width="250" alt="Suresh's report: income range per crop, money lasts the year, soil-test fertiliser savings, inputs to buy together"> | <img src="docs/screenshots/telegram-plan.jpg" width="250" alt="Plan check: the bot asks crop and acres step by step"> |
+
+**Buy together inside Telegram** (the market Mini App, opened from the bot's 🛒 **Open market** button):
+
+| Choose how much | Joined: pay only at delivery | Harvester hire, tasks and updates |
+|---|---|---|
+| <img src="docs/screenshots/telegram-market-join.jpg" width="250" alt="Tarpaulin group: ₹2,159 → ₹1,605, 4 pieces, save ₹2,216, pay ₹6,420 when it comes"> | <img src="docs/screenshots/telegram-market-joined.jpg" width="250" alt="Joined the tarpaulin group: nothing to pay now, pay the wholesaler on delivery"> | <img src="docs/screenshots/telegram-market-harvester.jpg" width="250" alt="Combine harvester hire per acre, My tasks, My updates showing the join"> |
 
 ### n8n schedules
 
