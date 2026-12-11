@@ -23,7 +23,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://YOUR-SERVER/alerts/daily",
+        "url": "https://16-178-148-109.sslip.io/alerts/daily",
         "options": {},
         "sendHeaders": true,
         "headerParameters": {
@@ -46,7 +46,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://YOUR-SERVER/reminders/run",
+        "url": "https://16-178-148-109.sslip.io/reminders/run",
         "options": {},
         "sendHeaders": true,
         "headerParameters": {

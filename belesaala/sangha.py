@@ -7,7 +7,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 
-from belesaala import config, db, store
+from belesaala import config, db, hooks, store
 from belesaala.channels import telegram
 from belesaala.data.catalog import ITEMS, SYNONYMS, item_name, unit_name
 from belesaala.engines import pools, reminders, tasks
@@ -58,8 +58,13 @@ PAY_BY_WHOLESALER = {"en": "The wholesaler marks this when he delivers and you p
 
 
 # ------------------------------------------------------------------ helpers
-def coordinator(text: str) -> None:
-    """Tell the FPO / sangha leader (Telegram if set, else the server log)."""
+FPO_FEED = "_fpo"   # events.farmer_id of FPO notices: never part of any farmer's memory
+
+
+def coordinator(text: str, event: str = "fpo_notice", **data) -> None:
+    """Tell the FPO / sangha leader (Telegram if set, else the server log), and send the event to n8n."""
+    hooks.emit(event, text, **data)
+    db.log(FPO_FEED, "system", event, text, data.get("farmer_id"))   # the FPO page's activity feed (/fpo)
     if config.COORDINATOR_CHAT_ID and telegram.available():
         try:
             telegram.send(int(config.COORDINATOR_CHAT_ID), text); return
@@ -109,7 +114,9 @@ def join_pool(farmer: Farmer, pid: str, qty: float | None, via: str, today: dt.d
     else:
         reply += JOINED_TAIL[farmer.lang]
         coordinator(f"➕ {farmer.name} ({farmer.village or farmer.district}) joined {p['name']} "
-                    f"({p['need_month']}): {qty:g} {p['unit']}. Now {p['total_qty']:g}/{p['moq']:g}, {p['member_count']} farmers.")
+                    f"({p['need_month']}): {qty:g} {p['unit']}. Now {p['total_qty']:g}/{p['moq']:g}, {p['member_count']} farmers.",
+                    "pool_joined", farmer_id=farmer.id, farmer=farmer.name, pool=p["id"], item=p["item"],
+                    qty=qty, total=p["total_qty"], moq=p["moq"])
     return {"reply": reply, "filled_now": res["filled_now"],
             "pool": pools.personal(p, farmer, qty, None)}
 
@@ -138,7 +145,9 @@ def order_placed(p: dict, get_farmer, skip: str | None = None) -> None:
         print(f"[sangha → wholesaler] {order}")
     coordinator(f"📦 {p['name']} ({p['district']}, {p['need_month']}) is FULL: {p['total_qty']:g} {p['unit']}, "
                 f"{p['member_count']} farmers. Order sent to {p['supplier_name']}"
-                + ("" if sent else f" (no wholesaler chat set: forward this link {sheet_url(p)})") + ".")
+                + ("" if sent else f" (no wholesaler chat set: forward this link {sheet_url(p)})") + ".",
+                "pool_ordered", pool=p["id"], item=p["item"], district=p["district"], total=p["total_qty"],
+                farmers=p["member_count"], supplier=p["supplier_name"], amount=amount, sheet=sheet_url(p))
     for m in p["members"]:
         f = get_farmer(m["farmer_id"])
         if not f:
@@ -196,12 +205,14 @@ def record_delivery(token: str, farmer_id: str, status: str, pay_mode: str | Non
             tell(f, PAID[f.lang].format(item=item_name(p["item"], f.lang), qty=m["qty"], unit=unit_name(p["item"], f.lang),
                                         amount=amt, supplier=p["supplier_name"], mode=MODE[pay_mode][f.lang],
                                         save=pools.inr(m["qty"] * p["saving_per_unit"])))
-            coordinator(f"🧾 {f.name} ({f.village}) received {p['name']} and paid {amt} by {MODE[pay_mode]['en']}.")
+            coordinator(f"🧾 {f.name} ({f.village}) received {p['name']} and paid {amt} by {MODE[pay_mode]['en']}.",
+                        "delivery_paid", farmer_id=f.id, farmer=f.name, pool=p["id"], amount=m["amount"], mode=pay_mode)
         elif status == "refused":
             db.log(f.id, "wholesaler", "refused", f"Did not take the {p['name']} delivery", p["id"])
             if task:
                 tasks.complete(task["id"], f.id, "wholesaler", note="not taken at delivery")
-            coordinator(f"⚠️ {f.name} ({f.village}) did not take the {p['name']} delivery.")
+            coordinator(f"⚠️ {f.name} ({f.village}) did not take the {p['name']} delivery.",
+                        "delivery_refused", farmer_id=f.id, farmer=f.name, pool=p["id"])
         else:                                   # undo
             tasks.reopen(f.id, f"pay:{p['id']}")
             db.log(f.id, "wholesaler", "undo", f"Delivery of {p['name']} marked not done yet", p["id"])
@@ -447,4 +458,5 @@ def app_me(farmer: Farmer, today: dt.date) -> dict:
 def reset_farmer(farmer_id: str) -> None:
     pools.remove_member(farmer_id)
     db.run("DELETE FROM events WHERE farmer_id=?", (farmer_id,))
+    db.run("DELETE FROM events WHERE farmer_id=? AND ref=?", (FPO_FEED, farmer_id))   # his lines in the FPO feed
     db.run("DELETE FROM tasks WHERE farmer_id=?", (farmer_id,))

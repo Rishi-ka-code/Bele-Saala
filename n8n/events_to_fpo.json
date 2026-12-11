@@ -1,0 +1,76 @@
+{
+  "name": "BELE-SAALA · events → FPO coordinator",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "belesaala",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "name": "BELE-SAALA event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "belesaala-events"
+    },
+    {
+      "parameters": {
+        "jsCode": "// BELE-SAALA sends {event, at, text, data}. Make one readable message for the FPO coordinator.\nconst b = $json.body || $json;\nconst d = b.data || {};\nconst SERVER = 'https://16-178-148-109.sslip.io';\nlet msg = b.text || b.event;\nif (d.dashboard) msg += `\\n📊 ${SERVER}${d.dashboard}`;\nif (d.lat && d.lon) msg += `\\n📍 https://maps.google.com/?q=${d.lat},${d.lon}`;\nif (d.sheet) msg += `\\n🚚 Delivery sheet: ${d.sheet}`;\nreturn [{ json: { event: b.event, message: msg, ...d } }];"
+      },
+      "name": "Write the message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "PASTE-FPO-COORDINATOR-CHAT-ID",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "disable_web_page_preview": true
+        }
+      },
+      "name": "Tell the FPO on Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "BELE-SAALA event": {
+      "main": [
+        [
+          {
+            "node": "Write the message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the message": {
+      "main": [
+        [
+          {
+            "node": "Tell the FPO on Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Asia/Kolkata"
+  }
+}

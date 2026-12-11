@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BELE-SAALA · Register a farmer</title>
+<meta name="theme-color" content="#1f3b2c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Baloo+Tamma+2:wght@600;700&family=Mukta:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --ink:#1d2721; --ink-2:#45524a; --mute:#66726a;
+  --ground:#edf1ec; --paper:#fcfdfa; --well:#f3f6f1;
+  --line:#dfe6dc; --line-2:#c4cfc1;
+  --red:#b0634f; --red-ink:#8e4a3a; --red-tint:#f5e9e4;
+  --blue:#2f6b57; --blue-ink:#245545; --blue-tint:#e1eee8;
+  --green:#3d7a4a; --green-deep:#2a5a36; --green-tint:#e4efe1; --green-edge:#c8dcc3;
+  --gold-ink:#6b5e2c; --gold-tint:#f0eedc;
+  --shell:#1f3b2c; --shell-ink:#eef4ee; --shell-mute:#a9bfb0;
+  --field:#d6ec8a;
+  --r:14px;
+  --font:"Mukta","Noto Sans Kannada",system-ui,sans-serif;
+  --display:"Zilla Slab","Baloo Tamma 2",Georgia,serif;
+  --kn:"Baloo Tamma 2","Noto Sans Kannada",sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --lift:0 1px 2px rgba(27,26,23,.05),0 6px 18px -8px rgba(27,26,23,.14);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+a{color:var(--blue-ink);text-underline-offset:3px}
+:focus-visible{outline:2.5px solid var(--blue);outline-offset:2px;border-radius:6px}
+h1,h2{font-family:var(--display);font-weight:700;letter-spacing:-.01em;margin:0}
+p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+
+header{background:var(--shell);color:var(--shell-ink);padding:14px clamp(16px,3vw,32px);display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  background-image:radial-gradient(80% 140% at 0% 100%,rgba(127,168,113,.25),transparent 60%)}
+.brand{display:flex;align-items:baseline;gap:10px;color:inherit;text-decoration:none}
+.brand b{font-family:"Zilla Slab",Georgia,serif;font-size:22px}
+.brand span{font-family:var(--kn);font-size:20px;color:#b9d7a8}
+header h1{font-size:19px;font-weight:600;font-family:var(--font);color:var(--shell-mute);margin-left:6px}
+header nav{margin-left:auto;display:flex;gap:16px;font-size:14.5px}
+header nav a{color:var(--shell-ink);opacity:.85}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;padding:22px clamp(16px,3vw,32px) 60px;max-width:1680px;margin:0 auto;align-items:start}
+.col{display:grid;gap:18px;min-width:0}
+.mapcol{position:sticky;top:16px}
+@media (max-width:980px){main{grid-template-columns:1fr}.mapcol{position:static}}
+@media (max-width:640px){
+  main{padding:14px 10px 48px;gap:14px}.col{gap:14px}.panel{padding:16px 14px}
+  header nav{margin-left:0;width:100%}
+  .find{flex-wrap:wrap}.find input{flex-basis:100%}.find .btn{flex:1}
+  .tools{padding:0 14px 12px}.maphead{padding:14px 14px 10px}.find{padding:0 14px 10px}
+  #map{height:56vh}
+  .readout{grid-template-columns:1fr 1fr}.readout div:nth-child(2){border-right:0}
+  .readout div:last-child{grid-column:span 2;border-top:1px solid var(--line)}
+  .loan .grid{grid-template-columns:1fr 1fr}
+}
+
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--lift);padding:18px 20px}
+.panel h2{font-size:20px;display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.panel h2 i{font-style:normal;font-family:var(--font);font-size:13px;font-weight:700;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--green-tint);color:var(--green-deep);flex:none}
+.panel h2 i.ok{background:var(--green);color:#fff}
+.hint{color:var(--mute);font-size:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label.f{display:grid;gap:4px;align-content:end;font-size:13px;font-weight:600;color:var(--ink-2)}
+label.f input,label.f select{width:100%;border:1px solid var(--line-2);background:#fff;border-radius:10px;padding:9px 11px;font-size:15.5px;font-weight:400;color:var(--ink)}
+label.f input:focus,label.f select:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px var(--blue-tint)}
+label.f small{font-weight:400;color:var(--mute);font-size:12px}
+label.chk{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;cursor:pointer}
+label.chk input{width:18px;height:18px;margin-top:3px;accent-color:var(--green);flex:none}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:8px 14px;cursor:pointer;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--shell);color:var(--shell-ink)}
+.seg button:lang(kn){font-family:var(--kn)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line-2);background:var(--paper);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:14.5px;transition:border-color .2s,transform .2s var(--ease),box-shadow .2s}
+.btn:hover{border-color:var(--ink-2);transform:translateY(-1px);box-shadow:var(--lift)}
+.btn[aria-pressed=true]{background:var(--shell);color:var(--shell-ink);border-color:var(--shell)}
+.btn.primary{background:var(--green-deep);border-color:var(--green-deep);color:#fff;font-size:17px;padding:13px 22px}
+.btn.primary:hover{background:var(--green)}
+.btn.link{border:0;background:none;padding:4px 2px;color:var(--blue-ink);text-decoration:underline;box-shadow:none}
+.btn:disabled{opacity:.55;pointer-events:none}
+
+/* map */
+.mapwrap{padding:0;overflow:hidden}
+.maphead{padding:16px 18px 12px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 18px 12px}
+.tools .sp{flex:1}
+.find{display:flex;gap:6px;padding:0 18px 12px}
+.find input{flex:1;min-width:0;border:1px solid var(--line-2);border-radius:10px;padding:8px 11px}
+#map{height:min(62vh,560px);background:#2b3a2f;cursor:crosshair}
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.readout div{padding:12px 16px;border-right:1px solid var(--line);min-width:0}
+.readout div:last-child{border-right:0}
+.readout dt{font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+.readout dd{margin:2px 0 0;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.readout dd small{display:block;font-size:12.5px;font-weight:500;color:var(--mute)}
+.vtx{width:14px;height:14px;border-radius:50%;background:var(--field);border:2.5px solid #1d2721;box-shadow:0 0 0 2px rgba(214,236,138,.45)}
+.pin{font-size:30px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.leaflet-container{font-family:var(--font)}
+
+/* loans */
+.loan{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--well);display:grid;gap:10px;position:relative}
+.loan + .loan{margin-top:10px}
+.loan .x{position:absolute;top:6px;right:8px;border:0;background:none;font-size:20px;cursor:pointer;color:var(--mute)}
+.loan .tag{font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:99px;justify-self:start}
+.tag.cheap{background:var(--green-tint);color:var(--green-deep)}.tag.costly{background:var(--red-tint);color:var(--red-ink)}
+
+.consent{background:var(--gold-tint);border-color:#ddd7b5}
+.consent p{font-size:14.5px;margin-bottom:10px}
+.submit{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.err{color:var(--red-ink);font-weight:600}
+
+/* result */
+#done{display:none}
+#done.show{display:grid}
+.done-card{background:var(--shell);color:var(--shell-ink);border-color:var(--shell)}
+.done-card h2{font-size:26px}
+.done-card .id{font-family:var(--display);font-size:46px;line-height:1;color:var(--field)}
+.done-card ul{margin:12px 0 0;padding-left:20px;color:#dce8dc}
+.done-card .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.done-card .btn{background:rgba(255,255,255,.08);color:var(--shell-ink);border-color:rgba(255,255,255,.25)}
+.done-card .btn.primary{background:var(--field);color:var(--ink);border-color:var(--field)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:8px;font-size:15px}
+.steps li::before{content:counter(s);width:24px;height:24px;border-radius:50%;background:rgba(214,236,138,.18);color:var(--field);display:grid;place-items:center;font-weight:700;font-size:13px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;font-weight:600;transition:all .35s var(--ease);z-index:5000;max-width:90vw}
+#toast.show{transform:translate(-50%,0);opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/dashboard"><b>BELE-SAALA</b><span lang="kn">ಬೆಳೆ-ಸಾಲ</span></a>
+  <h1>Register a farmer <span lang="kn" style="font-family:var(--kn)">· ರೈತರ ನೋಂದಣಿ</span></h1>
+  <nav><a href="#" id="sample">Fill a sample farmer</a><a href="/dashboard">Dashboard</a></nav>
+</header>
+
+<main>
+<div class="col" id="form">
+  <section class="panel">
+    <h2><i id="s1">1</i>Farmer</h2>
+    <p class="hint">As on his Aadhaar / passbook. The mobile number must be his own: it links his Telegram.</p>
+    <div class="grid">
+      <label class="f">Name<input id="name" autocomplete="off" placeholder="e.g. Manjunath"></label>
+      <label class="f">Mobile number<input id="phone" inputmode="tel" placeholder="98xxxxxxxx"></label>
+    </div>
+    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px">
+      <span style="font-size:13px;font-weight:600;color:var(--ink-2)">Language</span>
+      <div class="seg" id="lang">
+        <button type="button" lang="kn" data-v="kn" aria-pressed="true">ಕನ್ನಡ</button>
+        <button type="button" lang="hi" data-v="hi" aria-pressed="false">हिंदी</button>
+        <button type="button" data-v="en" aria-pressed="false">English</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="tg">Has Telegram on his own smartphone</label>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <label class="f">Village<input id="village" placeholder="e.g. Hunsur"></label>
+      <label class="f">District<input id="district" list="districts" value="Mysuru"></label>
+    </div>
+    <datalist id="districts"><option>Mysuru</option><option>Mandya</option><option>Chamarajanagar</option><option>Hassan</option><option>Tumakuru</option><option>Kodagu</option><option>Davanagere</option><option>Belagavi</option><option>Ballari</option><option>Raichur</option><option>Kalaburagi</option><option>Shivamogga</option></datalist>
+  </section>
+
+  <section class="panel">
+    <h2><i id="s3">3</i>Crop this season</h2>
+    <p class="hint">What he plans to grow and what he plans to put in, per acre. BELE-SAALA checks it against his soil.</p>
+    <div class="grid">
+      <label class="f">Crop<select id="crop"></select></label>
+      <label class="f">Acres<input id="pacres" type="number" min="0.1" step="0.1" placeholder="from the field"></label>
+      <label class="f">Sowing month<select id="sow"></select></label>
+      <label class="f">Harvest<input id="harvest" disabled></label>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <label class="f">Urea bags / acre<input id="urea" type="number" min="0" step="0.5" value="2"></label>
+      <label class="f">DAP bags / acre<input id="dap" type="number" min="0" step="0.5" value="1"></label>
+      <label class="f">Potash (MOP) / acre<input id="mop" type="number" min="0" step="0.5" value="0.5"></label>
+      <label class="f">Seed kg / acre<input id="seed" type="number" min="0" step="1" value="0"></label>
+      <label class="f">Labour + other ₹<small>whole season</small><input id="labour" type="number" min="0" step="500" value="15000"></label>
+    </div>
+    <label class="chk" style="margin-top:12px"><input type="checkbox" id="irr" checked>Irrigated (canal / borewell)</label>
+  </section>
+
+  <section class="panel">
+    <h2><i id="s4">4</i>Loans</h2>
+    <p class="hint">Every loan, including the moneylender and the microfinance group. Amounts still to repay.</p>
+    <div id="loans"></div>
+    <button type="button" class="btn" id="addLoan" style="margin-top:12px">＋ Add a loan</button>
+  </section>
+
+  <section class="panel">
+    <h2><i id="s5">5</i>Household money</h2>
+    <div class="grid">
+      <label class="f">Monthly spending ₹<input id="exp" type="number" min="0" step="500" value="8000"></label>
+      <label class="f">Other income ₹ / month<small>milk, wages, pension</small><input id="inc" type="number" min="0" step="500" value="0"></label>
+      <label class="f">Cash in hand ₹<input id="cash" type="number" min="0" step="500" value="0"></label>
+    </div>
+    <label class="chk" style="margin-top:12px"><input type="checkbox" id="pmfby">Crop insured under PMFBY</label>
+  </section>
+
+  <section class="panel consent">
+    <h2><i id="s6">6</i>Consent</h2>
+    <p>Read this to the farmer in his language: <em>“BELE-SAALA keeps your field location, crop and loan details only to warn you early and give you advice. We do not share them with lenders. You can ask us to delete them at any time.”</em></p>
+    <label class="chk"><input type="checkbox" id="consent">He agreed to this</label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="calls" checked>He agrees to get phone calls from the AI agent</label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="family">He agrees we may also tell one family member if things get serious</label>
+  </section>
+
+  <div class="submit">
+    <button type="button" class="btn primary" id="go">Register farmer</button>
+    <span id="msg" class="err" role="alert"></span>
+  </div>
+
+  <section class="panel done-card" id="done" aria-live="polite"></section>
+</div>
+
+<div class="col mapcol">
+  <section class="panel mapwrap">
+    <div class="maphead">
+      <h2><i id="s2">2</i>His field, from space</h2>
+      <p class="hint" style="margin:0">Stand in the field and tap <b>Use my GPS</b>, or find it on the satellite map. Then tap each corner of the field. The satellite watches exactly this boundary every 5 days.</p>
+    </div>
+    <div class="find">
+      <input id="where" placeholder="Paste coordinates (12.31, 76.29) or a Google Maps link">
+      <button type="button" class="btn" id="findBtn">Go</button>
+      <button type="button" class="btn" id="gps">📍 Use my GPS</button>
+    </div>
+    <div class="tools">
+      <div class="seg" id="mode">
+        <button type="button" data-v="trace" aria-pressed="true">Trace boundary</button>
+        <button type="button" data-v="pin" aria-pressed="false">Just a pin</button>
+      </div>
+      <span class="sp"></span>
+      <button type="button" class="btn" id="undo">↶ Undo</button>
+      <button type="button" class="btn" id="clear">Clear</button>
+    </div>
+    <div id="map" role="application" aria-label="Satellite map: tap the corners of the field"></div>
+    <dl class="readout">
+      <div><dt>Location</dt><dd id="rLoc">—<small>tap the map</small></dd></div>
+      <div><dt>Area</dt><dd id="rArea">—<small>trace 3+ corners</small></dd></div>
+      <div><dt>Survey no.</dt><dd><input id="survey" placeholder="e.g. 112/3" style="width:100%;border:1px solid var(--line-2);border-radius:8px;padding:4px 8px;font-size:15px"></dd></div>
+    </dl>
+    <div style="padding:12px 18px 16px;border-top:1px solid var(--line)">
+      <p style="font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px">Soil Health Card <small style="font-weight:400;color:var(--mute)">(leave “medium” if he has none)</small></p>
+      <div class="grid">
+        <label class="f">Nitrogen (N)<select id="sn"><option>low</option><option selected>medium</option><option>high</option></select></label>
+        <label class="f">Phosphorus (P)<select id="sp"><option>low</option><option selected>medium</option><option>high</option></select></label>
+        <label class="f">Potassium (K)<select id="sk"><option>low</option><option selected>medium</option><option>high</option></select></label>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+<div id="toast" role="status"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const CROP_NAMES = {paddy:"Paddy (ಭತ್ತ)", sugarcane:"Sugarcane (ಕಬ್ಬು)", ragi:"Ragi (ರಾಗಿ)", maize:"Maize (ಮೆಕ್ಕೆಜೋಳ)"};
+const SQ_M_PER_ACRE = 4046.86;
+let OPT = {crops:{}, loan_kinds:{}, bot:"belesaala_bot"};
+let lang = "kn", mode = "trace", corners = [], pin = null, acresTouched = false;
+
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),3200)}
+async function api(path, opts={}, retry=true){
+  const key=localStorage.getItem("bs_admin_key");
+  const r=await fetch(path,{...opts,headers:{"Content-Type":"application/json",...(key?{"X-Admin-Key":key}:{})}});
+  if(r.status===401&&retry){const k=prompt("Admin key (the team has it):");if(k){localStorage.setItem("bs_admin_key",k.trim());return api(path,opts,false)}}
+  const body=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(body.detail||r.statusText);
+  return body;
+}
+function seg(id, cb){document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute("aria-pressed",x===b));cb(b.dataset.v)})}
+
+/* ---------- map ---------- */
+const map = L.map("map",{zoomControl:true}).setView([12.3125,76.5465],16);
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Esri World Imagery"}).addTo(map);
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,opacity:.85}).addTo(map);
+const shape = L.polygon([], {color:"#d6ec8a",weight:3,fillColor:"#d6ec8a",fillOpacity:.18}).addTo(map);
+const line = L.polyline([], {color:"#d6ec8a",weight:3,dashArray:"6 6"}).addTo(map);
+let vtxLayer = L.layerGroup().addTo(map), here = null;
+
+function acresOf(pts){   // pts: [[lat,lon]...]
+  if(pts.length<3) return 0;
+  const lat0 = pts.reduce((a,p)=>a+p[0],0)/pts.length*Math.PI/180, R=6371000;
+  const xy = pts.map(p=>[p[1]*Math.PI/180*R*Math.cos(lat0), p[0]*Math.PI/180*R]);
+  let a=0; for(let i=0;i<xy.length;i++){const [x1,y1]=xy[i],[x2,y2]=xy[(i+1)%xy.length]; a+=x1*y2-x2*y1}
+  return Math.abs(a)/2/SQ_M_PER_ACRE;
+}
+function centre(){
+  if(corners.length) return [corners.reduce((a,p)=>a+p[0],0)/corners.length, corners.reduce((a,p)=>a+p[1],0)/corners.length];
+  return pin;
+}
+function draw(){
+  vtxLayer.clearLayers();
+  corners.forEach((c,i)=>{
+    const m=L.marker(c,{draggable:true,icon:L.divIcon({className:"",html:'<div class="vtx"></div>',iconSize:[14,14],iconAnchor:[7,7]})}).addTo(vtxLayer);
+    m.on("drag",e=>{corners[i]=[e.latlng.lat,e.latlng.lng];paint()});
+  });
+  if(pin && !corners.length) L.marker(pin,{icon:L.divIcon({className:"",html:'<div class="pin">📍</div>',iconSize:[30,30],iconAnchor:[15,28]})}).addTo(vtxLayer);
+  paint();
+}
+function paint(){
+  shape.setLatLngs(corners.length>=3?corners:[]);
+  line.setLatLngs(corners.length>=3?[]:corners);
+  const c=centre();
+  $("#rLoc").innerHTML = c ? `${c[0].toFixed(5)}, ${c[1].toFixed(5)}<small>${corners.length>=3?"centre of the field":"pin"}</small>` : "—<small>tap the map</small>";
+  const a=acresOf(corners);
+  $("#rArea").innerHTML = a ? `${a.toFixed(2)} acres<small>${(a*0.4047).toFixed(2)} ha · ${corners.length} corners</small>` : `—<small>${mode==="trace"?"trace 3+ corners":"pin: enter acres below"}</small>`;
+  if(a && !acresTouched) $("#pacres").value = a.toFixed(2);
+  $("#s2").classList.toggle("ok", !!c);
+  if(c) $("#s2").textContent="✓"; else $("#s2").textContent="2";
+}
+map.on("click",e=>{
+  const p=[e.latlng.lat,e.latlng.lng];
+  if(mode==="trace"){corners.push(p)} else {corners=[];pin=p}
+  draw();
+});
+seg("mode",v=>{mode=v; if(v==="pin"&&corners.length){pin=centre();corners=[]} draw()});
+$("#undo").onclick=()=>{corners.pop();draw()};
+$("#clear").onclick=()=>{corners=[];pin=null;draw()};
+function goTo(lat,lon,z=18){map.setView([lat,lon],z); if(here) here.remove(); here=L.circleMarker([lat,lon],{radius:7,color:"#fff",weight:2,fillColor:"#2f8cff",fillOpacity:1}).addTo(map)}
+$("#gps").onclick=()=>{
+  if(!navigator.geolocation){toast("This browser has no GPS");return}
+  $("#gps").disabled=true; $("#gps").textContent="Finding…";
+  navigator.geolocation.getCurrentPosition(p=>{
+    $("#gps").disabled=false; $("#gps").textContent="📍 Use my GPS";
+    goTo(p.coords.latitude,p.coords.longitude); if(!corners.length){pin=[p.coords.latitude,p.coords.longitude];draw()}
+    toast(`GPS fix ±${Math.round(p.coords.accuracy)} m. Now tap the corners of the field.`);
+  },err=>{$("#gps").disabled=false;$("#gps").textContent="📍 Use my GPS";toast("GPS not available: "+err.message)},{enableHighAccuracy:true,timeout:15000});
+};
+function parseWhere(s){
+  let m=s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||s.match(/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/)||s.match(/(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)/);
+  return m?[+m[1],+m[2]]:null;
+}
+$("#findBtn").onclick=()=>{const p=parseWhere($("#where").value);if(!p){toast("Paste coordinates like 12.31, 76.29");return}goTo(p[0],p[1],17);if(!corners.length){pin=p;draw()}};
+$("#where").onkeydown=e=>{if(e.key==="Enter")$("#findBtn").click()};
+
+/* ---------- crop ---------- */
+function harvest(){const c=OPT.crops[$("#crop").value]; if(!c)return; const s=+$("#sow").value; $("#harvest").value=MONTHS[(s-1+Math.round(c.season_days/30))%12]+` (${c.season_days} days)`}
+$("#pacres").oninput=()=>acresTouched=true;
+
+/* ---------- loans ---------- */
+let loanN=0;
+function addLoan(v={}){
+  const id=++loanN, el=document.createElement("div"); el.className="loan"; el.dataset.id=id;
+  const kinds=Object.entries(OPT.loan_kinds).map(([k,o])=>`<option value="${k}">${o.label}</option>`).join("");
+  el.innerHTML=`<button type="button" class="x" aria-label="Remove this loan">×</button>
+    <div class="grid">
+      <label class="f">From<select data-k="kind">${kinds}</select></label>
+      <label class="f">Lender name<input data-k="lender" placeholder="e.g. Spandana, Ramaiah"></label>
+      <label class="f">Still to repay ₹<input data-k="principal" type="number" min="0" step="1000"></label>
+      <label class="f">Interest % / year<small>₹2 per 100 a month = 24%</small><input data-k="annual_rate" type="number" min="0" step="0.5"></label>
+    </div>
+    <div class="grid">
+      <label class="f">How he repays<select data-k="schedule"><option value="monthly">Monthly instalment</option><option value="bullet">All at once</option><option value="interest_only">Interest monthly, principal later</option></select></label>
+      <label class="f" data-show="monthly">Instalment ₹ / month<input data-k="emi" type="number" min="0" step="100"></label>
+      <label class="f" data-show="due">Due month<select data-k="due_month">${MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("")}</select></label>
+    </div>
+    <span class="tag"></span>`;
+  $("#loans").append(el);
+  const q=k=>el.querySelector(`[data-k=${k}]`);
+  const sync=()=>{
+    const s=q("schedule").value; el.querySelector("[data-show=monthly]").style.display=s==="monthly"?"":"none"; el.querySelector("[data-show=due]").style.display=s==="monthly"?"none":"";
+    const r=+q("annual_rate").value, t=el.querySelector(".tag"); t.className="tag "+(r>12?"costly":"cheap"); t.textContent=r>12?`Costly: ${r}% a year`:`Cheap: ${r}% a year`;
+  };
+  q("kind").onchange=()=>{q("annual_rate").value=OPT.loan_kinds[q("kind").value].rate;sync()};
+  q("schedule").onchange=sync; q("annual_rate").oninput=sync;
+  el.querySelector(".x").onclick=()=>el.remove();
+  q("kind").value=v.kind||"coop_crop"; q("annual_rate").value=v.annual_rate??OPT.loan_kinds[q("kind").value].rate;
+  for(const k of ["lender","principal","emi","schedule","due_month"]) if(v[k]!=null) q(k).value=v[k];
+  sync();
+}
+function readLoans(){
+  return [...document.querySelectorAll(".loan")].map(el=>{const q=k=>el.querySelector(`[data-k=${k}]`).value;
+    return {kind:q("kind"),lender:q("lender"),principal:q("principal"),annual_rate:q("annual_rate"),schedule:q("schedule"),
+            emi:q("schedule")==="monthly"?q("emi"):0,due_month:q("schedule")==="monthly"?null:q("due_month")}}).filter(l=>l.principal);
+}
+
+/* ---------- submit ---------- */
+function body(){
+  const c=centre();
+  return {name:$("#name").value, phone:$("#phone").value, lang, village:$("#village").value, district:$("#district").value,
+    has_telegram:$("#tg").checked, survey_no:$("#survey").value,
+    lat:c?c[0]:null, lon:c?c[1]:null, polygon:corners.length>=3?corners.map(p=>[p[1],p[0]]):null,
+    acres:corners.length>=3?acresOf(corners):($("#pacres").value||1),
+    soil_n:$("#sn").value, soil_p:$("#sp").value, soil_k:$("#sk").value,
+    plan:{crop:$("#crop").value, acres:$("#pacres").value||undefined, sowing_month:$("#sow").value, irrigated:$("#irr").checked,
+          urea_bags:$("#urea").value, dap_bags:$("#dap").value, mop_bags:$("#mop").value, seed_kg:$("#seed").value, labour_cost:$("#labour").value},
+    loans:readLoans(), household_monthly_expense:$("#exp").value, other_monthly_income:$("#inc").value, cash_in_hand:$("#cash").value,
+    pmfby_enrolled:$("#pmfby").checked, consent:$("#consent").checked, consent_calls:$("#calls").checked, consent_family_alert:$("#family").checked};
+}
+$("#go").onclick=async()=>{
+  const b=body(); $("#msg").textContent="";
+  if(!b.name||!b.phone){$("#msg").textContent="Name and mobile number first.";$("#name").focus();return}
+  if(b.lat==null){$("#msg").textContent="Mark his field on the map (GPS, a pin, or the corners).";return}
+  if(!b.consent){$("#msg").textContent="Tick consent after reading it to him.";$("#consent").focus();return}
+  $("#go").disabled=true; $("#go").textContent="Registering…";
+  try{
+    const r=await api("/onboard",{method:"POST",body:JSON.stringify(b)});
+    const f=r.farmer, p=f.plots[0], adv=(r.advice[0]?.lines||[]).slice(0,3);
+    $("#done").innerHTML=`
+      <p style="color:var(--shell-mute);font-weight:600">Registered</p>
+      <div class="id">${f.id}</div>
+      <h2>${f.name}${f.village?" · "+f.village:""}</h2>
+      <p class="num" style="margin-top:6px;color:#dce8dc">Field ${p.acres} acres at ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)} · ${r.farmer.loans.length} loan(s) · ${f.plans.map(x=>x.crop).join(", ")||"no crop yet"}</p>
+      ${adv.length?`<ul>${adv.map(l=>`<li>${l}</li>`).join("")}</ul>`:""}
+      <p style="margin-top:14px;font-weight:700">Now, with the farmer:</p>
+      <ol class="steps">
+        ${b.has_telegram?`<li>On his phone: open <b>t.me/${OPT.bot}</b>, send /start and tap “Share phone number”. His number is registered, so it links to ${f.id} at once.</li>`
+                        :`<li>No smartphone: he gets his report and reminders as a phone call in his language.</li>`}
+        <li>The satellite starts watching his field. His first report comes within a minute of opening the dashboard.</li>
+      </ol>
+      <div class="acts"><a class="btn primary" href="${r.dashboard}">Open his dashboard →</a><a class="btn" href="${r.market}" target="_blank" rel="noopener">His market app</a><button type="button" class="btn" onclick="location.reload()">Register another</button></div>`;
+    $("#done").classList.add("show"); $("#done").scrollIntoView({behavior:"smooth",block:"center"});
+    map.fitBounds(L.polygon(r.polygon.map(q=>[q[1],q[0]])).getBounds(),{maxZoom:18,padding:[30,30]});
+  }catch(e){$("#msg").textContent=e.message}
+  finally{$("#go").disabled=false;$("#go").textContent="Register farmer"}
+};
+
+/* ---------- sample (for a quick demo) ---------- */
+$("#sample").onclick=e=>{
+  e.preventDefault();
+  $("#name").value="Manjunath"; $("#phone").value=""; $("#village").value="Hunsur"; $("#district").value="Mysuru";
+  $("#crop").value="ragi"; $("#sow").value="7"; harvest(); $("#urea").value=2; $("#dap").value=1.5; $("#mop").value=0; $("#seed").value=4; $("#labour").value=12000;
+  $("#exp").value=7000; $("#inc").value=3000; $("#cash").value=4000; $("#sn").value="low";
+  $("#loans").innerHTML=""; addLoan({kind:"mfi",lender:"Spandana",principal:40000,annual_rate:24,schedule:"monthly",emi:2200});
+  addLoan({kind:"moneylender",lender:"Village lender",principal:25000,annual_rate:36,schedule:"bullet",due_month:1});
+  toast("Sample filled. Type his mobile number and mark the field on the map.");
+  $("#phone").focus();
+};
+
+/* ---------- init ---------- */
+seg("lang",v=>lang=v);
+(async()=>{
+  try{OPT=await api("/onboard/options")}catch(e){}
+  $("#crop").innerHTML=Object.keys(OPT.crops).map(k=>`<option value="${k}">${CROP_NAMES[k]||k}</option>`).join("");
+  $("#sow").innerHTML=MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join(""); $("#sow").value="6";
+  $("#crop").onchange=harvest; $("#sow").onchange=harvest; harvest();
+  addLoan({kind:"coop_crop",lender:"PACS",schedule:"bullet",due_month:3});
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -82,3 +82,10 @@ def reset_farmer(farmer_id: str) -> None:
         if chat is not None:
             s.setdefault("sessions", {}).pop(str(chat), None)
         _save(s)
+
+
+def forget_farmer(farmer_id: str) -> None:
+    """Drop everything kept about one farmer: alerts, chat session and the Telegram link."""
+    reset_farmer(farmer_id)
+    with _lock:
+        s = _load(); s["telegram"].pop(farmer_id, None); _save(s)

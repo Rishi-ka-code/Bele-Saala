@@ -161,6 +161,7 @@ section{margin-top:26px}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 @media (max-width:360px){.tile .v{font-size:23px}.top h1{font-size:24px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.src{margin:4px 0 0;font-size:12px;line-height:1.4;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -451,6 +452,7 @@ function poolCard(p, i, anim) {
   h += '</div>';
   h += '<div class="price">' + (mrp > pp ? '<s class="num">' + rs(mrp) + '</s>' : '') + '<span class="pp num">' + rs(pp) + '</span><span class="per">' + esc(t('per', { u: unit })) + '</span>' +
        (off ? '<span class="chip ok off">' + esc(t('off', { p: off })) + '</span>' : '') + '</div>';
+  if (p.price_source) h += '<p class="src">' + esc(p.price_source) + '</p>';
 
   var md = p.my_delivery;
   if (p.joined && md && md.status === 'paid') {
@@ -572,12 +574,12 @@ function mockData() {
     pools: [
       { id: 'p-harvester', item: 'harvester', name: 'Combine harvester hire', label: 'ಕೊಯ್ಲು ಯಂತ್ರ ಬಾಡಿಗೆ (ಕಂಬೈನ್ ಹಾರ್ವೆಸ್ಟರ್)',
         unit: 'acre', unit_label: 'ಎಕರೆ', need_month: '2025-12', deadline: '2025-11-24', district: 'Mysuru',
-        mrp: 3000, pool_price: 2300, moq: 30, total_qty: 28.5, member_count: 14, status: 'open',
+        mrp: 2500, pool_price: 2000, moq: 20, total_qty: 18.5, member_count: 9, status: 'open',
         suggested_qty: 1.5, my_qty: 0, joined: false, my_delivery: null, supplier: null,
         why: 'ನಿಮ್ಮ 1.5 ಎಕರೆ ಭತ್ತ ಡಿಸೆಂಬರ್‌ನಲ್ಲಿ ಕೊಯ್ಲಿಗೆ ಬರುತ್ತದೆ.' },
       { id: 'p-tarp', item: 'tarpaulin', name: 'Tarpaulin sheet (drying)', label: 'ತಾಡಪಾಲು (ಒಣಗಿಸಲು)',
         unit: 'piece', unit_label: 'ಹಾಳೆ', need_month: '2025-12', deadline: '2025-11-28', district: 'Mysuru',
-        mrp: 2600, pool_price: 1950, moq: 25, total_qty: 14, member_count: 8, status: 'open',
+        mrp: 2159, pool_price: 1605, moq: 10, total_qty: 8, member_count: 7, status: 'open',
         suggested_qty: 2, my_qty: 2, joined: true, my_delivery: null, supplier: null,
         why: 'ಕೊಯ್ಲಿನ ನಂತರ ಭತ್ತ ಒಣಗಿಸಲು.' }
     ],

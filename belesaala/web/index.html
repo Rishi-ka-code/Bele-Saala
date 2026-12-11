@@ -362,6 +362,8 @@ footer{max-width:1480px;margin:0 auto;padding:16px 28px 36px;color:var(--mute);f
     </ol>
   </nav>
   <a class="mkt" id="marketLink" href="/app" target="_blank" rel="noopener"><span aria-hidden="true">🛒</span>Farmer's market<em>opens his Telegram app ↗</em></a>
+  <a class="mkt" href="/onboard"><span aria-hidden="true">📍</span>Register a farmer<em>field agent: map his field, loans, crop</em></a>
+  <a class="mkt" href="/fpo"><span aria-hidden="true">📋</span>FPO register<em>all farmers, their fields, live activity</em></a>
   <ul class="svc" id="status" aria-label="Connected services"></ul>
 </aside>
 <div class="main">
@@ -526,7 +528,8 @@ async function init(){
   $("#bCall").innerHTML = icon("phone")+"Place AI call";
   const [farmers, health] = await Promise.all([api("/farmers"), api("/health")]);
   $("#farmer").innerHTML = farmers.map(f=>`<option value="${f.id}">${f.name} · ${f.village}</option>`).join("");
-  state.fid = farmers[0]?.id; state.lang = farmers[0]?.lang || "kn";
+  const want = new URLSearchParams(location.search).get("fid"), pick = farmers.find(f=>f.id===want) || farmers[0];
+  state.fid = pick?.id; state.lang = pick?.lang || "kn"; $("#farmer").value = state.fid;
   $("#date").value = health.demo_date || new Date().toISOString().slice(0,10);
   state.date = $("#date").value;
   const st = [["Telegram",health.telegram],["AI call",health.call],["Satellite",health.satellite],["AI answers",health.llm]];
@@ -573,7 +576,7 @@ function renderVerdict(d){
     ? `Worst month ${MONTH[w.m-1]}: ${inr(-w.v)} short of his loan payments on a likely harvest. ${after}`
     : `On a likely harvest his cash stays above zero every month. ${after}`;
   const p=f.plots[0];
-  $("#where").innerHTML = `<span><b aria-hidden="true">📍</b>${f.village}, ${f.district}</span><span><b aria-hidden="true">${d.forecasts.map(x=>cropEmoji(x.crop)).join("")}</b>${p.acres} acres · ${crops}</span><span class="demo">${icon("info")}Illustrative demo farmer</span>`;
+  $("#where").innerHTML = `<span><b aria-hidden="true">📍</b>${f.village}, ${f.district}</span><span><b aria-hidden="true">${d.forecasts.map(x=>cropEmoji(x.crop)).join("")}</b>${p.acres} acres · ${crops}</span>${f.live_data?`<span>${icon("info")}Registered farmer · live data</span>`:`<span class="demo">${icon("info")}Illustrative demo farmer</span>`}`;
   renderLeaf(d);
   if(motion()) document.querySelector(".verdict-col").animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:600,delay:120,easing:"cubic-bezier(.16,1,.3,1)",fill:"backwards"});
 }
@@ -859,7 +862,8 @@ function renderNdvi(d){
 /* ---------- plot, loans, messages ---------- */
 function renderPlot(d){
   const f=d.farmer, p=f.plots[0];
-  $("#plotTitle").textContent = `Plot · survey ${p.survey_no}`;
+  $("#plotTitle").textContent = p.survey_no ? `Plot · survey ${p.survey_no}` : "Plot";
+  $("#plotPanel .lede").textContent = d.farmer.live_data ? (p.polygon ? `Field boundary traced at registration · ${p.acres} acres` : `Field pin from registration · ${p.acres} acres`) : "Illustrative plot location for the demo farmer.";
   const facts=[["Area",`${p.acres} acres`],["Soil test",`N ${p.soil_n}, P ${p.soil_p}, K ${p.soil_k}`],["Cash in hand",inr(f.cash_in_hand)],
     ["Household spend",inr(f.household_monthly_expense)+" / month"],["Other income",inr(f.other_monthly_income)+" / month"],["Crop insurance",f.pmfby_enrolled?"PMFBY enrolled":"Not enrolled"]];
   $("#facts").innerHTML = facts.map(([a,b])=>`<div><dt>${a}</dt><dd class="num">${b}</dd></div>`).join("");

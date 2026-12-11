@@ -1,8 +1,11 @@
 """What farmers can buy together ("Buy together" / ಒಟ್ಟಾಗಿ ಖರೀದಿ), and from whom.
 
-Prices are DEMO numbers, rupees per unit, VERIFY: replace them with the FPO's real wholesaler quotes.
-mrp  = what one farmer pays alone at the shop / for one hiring.
-pool = the wholesale price once the group reaches the minimum order (moq).
+Prices: real retail and bulk (B2B) listings seen on 11 Dec 2026, rupees per unit ("source" says where; the
+full URL list is in the team's data/pool_prices.csv). Ragi seed is still a demo number: no reliable certified
+GPU-28 price was found online. In production each FPO enters its own agreed wholesaler quotes.
+mrp  = what one farmer pays alone (retail, incl. tax).
+pool = the bulk / wholesale price once the group reaches the minimum order (moq). B2B listings rarely say
+       whether GST and freight are included, so the real saving can be a little smaller.
 need = when he needs it: at sowing or at harvest of the crop it is for.
 """
 from __future__ import annotations
@@ -11,37 +14,44 @@ ITEMS = {
     "paddy_seed": {
         "names": {"en": "Certified paddy seed", "hi": "प्रमाणित धान बीज", "kn": "ಪ್ರಮಾಣಿತ ಭತ್ತದ ಬೀಜ"},
         "unit": "kg", "units": {"en": "kg", "hi": "किलो", "kn": "ಕೆಜಿ"},
-        "mrp": 60, "pool": 46, "moq": 500, "crops": ["paddy"], "per_acre": 24, "need": "sowing",
+        "mrp": 61, "pool": 40, "moq": 200, "crops": ["paddy"], "per_acre": 24, "need": "sowing",
+        "source": "Retail: National Seeds Corp packs, ₹57–63/kg. Bulk: IndiaMART / TradeIndia seed traders, ₹35–45/kg, min. 200 kg. Seen 11 Dec 2026.",
     },
     "ragi_seed": {
         "names": {"en": "Ragi seed (GPU-28)", "hi": "रागी बीज (GPU-28)", "kn": "ರಾಗಿ ಬೀಜ (GPU-28)"},
         "unit": "kg", "units": {"en": "kg", "hi": "किलो", "kn": "ಕೆಜಿ"},
         "mrp": 90, "pool": 70, "moq": 100, "crops": ["ragi"], "per_acre": 4, "need": "sowing",
+        "source": "Demo price: no reliable certified GPU-28 seed price online yet. Ask the Raitha Samparka Kendra.",
     },
     "maize_seed": {
         "names": {"en": "Hybrid maize seed", "hi": "हाइब्रिड मक्का बीज", "kn": "ಹೈಬ್ರಿಡ್ ಮೆಕ್ಕೆಜೋಳ ಬೀಜ"},
         "unit": "kg", "units": {"en": "kg", "hi": "किलो", "kn": "ಕೆಜಿ"},
-        "mrp": 380, "pool": 300, "moq": 150, "crops": ["maize"], "per_acre": 8, "need": "sowing",
+        "mrp": 460, "pool": 407, "moq": 20, "crops": ["maize"], "per_acre": 8, "need": "sowing",
+        "source": "Retail: DEKALB DKC-9144 4 kg packs (KisanShop, AgriBegri), ₹460–525/kg. Bulk: AgriBegri 5 × 4 kg, ₹407/kg. Seen 11 Dec 2026.",
     },
     "zinc": {
         "names": {"en": "Zinc sulphate", "hi": "जिंक सल्फेट", "kn": "ಜಿಂಕ್ ಸಲ್ಫೇಟ್"},
         "unit": "kg", "units": {"en": "kg", "hi": "किलो", "kn": "ಕೆಜಿ"},
-        "mrp": 75, "pool": 55, "moq": 300, "crops": ["paddy"], "per_acre": 10, "need": "sowing",
+        "mrp": 159, "pool": 105, "moq": 250, "crops": ["paddy"], "per_acre": 10, "need": "sowing",
+        "source": "Zinc sulphate 33%. Retail: KisanShop, Kemfree, ₹137–213/kg. Bulk: median of 3 IndiaMART agri-grade listings, ₹105/kg. Seen 11 Dec 2026.",
     },
     "sprayer": {
         "names": {"en": "Battery sprayer", "hi": "बैटरी स्प्रेयर", "kn": "ಬ್ಯಾಟರಿ ಸ್ಪ್ರೇಯರ್"},
         "unit": "piece", "units": {"en": "piece", "hi": "नग", "kn": "ಒಂದು"},
-        "mrp": 3800, "pool": 2900, "moq": 10, "crops": ["paddy", "ragi", "maize"], "per_farmer": 1, "need": "sowing",
+        "mrp": 2749, "pool": 1670, "moq": 20, "crops": ["paddy", "ragi", "maize"], "per_farmer": 1, "need": "sowing",
+        "source": "16 L 12 V battery sprayer. Retail: Moglix, ₹2,721–3,049 incl. GST. Bulk: median of 6 IndiaMART listings, ₹1,670, min. 20. Seen 11 Dec 2026.",
     },
     "tarpaulin": {
         "names": {"en": "Tarpaulin (drying sheet)", "hi": "तिरपाल (सुखाने की चादर)", "kn": "ಟಾರ್ಪಾಲಿನ್ (ಒಣಗಿಸುವ ಹಾಳೆ)"},
         "unit": "piece", "units": {"en": "piece", "hi": "नग", "kn": "ಒಂದು"},
-        "mrp": 2600, "pool": 1950, "moq": 25, "crops": ["paddy", "ragi", "maize"], "per_farmer": 1, "need": "harvest",
+        "mrp": 2159, "pool": 1605, "moq": 10, "crops": ["paddy", "ragi", "maize"], "per_farmer": 1, "need": "harvest",
+        "source": "24 × 18 ft HDPE, 200–250 GSM. Retail: BigHaat ₹2,159. Bulk: IndiaMART per-kg / per-sq-ft rates, ₹1,605 a sheet. Seen 11 Dec 2026.",
     },
     "harvester": {
         "names": {"en": "Combine harvester hire", "hi": "कंबाइन हार्वेस्टर किराया", "kn": "ಕಂಬೈನ್ ಹಾರ್ವೆಸ್ಟರ್ ಬಾಡಿಗೆ"},
         "unit": "acre", "units": {"en": "acre", "hi": "एकड़", "kn": "ಎಕರೆ"},
-        "mrp": 3000, "pool": 2300, "moq": 30, "crops": ["paddy", "ragi"], "per_acre": 1, "need": "harvest",
+        "mrp": 2500, "pool": 2000, "moq": 20, "crops": ["paddy", "ragi"], "per_acre": 1, "need": "harvest",
+        "source": "Mandya district-fixed hire rates 2024-25: ₹2,500/hr chain-type, ₹2,000/hr crawler, about 1 hr per acre. Group = 20+ acres booked at the hiring-centre rate.",
     },
 }
 
@@ -62,11 +72,11 @@ SUPPLIERS = {
 }
 
 # Demo: farmers who already joined through the FPO's paper register (not on the app), so the demo pools look
-# like a real village. (item, district, need_month) -> (qty, farmers). Ramesh's 1.5 acres fill the harvester pool.
+# like a real village. (item, district, need_month) -> (qty, farmers). Ramesh's 1.5 acres fill the harvester pool (18.5 → 20).
 DEMO_POOL_SEED = {
-    ("harvester", "Mysuru", "2025-12"): (28.5, 13),
-    ("tarpaulin", "Mysuru", "2025-12"): (13, 13),
-    ("harvester", "Mysuru", "2025-11"): (12, 6),
+    ("harvester", "Mysuru", "2025-12"): (18.5, 9),
+    ("tarpaulin", "Mysuru", "2025-12"): (6, 6),
+    ("harvester", "Mysuru", "2025-11"): (8, 4),
 }
 
 

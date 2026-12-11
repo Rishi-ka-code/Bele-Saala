@@ -23,7 +23,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://YOUR-SERVER/alerts/escalate",
+        "url": "https://16-178-148-109.sslip.io/alerts/escalate",
         "options": {},
         "sendHeaders": true,
         "headerParameters": {

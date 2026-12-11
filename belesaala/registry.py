@@ -73,3 +73,15 @@ def reset_one(fid: str) -> Farmer | None:
     with _lock:
         data = _load(); data[fid] = asdict(f); _save(data)
     return f
+
+
+def delete(fid: str) -> bool:
+    """Remove a farmer (not the demo farmers): used to clear test registrations."""
+    if fid in DEMO:
+        return False
+    with _lock:
+        data = _load()
+        if fid not in data:
+            return False
+        del data[fid]; _save(data)
+    return True

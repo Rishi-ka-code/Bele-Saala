@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BELE-SAALA · FPO register</title>
+<meta name="theme-color" content="#1f3b2c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Baloo+Tamma+2:wght@600;700&family=Mukta:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --ink:#1d2721; --ink-2:#45524a; --mute:#66726a;
+  --ground:#edf1ec; --paper:#fcfdfa; --well:#f3f6f1;
+  --line:#dfe6dc; --line-2:#c4cfc1;
+  --red:#b0634f; --red-ink:#8e4a3a; --red-tint:#f5e9e4;
+  --blue:#2f6b57; --blue-ink:#245545; --blue-tint:#e1eee8;
+  --green:#3d7a4a; --green-deep:#2a5a36; --green-tint:#e4efe1;
+  --gold:#a8954f; --gold-ink:#6b5e2c; --gold-tint:#f0eedc;
+  --shell:#1f3b2c; --shell-ink:#eef4ee; --shell-mute:#a9bfb0; --field:#d6ec8a;
+  --r:14px;
+  --font:"Mukta","Noto Sans Kannada",system-ui,sans-serif;
+  --display:"Zilla Slab","Baloo Tamma 2",Georgia,serif;
+  --kn:"Baloo Tamma 2","Noto Sans Kannada",sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --lift:0 1px 2px rgba(27,26,23,.05),0 6px 18px -8px rgba(27,26,23,.14);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+a{color:var(--blue-ink);text-underline-offset:3px}
+:focus-visible{outline:2.5px solid var(--blue);outline-offset:2px;border-radius:6px}
+h1,h2{font-family:var(--display);font-weight:700;letter-spacing:-.01em;margin:0}
+.num{font-variant-numeric:tabular-nums}
+
+header{background:var(--shell);color:var(--shell-ink);padding:14px clamp(16px,3vw,32px);display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  background-image:radial-gradient(80% 140% at 0% 100%,rgba(127,168,113,.25),transparent 60%)}
+.brand{display:flex;align-items:baseline;gap:10px;color:inherit;text-decoration:none}
+.brand b{font-family:"Zilla Slab",Georgia,serif;font-size:22px}
+.brand span{font-family:var(--kn);font-size:20px;color:#b9d7a8}
+header h1{font-size:19px;font-weight:600;font-family:var(--font);color:var(--shell-mute)}
+header nav{margin-left:auto;display:flex;gap:14px;align-items:center;font-size:14.5px}
+header nav a{color:var(--shell-ink)}
+.cta{background:var(--field);color:var(--ink)!important;text-decoration:none;font-weight:700;padding:8px 14px;border-radius:10px}
+
+main{padding:20px clamp(16px,3vw,32px) 48px;max-width:1720px;margin:0 auto;display:grid;gap:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--lift)}
+.stat dt{font-size:12.5px;font-weight:700;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+.stat dd{margin:2px 0 0;font-family:var(--display);font-size:34px;line-height:1.1}
+.stat dd small{font-family:var(--font);font-size:13px;color:var(--mute);font-weight:500;margin-left:6px}
+.stat.risk dd{color:var(--red-ink)}
+
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:1100px){.cols{grid-template-columns:1fr}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--lift);overflow:hidden}
+.phead{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.phead h2{font-size:20px}
+.phead .sp{flex:1}
+.phead input{border:1px solid var(--line-2);border-radius:10px;padding:7px 11px;min-width:220px;background:#fff}
+.phead p{color:var(--mute);font-size:13.5px;margin:0}
+
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);font-weight:700;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--well);position:sticky;top:0}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.row{cursor:pointer;transition:background .2s}
+tr.row:hover,tr.row.on{background:var(--green-tint)}
+.who b{display:block;font-size:15.5px}
+.who span,.sub{color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin:2px 4px 0 0;white-space:nowrap}
+.t-demo{background:var(--gold-tint);color:var(--gold-ink)}
+.t-new{background:var(--blue-tint);color:var(--blue-ink)}
+.t-tg{background:var(--green-tint);color:var(--green-deep)}
+.t-call{background:var(--well);color:var(--ink-2);border:1px solid var(--line)}
+.t-costly{background:var(--red-tint);color:var(--red-ink)}
+.meter{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.meter i{width:54px;height:7px;border-radius:9px;background:var(--line);position:relative;overflow:hidden;display:block}
+.meter i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w,0%);background:var(--c,var(--mute));border-radius:9px}
+.lv-safe{--c:var(--green)}.lv-watch{--c:var(--gold)}.lv-trap{--c:var(--red)}
+.acts{white-space:nowrap}
+.acts a,.acts button{font-size:13.5px;font-weight:600;border:1px solid var(--line-2);background:var(--paper);border-radius:8px;padding:4px 9px;cursor:pointer;text-decoration:none;color:var(--ink)}
+.acts button.del{color:var(--red-ink);border-color:var(--red-tint)}
+.scroll{max-height:62vh;overflow:auto}
+#map{height:420px}
+.feed{list-style:none;margin:0;padding:0;max-height:440px;overflow:auto}
+.feed li{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:10px 18px;border-bottom:1px solid var(--line);font-size:14.5px}
+.feed time{color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums;padding-top:2px}
+.feed li.fresh{animation:fresh 2.4s var(--ease)}
+@keyframes fresh{from{background:var(--field)}to{background:transparent}}
+.empty{padding:22px 18px;color:var(--mute)}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--green-deep);font-weight:700}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/dashboard"><b>BELE-SAALA</b><span lang="kn">ಬೆಳೆ-ಸಾಲ</span></a>
+  <h1>FPO register <span lang="kn" style="font-family:var(--kn)">· ರೈತರ ಪಟ್ಟಿ</span></h1>
+  <nav><a href="/dashboard">Dashboard</a><a href="/model">Yield model</a><a class="cta" href="/onboard">＋ Register a farmer</a></nav>
+</header>
+<main>
+  <dl class="stats" id="stats"></dl>
+  <div class="cols">
+    <section class="panel">
+      <div class="phead"><h2>Farmers</h2><span class="sp"></span><input id="q" type="search" placeholder="Search name, village, ID…" aria-label="Search farmers"></div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Farmer</th><th>Field</th><th>Loans</th><th>Debt-Trap Meter</th><th>Reached by</th><th></th></tr></thead>
+          <tbody id="rows"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <div style="display:grid;gap:18px">
+      <section class="panel">
+        <div class="phead"><h2>Their fields</h2><span class="sp"></span><p>Tap a field to find the farmer</p></div>
+        <div id="map" role="application" aria-label="Satellite map of all registered fields"></div>
+      </section>
+      <section class="panel">
+        <div class="phead"><h2>Activity</h2><span class="sp"></span><span class="live">Updates every 8 s</span></div>
+        <ul class="feed" id="feed"><li class="empty">Nothing yet.</li></ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const CROP = {paddy:"Paddy", ragi:"Ragi", maize:"Maize", sugarcane:"Sugarcane"};
+const LANG = {kn:"ಕನ್ನಡ", hi:"हिंदी", en:"English"};
+const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let farmers = [], meters = {}, shapes = {}, seen = new Set(), date = null;
+
+async function api(path, opts={}, retry=true){
+  const key=localStorage.getItem("bs_admin_key");
+  const r=await fetch(path,{...opts,headers:{...(opts.headers||{}),...(key?{"X-Admin-Key":key}:{})}});
+  if(r.status===401&&retry){const k=prompt("Admin key (the team has it):");if(k){localStorage.setItem("bs_admin_key",k.trim());return api(path,opts,false)}}
+  if(!r.ok) throw new Error((await r.text()).slice(0,140)||r.statusText);
+  return r.json();
+}
+function ago(t){
+  if(!t) return "";
+  const s=(Date.now()/1000)-t;
+  if(s<60) return "now"; if(s<3600) return Math.floor(s/60)+" min"; if(s<86400) return Math.floor(s/3600)+" h";
+  return new Date(t*1000).toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+}
+
+/* ---------- map ---------- */
+const map = L.map("map",{scrollWheelZoom:false}).setView([12.3,76.6],10);
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Esri World Imagery"}).addTo(map);
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,opacity:.8}).addTo(map);
+const layer = L.featureGroup().addTo(map);
+function colour(f){const m=meters[f.id]; return !m?"#d6ec8a":m.level==="trap"?"#e07a5f":m.level==="watch"?"#e3c25a":"#9fd48b"}
+function drawMap(fit){
+  layer.clearLayers(); shapes={};
+  for(const f of farmers){
+    const c=colour(f);
+    const s=L.polygon(f.polygon.map(p=>[p[1],p[0]]),{color:c,weight:3,fillColor:c,fillOpacity:.25}).addTo(layer);
+    const dot=L.circleMarker([f.lat,f.lon],{radius:5,color:"#fff",weight:2,fillColor:c,fillOpacity:1}).addTo(layer);
+    const tip=`<b>${esc(f.name)}</b> · ${f.id}<br>${f.acres} acres${f.traced?" (traced)":" (pin)"}<br>${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}`;
+    s.bindTooltip(tip); dot.bindTooltip(tip);
+    s.on("click",()=>pick(f.id)); dot.on("click",()=>pick(f.id));
+    shapes[f.id]=s;
+  }
+  if(fit && farmers.length) map.fitBounds(layer.getBounds(),{padding:[30,30],maxZoom:16});
+}
+function pick(id){
+  document.querySelectorAll("tr.row").forEach(r=>r.classList.toggle("on",r.dataset.id===id));
+  const row=document.querySelector(`tr.row[data-id="${id}"]`); row?.scrollIntoView({block:"nearest",behavior:"smooth"});
+  const s=shapes[id]; if(s) map.fitBounds(s.getBounds(),{maxZoom:17,padding:[40,40]});
+}
+
+/* ---------- table ---------- */
+function meterCell(f){
+  const m=meters[f.id];
+  if(!m) return `<span class="sub">checking…</span>`;
+  if(m.error) return `<span class="sub">—</span>`;
+  const word={safe:"Safe",watch:"Watch",trap:"Trap risk"}[m.level]||m.level;
+  return `<div class="meter lv-${m.level}"><i style="--w:${m.meter}%"></i><b class="num">${m.meter}</b> ${word}</div>`+
+         (m.short?`<div class="sub">short in ${m.short}</div>`:"");
+}
+function render(){
+  const q=$("#q").value.trim().toLowerCase();
+  const list=farmers.filter(f=>!q||[f.name,f.village,f.district,f.id].join(" ").toLowerCase().includes(q));
+  $("#rows").innerHTML = list.length ? list.map(f=>`
+    <tr class="row" data-id="${f.id}">
+      <td class="who"><b>${esc(f.name)}</b><span>${f.id} · ${esc(f.village||"—")}, ${esc(f.district)} · ${LANG[f.lang]||f.lang}</span><br>
+        ${f.demo?'<span class="tag t-demo">Demo story</span>':'<span class="tag t-new">Registered</span>'}
+        ${f.registered_at?`<span class="sub">${ago(f.registered_at)}</span>`:""}</td>
+      <td><span class="num">${f.acres} ac</span>${f.traced?' <span class="sub">traced</span>':' <span class="sub">pin</span>'}<div class="sub">${f.crops.map(c=>CROP[c.crop]||c.crop).join(", ")||"no crop yet"}</div></td>
+      <td><span class="num">${f.loans}</span>${f.owed?` <span class="sub num">${inr(f.owed)}</span>`:""}${f.costly_loans?`<div><span class="tag t-costly">${f.costly_loans} costly</span></div>`:""}</td>
+      <td>${meterCell(f)}</td>
+      <td>${f.telegram?'<span class="tag t-tg">Telegram</span>':'<span class="tag t-call">Phone call</span>'}${f.pools?`<div class="sub">${f.pools} group buy${f.pools>1?"s":""}</div>`:""}${f.open_tasks?`<div class="sub">${f.open_tasks} open task${f.open_tasks>1?"s":""}</div>`:""}</td>
+      <td class="acts"><a href="/dashboard?fid=${f.id}" onclick="event.stopPropagation()">Open</a>
+        ${f.demo?"":`<button class="del" data-del="${f.id}">Delete</button>`}</td>
+    </tr>`).join("") : `<tr><td colspan="6" class="empty">No farmer matches.</td></tr>`;
+  document.querySelectorAll("tr.row").forEach(r=>r.onclick=()=>pick(r.dataset.id));
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async e=>{
+    e.stopPropagation(); const id=b.dataset.del, f=farmers.find(x=>x.id===id);
+    if(!confirm(`Delete ${f.name} (${id}) and everything kept about him?`)) return;
+    try{await api(`/farmers/${id}`,{method:"DELETE"}); await load()}catch(err){alert(err.message)}
+  });
+  stats();
+}
+function stats(){
+  const live=farmers.filter(f=>!f.demo), ms=Object.values(meters).filter(m=>!m.error);
+  const risk=farmers.filter(f=>meters[f.id]&&meters[f.id].level==="trap").length;
+  const acres=farmers.reduce((a,f)=>a+f.acres,0), tg=farmers.filter(f=>f.telegram).length;
+  const S=[["Farmers",farmers.length,`${live.length} registered`],["Acres watched",acres.toFixed(1),"from space"],
+           ["At trap risk",ms.length?risk:"…","",true],["On Telegram",tg,`${farmers.length-tg} by phone call`],
+           ["Costly loans",farmers.reduce((a,f)=>a+f.costly_loans,0),"above 12% a year"]];
+  $("#stats").innerHTML=S.map(([a,b,c,r])=>`<div class="stat${r?" risk":""}"><dt>${a}</dt><dd class="num">${b}${c?`<small>${c}</small>`:""}</dd></div>`).join("");
+}
+async function meterAll(){
+  const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const todo=farmers.filter(f=>!meters[f.id]);
+  const work=async()=>{while(todo.length){const f=todo.shift();
+    try{const v=await api(`/farmers/${f.id}/view?date=${date}`);
+        meters[f.id]={meter:v.facts.debt_trap_meter,level:v.facts.level,short:v.facts.shortfall_month?MONTHS[v.facts.shortfall_month-1]:null}}
+    catch(e){meters[f.id]={error:true}}
+    render(); drawMap(false);}};
+  await Promise.all([work(),work()]);
+}
+
+/* ---------- feed ---------- */
+async function feed(){
+  try{
+    const ev=await api("/activity?n=40"), names=Object.fromEntries(farmers.map(f=>[f.id,f.name]));
+    if(!ev.length){$("#feed").innerHTML='<li class="empty">Nothing yet. Register a farmer or join a group buy.</li>';return}
+    $("#feed").innerHTML=ev.map(e=>{
+      const key=e.at+e.kind+(e.ref||""), fresh=seen.size&&!seen.has(key); seen.add(key);
+      const txt=e.farmer_id==="_fpo"?e.text:`${e.kind==="field_saved"?"📍":"✅"} ${names[e.farmer_id]||e.farmer_id}: ${e.text}`;
+      return `<li class="${fresh?"fresh":""}"><time>${ago(e.at)}</time><span>${esc(txt)}</span></li>`}).join("");
+  }catch(e){}
+}
+
+async function load(){
+  const [list, health] = await Promise.all([api("/registry"), date?null:api("/health")]);
+  if(health) date = health.demo_date || new Date().toISOString().slice(0,10);
+  farmers = list.sort((a,b)=>(b.registered_at||0)-(a.registered_at||0) || a.id.localeCompare(b.id));
+  for(const id of Object.keys(meters)) if(!farmers.find(f=>f.id===id)) delete meters[id];
+  render(); drawMap(true); feed(); meterAll();
+}
+$("#q").oninput=render;
+load().catch(e=>{$("#rows").innerHTML=`<tr><td colspan="6" class="empty">Could not load: ${esc(e.message)}</td></tr>`});
+setInterval(async()=>{   // new registrations and events show up without a reload
+  try{const n=await api("/registry"); if(n.length!==farmers.length) await load(); else feed()}catch(e){}
+},8000);
+</script>
+</body>
+</html>

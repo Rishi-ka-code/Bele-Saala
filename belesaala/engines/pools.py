@@ -94,6 +94,17 @@ def ensure(item: str, district: str, need_month: str) -> dict:
     return summary(rows[0])
 
 
+def reset_demo_pools() -> None:
+    """Demo reset: put the seeded demo pools back to their seed (open, the paper-register farmers only),
+    e.g. after a rehearsal ordered one or after the catalog's prices / minimum orders changed."""
+    for (item, district, month), (qty, n) in DEMO_POOL_SEED.items():
+        rows = db.q("SELECT id FROM pools WHERE item=? AND district=? AND need_month=?", (item, district, month))
+        if rows:
+            db.run("DELETE FROM pool_members WHERE pool_id=?", (rows[0]["id"],))
+            db.run("UPDATE pools SET seed_qty=?, seed_members=?, status='open', token=NULL, supplier=NULL, ordered_at=NULL WHERE id=?",
+                   (qty, n, rows[0]["id"]))
+
+
 def summary(p: dict) -> dict:
     it = ITEMS[p["item"]]
     members = db.q("SELECT farmer_id, qty, via, joined_at, pay_status, pay_mode, amount, delivered_at FROM pool_members "
@@ -101,7 +112,7 @@ def summary(p: dict) -> dict:
     total = round(p["seed_qty"] + sum(m["qty"] for m in members), 2)
     return {**p, "members": members, "total_qty": total, "member_count": p["seed_members"] + len(members),
             "moq": it["moq"], "fill": min(1.0, round(total / it["moq"], 3)), "unit": it["unit"],
-            "mrp": it["mrp"], "pool_price": it["pool"], "saving_per_unit": it["mrp"] - it["pool"],
+            "mrp": it["mrp"], "pool_price": it["pool"], "saving_per_unit": it["mrp"] - it["pool"], "price_source": it.get("source"),
             "name": it["names"]["en"], "deadline": str(deadline(p["need_month"])),
             "supplier_name": SUPPLIERS[p["supplier"]]["name"] if p.get("supplier") in SUPPLIERS else None}
 

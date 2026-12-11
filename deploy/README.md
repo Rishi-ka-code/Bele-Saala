@@ -86,7 +86,7 @@ Set `GEE_PROJECT` in `.env` too. Then delete the file from Downloads.
 
 **Changing a key later:** `nano /opt/belesaala/.env` on the server, then `cd /opt/belesaala && docker compose up -d --force-recreate api`. Deploys never overwrite `.env`.
 
-n8n (Subhash's n8n cloud): import `n8n/*.json`, replace `YOUR-SERVER` with `<ip-with-dashes>.sslip.io` and the `X-Cron-Key` value with `CRON_KEY` from `.env`, then activate both workflows.
+n8n (Subhash's n8n cloud): see `n8n/README.md`. Import the three workflows, set the Telegram credential and chat id, then put the events webhook's production URL in `.env` as `N8N_WEBHOOK_URL` and run `docker compose up -d`.
 
 ## 5. After the hackathon: delete everything
 In EC2:

@@ -62,18 +62,18 @@ def test_join_fills_pool_orders_wholesaler_then_pay_at_delivery(c):
 
     me = c.get("/app/me?fid=F001").json()
     h = harvester(me)
-    assert h["my_delivery"] == {"status": "pending", "pay_mode": None, "amount": 3450}
-    assert me["totals"]["to_pay_on_delivery"] >= 3450
+    assert h["my_delivery"] == {"status": "pending", "pay_mode": None, "amount": 3000}
+    assert me["totals"]["to_pay_on_delivery"] >= 3000
     pay = next(t for t in me["tasks"] if t["kind"] == "pay")
     assert c.post(f"/app/tasks/{pay['id']}/done?fid=F001").status_code == 400   # only the wholesaler closes it
 
     assert c.get(f"/deliver/{token}").status_code == 200
     sheet = c.get(f"/deliver/{token}/sheet").json()
-    assert sheet["rows"][0]["name"] == "Ramesh" and sheet["rows"][0]["amount"] == 3450
-    assert sheet["other_farmers"]["count"] == 13
+    assert sheet["rows"][0]["name"] == "Ramesh" and sheet["rows"][0]["amount"] == 3000
+    assert sheet["other_farmers"]["count"] == 9
     sheet = c.post(f"/deliver/{token}/rows/F001", json={"status": "paid", "pay_mode": "upi"}).json()
-    assert sheet["totals"]["amount_collected"] == 3450 and sheet["pool"]["status"] == "delivered"
-    assert "₹3,450" in texts_to(c, 42)[-1]                     # receipt to Ramesh
+    assert sheet["totals"]["amount_collected"] == 3000 and sheet["pool"]["status"] == "delivered"
+    assert "₹3,000" in texts_to(c, 42)[-1]                     # receipt to Ramesh
     me = c.get("/app/me?fid=F001").json()
     assert next(t for t in me["tasks"] if t["kind"] == "pay")["status"] == "done"
     assert harvester(me)["my_delivery"]["status"] == "paid"
@@ -168,7 +168,7 @@ def test_reset_one_farmer_reopens_his_pools(c):
     c.post(f"/app/pools/{pid}/join?fid=F001", json={})
     c.post("/demo/reset?fid=F001")
     h = harvester(c.get("/app/me?fid=F001").json())
-    assert h["status"] == "open" and not h["joined"] and h["total_qty"] == 28.5
+    assert h["status"] == "open" and not h["joined"] and h["total_qty"] == 18.5
 
 
 def say(c, text, chat=42):
@@ -220,9 +220,18 @@ def test_hindi_and_market_word(c):
 def test_call_agent_gets_suggestions_and_wants(c):
     fx = c.post("/voice/tools/report", json={"phone": "+910000000000"}).json()["facts"]
     sug = {s["item"]: s for s in fx["market_suggestions"]}
-    assert "Combine harvester hire" in sug and sug["Combine harvester hire"]["his_saving"] == 1050
+    assert "Combine harvester hire" in sug and sug["Combine harvester hire"]["his_saving"] == 750
     assert "Dry the grain" not in sug["Tarpaulin (drying sheet)"]["why"]      # his language (Kannada)
     r = c.post("/voice/tools/market", json={"phone": "+910000000000", "want": "ನನಗೆ ತಾಡಪತ್ರಿ ಬೇಕು"}).json()
     assert len(r["offers"]) == 1 and r["offers"][0]["item"] == "tarpaulin"
     r = c.post("/voice/tools/join", json={"phone": "+910000000000", "item": "sprayer", "qty": 1}).json()
     assert r["say"].startswith("✅")
+
+
+def test_demo_reset_restores_demo_pools(c):
+    h = harvester(c.get("/app/me?fid=F001").json())
+    c.post(f"/app/pools/{h['id']}/join?fid=F001", json={"qty": 1.5})
+    assert harvester(c.get("/app/me?fid=F001").json())["status"] == "ordered"
+    c.post("/demo/reset?fid=F001")
+    h = harvester(c.get("/app/me?fid=F001").json())
+    assert h["status"] == "open" and h["total_qty"] == 18.5 and not h["joined"] and h["price_source"]

@@ -33,6 +33,18 @@ def ask_contact(chat_id: int, text: str) -> dict:
         "one_time_keyboard": True, "resize_keyboard": True}})
 
 
+def ask_location(chat_id: int, text: str, button: str, later: str) -> dict:
+    """Reply keyboard: one tap sends the phone's GPS position (Telegram asks the farmer for permission)."""
+    return _call("sendMessage", {"chat_id": chat_id, "text": text, "reply_markup": {
+        "keyboard": [[{"text": button, "request_location": True}], [{"text": later}]],
+        "one_time_keyboard": True, "resize_keyboard": True}})
+
+
+def send_clear(chat_id: int, text: str) -> dict:
+    """Message that also takes away a reply keyboard (location / phone buttons) once it has been used."""
+    return _call("sendMessage", {"chat_id": chat_id, "text": text, "reply_markup": {"remove_keyboard": True}})
+
+
 def answer_callback(callback_id: str, text: str = "👍") -> dict:
     return _call("answerCallbackQuery", {"callback_query_id": callback_id, "text": text})
 

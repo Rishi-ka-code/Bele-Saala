@@ -25,7 +25,7 @@ def analyse(farmer: Farmer, today: dt.date | None = None, use_weather: bool = Fa
             sow = dt.date(today.year if plan.sowing_month <= today.month else today.year - 1, plan.sowing_month, 1)
             rain = weather.season_rain_ratio(plot.lat, plot.lon, sow, today - dt.timedelta(days=5))
         prices, psrc = mandi.price_range(plan.crop, district=farmer.district, live=live)
-        forecasts.append(forecast(plan, series, rain, prices))
+        forecasts.append(forecast(plan, series, rain, prices, district=farmer.district if live else None))
         advice.append(coach(plan, plot, cash_needed_before_harvest=True))
         sources[plan.crop] = {"ndvi": src, "price": psrc, "ndvi_points": len(series), "rain_ratio": rain}
     report = build_report(farmer, forecasts, today.month, advice)

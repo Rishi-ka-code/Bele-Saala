@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>BELE-SAALA · ನನ್ನ ಜಮೀನು</title>
+<meta name="theme-color" content="#1f3b2c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Tamma+2:wght@600;700;800&family=Mukta:wght@500;600;700&family=Noto+Sans+Kannada:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --ink:#1d2721; --mute:#66726a; --paper:#fcfdfa; --line:#dfe6dc;
+  --green:#3d7a4a; --green-deep:#2a5a36; --red-ink:#8e4a3a;
+  --shell:#1f3b2c; --shell-ink:#eef4ee; --shell-mute:#a9bfb0; --field:#d6ec8a;
+  --font:"Mukta","Noto Sans Kannada",system-ui,sans-serif;
+  --kn:"Baloo Tamma 2","Noto Sans Kannada",sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--shell);color:var(--ink);font:17px/1.45 var(--font);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button{font:inherit;color:inherit}
+body{display:grid;grid-template-rows:auto 1fr auto;height:100dvh}
+header{background:var(--shell);color:var(--shell-ink);padding:12px 16px 10px}
+header h1{margin:0;font-family:var(--kn);font-size:23px;line-height:1.2}
+header p{margin:2px 0 0;color:var(--shell-mute);font-size:15px}
+#map{min-height:0;background:#2b3a2f}
+.vtx{width:22px;height:22px;border-radius:50%;background:var(--field);border:3px solid #1d2721;box-shadow:0 0 0 3px rgba(214,236,138,.45)}
+.leaflet-container{font-family:var(--font)}
+.gps{position:absolute;right:12px;top:12px;z-index:800;border:0;border-radius:14px;background:var(--paper);padding:12px 16px;font-weight:700;font-size:17px;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+.wrap{position:relative;min-height:0;display:grid}
+.bar{background:var(--paper);padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:grid;gap:10px;border-top:1px solid var(--line)}
+.stat{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.stat b{font-size:26px;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:15px;text-align:right}
+.row{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px}
+.btn{border:1px solid #c4cfc1;background:#fff;border-radius:14px;min-height:54px;font-weight:700;font-size:17px;cursor:pointer;transition:transform .15s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn.save{background:var(--green-deep);border-color:var(--green-deep);color:#fff}
+.btn:disabled{opacity:.45}
+.msg{font-weight:600;color:var(--red-ink);font-size:15px;min-height:0}
+.msg.ok{color:var(--green-deep)}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="t">ನಿಮ್ಮ ಜಮೀನನ್ನು ಗುರುತಿಸಿ</h1>
+  <p id="h">ನಕ್ಷೆಯಲ್ಲಿ ಜಮೀನಿನ ಪ್ರತಿ ಮೂಲೆಯನ್ನು ಒತ್ತಿ.</p>
+</header>
+<div class="wrap">
+  <div id="map" role="application" aria-label="Satellite map"></div>
+  <button type="button" class="gps" id="gps">📍</button>
+</div>
+<div class="bar">
+  <div class="stat"><b id="area">—</b><span id="where"></span></div>
+  <div class="row">
+    <button type="button" class="btn" id="undo">ಹಿಂದಕ್ಕೆ</button>
+    <button type="button" class="btn" id="clear">ಅಳಿಸಿ</button>
+    <button type="button" class="btn save" id="save" disabled>ಉಳಿಸಿ</button>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+var TG = (window.Telegram && window.Telegram.WebApp) || null;
+if (TG) { TG.ready(); TG.expand(); }
+var INIT = (TG && TG.initData) || '';
+var FID = new URLSearchParams(location.search).get('fid') || '';
+var T = {
+  kn: {t:"ನಿಮ್ಮ ಜಮೀನನ್ನು ಗುರುತಿಸಿ", h:"ನಕ್ಷೆಯಲ್ಲಿ ಜಮೀನಿನ ಪ್ರತಿ ಮೂಲೆಯನ್ನು ಒತ್ತಿ. ಜಮೀನಿನಲ್ಲಿದ್ದರೆ 📍 ಒತ್ತಿ.", gps:"📍 ನಾನು ಇಲ್ಲಿದ್ದೇನೆ",
+       save:"ಉಳಿಸಿ", undo:"ಹಿಂದಕ್ಕೆ", clear:"ಅಳಿಸಿ", acres:"ಎಕರೆ", corners:"ಮೂಲೆಗಳು", need:"ಕನಿಷ್ಠ 3 ಮೂಲೆ ಒತ್ತಿ", saving:"ಉಳಿಸಲಾಗುತ್ತಿದೆ…",
+       saved:"✅ ಉಳಿಸಲಾಗಿದೆ! ಬಾಟ್‌ನಲ್ಲಿ ಸಂದೇಶ ನೋಡಿ.", nogps:"GPS ಸಿಗಲಿಲ್ಲ: ನಕ್ಷೆಯಲ್ಲೇ ಹುಡುಕಿ.", finding:"ಹುಡುಕುತ್ತಿದೆ…"},
+  hi: {t:"अपना खेत लगाएँ", h:"नक्शे पर खेत के हर कोने को दबाएँ। खेत में हैं तो 📍 दबाएँ।", gps:"📍 मैं यहाँ हूँ",
+       save:"सेव करें", undo:"वापस", clear:"मिटाएँ", acres:"एकड़", corners:"कोने", need:"कम से कम 3 कोने दबाएँ", saving:"सेव हो रहा है…",
+       saved:"✅ सेव हो गया! बॉट में संदेश देखें।", nogps:"GPS नहीं मिला: नक्शे पर ही ढूँढें।", finding:"ढूँढ रहे हैं…"},
+  en: {t:"Mark your field", h:"Tap each corner of your field on the map. In the field? Tap 📍.", gps:"📍 I am here",
+       save:"Save", undo:"Undo", clear:"Clear", acres:"acres", corners:"corners", need:"Tap at least 3 corners", saving:"Saving…",
+       saved:"✅ Saved! See the message in the bot.", nogps:"No GPS: find the field on the map.", finding:"Finding…"}
+};
+var L_ = T.kn, corners = [], busy = false;
+var $ = function(id){ return document.getElementById(id); };
+
+function api(path, opts) {
+  opts = opts || {};
+  var url = path;
+  if (!INIT && FID) url += (url.indexOf('?') < 0 ? '?' : '&') + 'fid=' + encodeURIComponent(FID);
+  var headers = {'Accept':'application/json','Content-Type':'application/json','X-Telegram-Init-Data':INIT};
+  var key = localStorage.getItem('bs_admin_key'); if (key) headers['X-Admin-Key'] = key;
+  return fetch(url, {method: opts.method || 'GET', headers: headers, body: opts.body}).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(b){ if (!r.ok) throw new Error(b.detail || r.statusText); return b; });
+  });
+}
+
+var map = L.map('map', {zoomControl:false, attributionControl:true}).setView([12.2958, 76.6394], 16);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Esri World Imagery'}).addTo(map);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, opacity:.85}).addTo(map);
+var shape = L.polygon([], {color:'#d6ec8a', weight:4, fillColor:'#d6ec8a', fillOpacity:.2}).addTo(map);
+var line = L.polyline([], {color:'#d6ec8a', weight:4, dashArray:'8 8'}).addTo(map);
+var dots = L.layerGroup().addTo(map), me = null;
+
+function acresOf(pts) {   // [[lat, lon], ...]
+  if (pts.length < 3) return 0;
+  var lat0 = pts.reduce(function(a,p){return a+p[0];},0)/pts.length*Math.PI/180, R = 6371000, a = 0;
+  var xy = pts.map(function(p){ return [p[1]*Math.PI/180*R*Math.cos(lat0), p[0]*Math.PI/180*R]; });
+  for (var i = 0; i < xy.length; i++) { var q = xy[i], r = xy[(i+1)%xy.length]; a += q[0]*r[1] - r[0]*q[1]; }
+  return Math.abs(a)/2/4046.86;
+}
+function draw() {
+  dots.clearLayers();
+  corners.forEach(function(c, i){
+    var m = L.marker(c, {draggable:true, icon:L.divIcon({className:'', html:'<div class="vtx"></div>', iconSize:[22,22], iconAnchor:[11,11]})}).addTo(dots);
+    m.on('drag', function(e){ corners[i] = [e.latlng.lat, e.latlng.lng]; paint(); });
+  });
+  paint();
+}
+function paint() {
+  shape.setLatLngs(corners.length >= 3 ? corners : []);
+  line.setLatLngs(corners.length >= 3 ? [] : corners);
+  var a = acresOf(corners);
+  $('area').textContent = a ? a.toFixed(2) + ' ' + L_.acres : (corners.length ? corners.length + ' / 3' : '—');
+  if (corners.length >= 3) {
+    var c = [corners.reduce(function(s,p){return s+p[0];},0)/corners.length, corners.reduce(function(s,p){return s+p[1];},0)/corners.length];
+    $('where').textContent = corners.length + ' ' + L_.corners + ' · ' + c[0].toFixed(5) + ', ' + c[1].toFixed(5);
+  } else $('where').textContent = L_.need;
+  $('save').disabled = corners.length < 3 || busy;
+}
+map.on('click', function(e){ corners.push([e.latlng.lat, e.latlng.lng]); draw(); $('msg').textContent=''; });
+$('undo').onclick = function(){ corners.pop(); draw(); };
+$('clear').onclick = function(){ corners = []; draw(); };
+$('gps').onclick = function(){
+  if (!navigator.geolocation) { $('msg').textContent = L_.nogps; return; }
+  $('gps').textContent = L_.finding;
+  navigator.geolocation.getCurrentPosition(function(p){
+    $('gps').textContent = L_.gps;
+    map.setView([p.coords.latitude, p.coords.longitude], 18);
+    if (me) me.remove();
+    me = L.circleMarker([p.coords.latitude, p.coords.longitude], {radius:9, color:'#fff', weight:3, fillColor:'#2f8cff', fillOpacity:1}).addTo(map);
+  }, function(){ $('gps').textContent = L_.gps; $('msg').textContent = L_.nogps; }, {enableHighAccuracy:true, timeout:15000});
+};
+$('save').onclick = function(){
+  if (corners.length < 3) return;
+  busy = true; paint(); $('save').textContent = L_.saving; $('msg').className = 'msg'; $('msg').textContent = '';
+  api('/app/field', {method:'POST', body: JSON.stringify({polygon: corners.map(function(p){ return [p[1], p[0]]; })})})
+    .then(function(r){
+      $('msg').className = 'msg ok'; $('msg').textContent = L_.saved + ' (' + r.acres + ' ' + L_.acres + ')';
+      if (TG && TG.HapticFeedback) TG.HapticFeedback.notificationOccurred('success');
+      if (TG && INIT) setTimeout(function(){ TG.close(); }, 1400);
+    })
+    .catch(function(e){ $('msg').textContent = e.message; })
+    .then(function(){ busy = false; $('save').textContent = L_.save; paint(); });
+};
+
+function setLang(l) {
+  L_ = T[l] || T.kn; document.documentElement.lang = l;
+  $('t').textContent = L_.t; $('h').textContent = L_.h; $('gps').textContent = L_.gps; $('save').textContent = L_.save;
+  $('undo').textContent = L_.undo; $('clear').textContent = L_.clear; paint();
+}
+api('/app/field/data').then(function(d){
+  setLang(d.lang);
+  if (d.polygon && d.polygon.length >= 3) {
+    corners = d.polygon.map(function(p){ return [p[1], p[0]]; }); draw();
+    map.fitBounds(shape.getBounds(), {maxZoom:18, padding:[30,30]});
+  } else map.setView([d.lat, d.lon], 17);
+}).catch(function(e){ setLang('kn'); $('msg').textContent = e.message; });
+setLang('kn');
+</script>
+</body>
+</html>

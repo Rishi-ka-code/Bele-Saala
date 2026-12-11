@@ -12,7 +12,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.security import APIKeyHeader
 
-from belesaala import config, db, registry, sangha, store
+from belesaala import config, db, onboard, registry, sangha, store
 from belesaala.channels import intake, router, speech, telegram, voice, webapp
 from belesaala.data.demo import FARMERS as DEMO_FARMERS
 from belesaala.engines import pools, tasks
@@ -75,6 +75,16 @@ def dashboard():
 def health():
     return {"ok": True, "telegram": telegram.available(), "call": voice.available(), "stt": speech.available(),
             "llm": llm.available(), "satellite": bool(config.GEE_PROJECT), "demo_date": config.DEMO_DATE}
+
+
+@app.get("/model")
+def model_card():
+    """The district yield model's accuracy vs baselines, data sources and training date (for judges)."""
+    from belesaala.engines import yield_model
+    s = yield_model.summary()
+    if s is None:
+        raise HTTPException(503, "yield model file missing")
+    return s
 
 
 @app.get("/farmers")
@@ -141,6 +151,88 @@ def register(body: dict):
     return _public(registry.save(f))
 
 
+@app.get("/onboard")
+def onboard_page():
+    """Field-agent registration: farmer, field boundary on the satellite map, crop plan, loans."""
+    return FileResponse(WEB / "onboard.html")
+
+
+@app.get("/onboard/options")
+def onboard_options():
+    return {"crops": {k: {"season_days": v["season_days"]} for k, v in CROPS.items()},
+            "loan_kinds": {k: {"label": l, "rate": r} for k, (l, r) in onboard.LOAN_KINDS.items()},
+            "bot": config.TELEGRAM_BOT_USERNAME}
+
+
+@app.post("/onboard", dependencies=ADMIN)
+def onboard_register(body: dict):
+    """One step: build, check and save the farmer the field agent entered; then first advice on his plan."""
+    try:
+        f = onboard.register(body)
+    except LookupError as e:
+        raise HTTPException(409, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    db.log(f.id, "system", "registered", f"registered by field agent; field {f.plots[0].acres:g} acres at "
+                                         f"{f.plots[0].lat:.5f}, {f.plots[0].lon:.5f}")
+    advice = [{"crop": p.crop, "lines": plan_advice_lines(coach(p, f.plots[0]), p, "en")} for p in f.plans]
+    pl = f.plots[0]
+    sangha.coordinator(f"🧑‍🌾 New farmer {f.name} ({f.village or f.district}) registered as {f.id}: {pl.acres:g} acres, "
+                       f"{', '.join(p.crop for p in f.plans) or 'no crop yet'}, {len(f.loans)} loan(s).",
+                       "farmer_registered", farmer_id=f.id, farmer=f.name, village=f.village, district=f.district,
+                       acres=pl.acres, lat=pl.lat, lon=pl.lon, crops=[p.crop for p in f.plans], loans=len(f.loans),
+                       costly_loans=sum(l.high_cost for l in f.loans), lang=f.lang, dashboard=f"/dashboard?fid={f.id}")
+    return {"farmer": _public(f), "polygon": satellite._polygon(f.plots[0]), "advice": advice,
+            "dashboard": f"/dashboard?fid={f.id}", "market": f"/app?fid={f.id}"}
+
+
+@app.get("/fpo")
+def fpo_page():
+    """FPO register: every farmer, his field on one map, risk, channel, and the live activity feed."""
+    return FileResponse(WEB / "fpo.html")
+
+
+@app.get("/registry", dependencies=ADMIN)
+def registry_list():
+    """All registered farmers with their fields (for the FPO page). Phone masked; meters are fetched per farmer."""
+    reg = {r["ref"]: r["at"] for r in db.q(
+        "SELECT ref, MIN(at) AS at FROM events WHERE farmer_id=? AND kind='farmer_registered' GROUP BY ref", (sangha.FPO_FEED,))}
+    last = {r["farmer_id"]: r["at"] for r in db.q("SELECT farmer_id, MAX(at) AS at FROM events GROUP BY farmer_id")}
+    open_tasks = {r["farmer_id"]: r["n"] for r in db.q("SELECT farmer_id, COUNT(*) AS n FROM tasks WHERE status='open' GROUP BY farmer_id")}
+    pools_in = {r["farmer_id"]: r["n"] for r in db.q("SELECT farmer_id, COUNT(*) AS n FROM pool_members GROUP BY farmer_id")}
+    out = []
+    for f in registry.all_farmers():
+        pl = f.plots[0]
+        out.append({
+            "id": f.id, "name": f.name, "village": f.village, "district": f.district, "lang": f.lang,
+            "phone": _public(f)["phone"], "demo": not f.live_data,
+            "acres": pl.acres, "lat": pl.lat, "lon": pl.lon, "polygon": satellite._polygon(pl), "traced": bool(pl.polygon),
+            "survey_no": pl.survey_no, "crops": [{"crop": p.crop, "acres": p.acres} for p in f.plans],
+            "loans": len(f.loans), "costly_loans": sum(l.high_cost for l in f.loans),
+            "owed": sum(l.principal for l in f.loans),
+            "telegram": bool(f.telegram_chat_id or store.telegram_chat(f.id)), "consent_calls": f.consent_calls,
+            "registered_at": reg.get(f.id), "last_activity": last.get(f.id),
+            "open_tasks": open_tasks.get(f.id, 0), "pools": pools_in.get(f.id, 0)})
+    return out
+
+
+@app.get("/activity", dependencies=ADMIN)
+def activity(n: int = 40):
+    """The FPO feed: registrations, group joins, orders, payments, plus fields saved and tasks done."""
+    return db.q("SELECT at, farmer_id, via, kind, text, ref FROM events WHERE farmer_id=? "
+                "OR kind IN ('field_saved', 'task_done') ORDER BY at DESC, id DESC LIMIT ?",
+                (sangha.FPO_FEED, max(1, min(n, 200))))
+
+
+@app.delete("/farmers/{fid}", dependencies=ADMIN)
+def delete_farmer(fid: str):
+    """Remove a test registration (demo farmers F001-F003 cannot be deleted)."""
+    if not registry.delete(fid):
+        raise HTTPException(404, "not found, or a demo farmer")
+    store.forget_farmer(fid); sangha.reset_farmer(fid)
+    return {"ok": True, "deleted": fid}
+
+
 @app.post("/farmers/{fid}/plans", dependencies=ADMIN)
 def add_plan(fid: str, plan: dict):
     f = _farmer(fid)
@@ -174,6 +266,8 @@ def demo_reset(fid: str | None = None):
         if not registry.reset_one(fid):
             raise HTTPException(404, "not a demo farmer")
         store.reset_farmer(fid); sangha.reset_farmer(fid)
+        if fid == "F001":            # Ramesh's story fills the harvester pool: give the demo pools back too
+            pools.reset_demo_pools()
         return {"ok": True, "reset": fid}
     registry.reset_demo(); store.reset(); db.reset()
     return {"ok": True, "reset": "all"}
@@ -358,11 +452,12 @@ def voice_tool_plan(body: dict):
 
 # ------------------------------------------------------------------ Telegram
 HELP = {"en": "Send /report for your forecast, /plan to check your crop plan, /loan to add a loan, or a photo of your loan card. "
-              "/market to buy together with other farmers, /tasks for your to-do list. You can also send a voice note.",
+              "/market to buy together with other farmers, /tasks for your to-do list, /field to mark your field. "
+              "You can also send a voice note.",
         "hi": "/report से अनुमान, /plan से फसल योजना जाँच, /loan से कर्ज़ जोड़ें, या लोन कार्ड की फोटो भेजें। "
-              "/market से मिलकर ख़रीदें, /tasks से अपने काम देखें। आवाज़ में भी भेज सकते हैं।",
+              "/market से मिलकर ख़रीदें, /tasks से अपने काम देखें, /field से अपना खेत लगाएँ। आवाज़ में भी भेज सकते हैं।",
         "kn": "ಮುನ್ಸೂಚನೆಗೆ /report, ಬೆಳೆ ಯೋಜನೆ ಪರೀಕ್ಷೆಗೆ /plan, ಸಾಲ ಸೇರಿಸಲು /loan, ಅಥವಾ ಸಾಲದ ಕಾರ್ಡ್ ಫೋಟೋ ಕಳುಹಿಸಿ. "
-              "ಒಟ್ಟಾಗಿ ಖರೀದಿಸಲು /market, ನಿಮ್ಮ ಕೆಲಸಗಳಿಗೆ /tasks. ಧ್ವನಿ ಸಂದೇಶವೂ ಕಳುಹಿಸಬಹುದು."}
+              "ಒಟ್ಟಾಗಿ ಖರೀದಿಸಲು /market, ನಿಮ್ಮ ಕೆಲಸಗಳಿಗೆ /tasks, ಜಮೀನು ಗುರುತಿಸಲು /field. ಧ್ವನಿ ಸಂದೇಶವೂ ಕಳುಹಿಸಬಹುದು."}
 
 
 def _with_offer(chat: int, f: Farmer, text: str, via: str, fresh: Farmer | None = None) -> str:
@@ -410,6 +505,9 @@ def _handle_text(chat: int, f: Farmer, text: str, via: str = "telegram") -> str:
         return intake.start(chat, "plan", f.lang)
     if text.startswith("/loan"):
         return intake.start(chat, "loan", f.lang)
+    if text.startswith(("/field", "/location")):
+        store.set_session(chat, {"flow": "field", "step": 0, "data": {}})
+        return intake.ask_field(chat, f.lang)
     if text.startswith("/lang"):
         parts = text.split()
         if len(parts) > 1 and parts[1] in ("kn", "hi", "en"):
@@ -434,7 +532,7 @@ def _handle_text(chat: int, f: Farmer, text: str, via: str = "telegram") -> str:
         store.set_session(chat, None)
         return intake.start(chat, "loan", f.lang)
     flow_reply = intake.reply(chat, f, text)
-    if flow_reply:
+    if flow_reply is not None:                              # '' = the flow already sent its message (with buttons)
         if sess and sess.get("flow") == "plan" and store.get_session(chat) is None:   # plan advice done: offer the inputs
             return _with_offer(chat, f, flow_reply, via, registry.get(f.id))
         return flow_reply
@@ -498,6 +596,8 @@ async def telegram_webhook(req: Request):
                 village="", district="Mysuru", cash_in_hand=0, household_monthly_expense=8000, other_monthly_income=0,
                 has_internet=True, live_data=True, plots=[Plot("P1", "", "", 12.2958, 76.6394, 1.0)]))   # Mysuru until he shares 📍
             store.link_telegram(f.id, chat)
+            sangha.coordinator(f"🧑‍🌾 {f.name} signed up on Telegram as {f.id} (finishing the questions now).",
+                               "farmer_registered", farmer_id=f.id, farmer=f.name, via="telegram")
             telegram.send(chat, intake.start_signup(chat))
         else:
             telegram.send(chat, "Number not registered yet. Please contact your FPO / Raitha Samparka Kendra.")
@@ -507,12 +607,12 @@ async def telegram_webhook(req: Request):
         telegram.ask_contact(chat, "ನಮಸ್ಕಾರ! BELE-SAALA (ಬೆಳೆ-ಸಾಲ). Please share your phone number to begin.")
         return {"ok": True}
     f = registry.get(fid)
-    if "location" in msg:
+    if "location" in msg:                 # 📍 button (request_location) or 📎 → Location
         f.plots[0].lat, f.plots[0].lon = float(msg["location"]["latitude"]), float(msg["location"]["longitude"])
         f.plots[0].polygon = None
         registry.save(f)
-        telegram.send(chat, {"en": "📍 Farm location saved.", "hi": "📍 खेत की लोकेशन सेव हो गई।",
-                             "kn": "📍 ಜಮೀನಿನ ಲೊಕೇಶನ್ ಉಳಿಸಲಾಗಿದೆ."}[f.lang])
+        db.log(f.id, "telegram", "field_saved", f"field location {f.plots[0].lat:.5f}, {f.plots[0].lon:.5f}")
+        intake.field_saved(chat, f)
         return {"ok": True}
     if "voice" in msg or "audio" in msg:
         media = msg.get("voice") or msg.get("audio")
@@ -570,6 +670,47 @@ def _err(e: Exception) -> HTTPException:
 @app.get("/app")
 def mini_app():
     return FileResponse(WEB / "app.html")
+
+
+@app.get("/app/field")
+def field_page():
+    """Mini App: the farmer traces his own field boundary on the satellite map (opened from the bot's 🗺️ button)."""
+    return FileResponse(WEB / "field.html")
+
+
+@app.get("/app/field/data")
+def field_data(f: Farmer = Depends(_app_farmer)):
+    p = f.plots[0]
+    return {"name": f.name, "lang": f.lang, "village": f.village, "lat": p.lat, "lon": p.lon, "acres": p.acres,
+            "polygon": [list(x) for x in p.polygon] if p.polygon else None}
+
+
+@app.post("/app/field")
+def field_save(body: dict, f: Farmer = Depends(_app_farmer)):
+    """Save the traced boundary ([lon, lat] corners): centre, area in acres; the bot confirms in his chat."""
+    try:
+        poly = [(round(float(x[0]), 6), round(float(x[1]), 6)) for x in body.get("polygon") or []]
+    except (TypeError, ValueError, IndexError):
+        raise HTTPException(400, "polygon: a list of [lon, lat] corners")
+    if len(poly) < 3:
+        raise HTTPException(400, "polygon: mark at least 3 corners")
+    lon, lat = sum(x[0] for x in poly) / len(poly), sum(x[1] for x in poly) / len(poly)
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise HTTPException(400, "polygon: corners are [lon, lat]")
+    acres = onboard.polygon_acres([list(x) for x in poly])
+    if not 0.05 <= acres <= 500:
+        raise HTTPException(400, f"polygon: {acres:.2f} acres is not a farm field (0.05 to 500)")
+    p = f.plots[0]
+    p.polygon, p.lat, p.lon, p.acres = poly, round(lat, 6), round(lon, 6), round(acres, 2)
+    registry.save(f)
+    db.log(f.id, "app", "field_saved", f"field boundary {p.acres:g} acres, {len(poly)} corners, at {p.lat:.5f}, {p.lon:.5f}")
+    chat = f.telegram_chat_id or store.telegram_chat(f.id)
+    if chat and telegram.available():
+        try:
+            intake.field_saved(chat, f, p.acres)
+        except Exception as e:  # noqa: BLE001
+            print(f"[field] telegram confirm failed: {type(e).__name__}")
+    return {"ok": True, "acres": p.acres, "lat": p.lat, "lon": p.lon, "corners": len(poly)}
 
 
 @app.get("/app/me")

@@ -136,7 +136,9 @@ def test_new_number_signs_up_then_gets_report(client):
     assert "English" in last_text(c)                       # language choice
     for answer in ["3", "Nanjangud", "2", "9000", "4000", "15000"]:
         c.post("/telegram/webhook", json=msg(answer))
-    assert "Registered" in last_text(c) and "crop" in last_text(c).lower()
+    assert "Registered" in last_text(c) and "field" in last_text(c).lower()   # asks for the field location
+    c.post("/telegram/webhook", json=msg("Later"))                              # skip: on to the crop
+    assert "crop" in last_text(c).lower()
     for answer in ["maize", "2", "June", "2", "1", "1", "8", "16000"]:
         c.post("/telegram/webhook", json=msg(answer))
     c.post("/telegram/webhook", json=msg(location={"latitude": 12.12, "longitude": 76.68}))
