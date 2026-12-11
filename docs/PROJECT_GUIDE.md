@@ -27,11 +27,13 @@ BELE-SAALA ("crop-loan" in Kannada) is an AI farm-and-money advisor for small fa
    - Dashboard: https://16-178-148-109.sslip.io/dashboard
    - API docs: https://16-178-148-109.sslip.io/docs
    - Bot: @belesaala_bot on Telegram
+   - Pitch film: `video/renders/same-harvest.mp4` ("Same Harvest. Different Year.", 96 s; the old 66 s film `video/renders/bele-saala-pitch.mp4` is the backup)
+   - Pitch deck: [`BELE-SAALA-pitch.pptx`](BELE-SAALA-pitch.pptx) (10 slides; sources in [`deck-sources.md`](deck-sources.md)), used with [`demo-script.md`](demo-script.md) (8½-minute pitch)
 2. **Run it on a laptop** (no keys needed; everything falls back to demo data):
    ```bash
    python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
    .venv/bin/uvicorn belesaala.api:app --reload      # http://localhost:8000/dashboard
-   .venv/bin/python -m pytest -q                     # 23 tests, no network calls
+   .venv/bin/python -m pytest -q                     # 24 tests, no network calls
    ```
 3. **Read in this order:**
    - [`README.md`](../README.md)
@@ -291,7 +293,7 @@ All three send `X-Cron-Key: <CRON_KEY>`.
 | Hosting | AWS EC2 t3.small (Mumbai, ap-south-1), Docker Compose, Caddy (automatic HTTPS on sslip.io) |
 | CI/CD | GitHub Actions: tests on every push and PR; on `main`, rsync to EC2 → `docker compose up --build` → health check |
 | Storage | JSON files in a Docker volume (`farmers.json`, `state.json`) |
-| Tests | pytest, 23 tests; external services are blanked, so tests never call real APIs |
+| Tests | pytest, 24 tests; external services are blanked, so tests never call real APIs |
 
 ## 10. Deploy and CI/CD
 

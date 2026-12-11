@@ -11,10 +11,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/uvicorn belesaala.api:app --reload   # dashboard: http://localhost:8000/dashboard · API docs: /docs
 .venv/bin/python scripts/demo.py kn            # terminal version; en / hi; --weather for live rain
 .venv/bin/python scripts/telegram_poll.py       # talk to the bot from a laptop (no public URL needed)
-.venv/bin/python -m pytest -q                  # 23 tests incl. full Telegram chat flows
+.venv/bin/python -m pytest -q                  # 24 tests incl. full Telegram chat flows
 ```
 Fill `.env` (copy `.env.example`) as accounts arrive; the dashboard's status pills turn cyan when a service is connected.
-**Complete guide (users, algorithm, keys): `docs/PROJECT_GUIDE.md`** · 7-min pitch script: `docs/demo-script.md` · Team plan: `docs/TEAM_PLAN.md` · Voice agent setup: `docs/elevenlabs-agent.md` · AWS: `deploy/README.md`
+**Complete guide (users, algorithm, keys): `docs/PROJECT_GUIDE.md`** · 8½-min pitch script: `docs/demo-script.md` · Team plan: `docs/TEAM_PLAN.md` · Voice agent setup: `docs/elevenlabs-agent.md` · AWS: `deploy/README.md`
 Missing keys never break the demo: satellite → synthetic NDVI curve, prices → MSP, channels → printed.
 
 ## Layout

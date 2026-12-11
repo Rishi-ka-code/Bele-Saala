@@ -1,0 +1,378 @@
+# BELE-SAALA: owner and developer guide
+
+Team Khaos · HACKKSHETRA 3.0 · December 2026
+
+This guide covers where everything lives, what you see in each console, and what to do when something breaks.
+For how the forecast works and what the farmer sees, read `docs/PROJECT_GUIDE.md`.
+
+> **Never copy a secret into this file, a chat, a screenshot or git.** That covers API keys, tokens, `CRON_KEY`, the SSH key and phone numbers. This guide names the variables only.
+
+**Live server:** https://16-178-148-109.sslip.io (`/dashboard`, `/docs`, `/health`)
+**Repo:** https://github.com/Rishi-ka-code/Bele-Saala (branch `main`)
+
+| Person | Owns |
+|---|---|
+| Subhash | Telegram bot, n8n, GitHub Actions CI/CD, integration |
+| Rohan | AWS EC2 server (the AWS account is Rohan's) |
+| Rishi | ElevenLabs voice agent, Twilio number |
+| Chaithanya | watsonx, Earth Engine, data.gov.in, `VERIFY` numbers, dashboard design |
+
+---
+
+## 1. Map of everything
+
+### 1.1 The big picture
+
+```
+ laptop (repo)  --git push main-->  GitHub: Rishi-ka-code/Bele-Saala
+                                        |
+                                        v
+                       GitHub Actions "CI/CD" (.github/workflows/deploy.yml)
+                       job test:   pip install + pytest (24 tests)
+                       job deploy: rsync -> EC2, docker compose up -d --build,
+                                   then check that /dashboard returns 200
+                                        |  SSH as ubuntu (secrets EC2_HOST, EC2_SSH_KEY)
+                                        v
+ +------------------ AWS EC2 t3.small, ap-south-1 (Mumbai), Rohan's account -----------+
+ |  /opt/belesaala   code, .env (keys), secrets/gee-key.json (read-only mount)        |
+ |                                                                                    |
+ |  [caddy]  ports 80/443, automatic HTTPS for 16-178-148-109.sslip.io                |
+ |     |  reverse_proxy                                                               |
+ |     v                                                                              |
+ |  [api]  FastAPI/uvicorn :8000  ->  Docker volume api-data at /data                 |
+ |                                    (farmers.json, state.json)                      |
+ +------------------------------------------------------------------------------------+
+        ^ webhook             ^ tool webhooks            ^ X-Cron-Key (not live yet)
+        |                     |                          |
+   Telegram Bot API     ElevenLabs agent <-> Twilio    n8n cloud schedules
+   @belesaala_bot       (outbound calls)
+
+ Outbound calls from api:  Telegram sendMessage · ElevenLabs outbound call + Scribe STT ·
+   Anthropic (Claude Haiku) or IBM watsonx (Granite) · Google Earth Engine (Sentinel-2) ·
+   data.gov.in Agmarknet · Open-Meteo weather (no key)
+```
+
+### 1.2 Where it lives
+
+| What | Where | Notes |
+|---|---|---|
+| Source code | `belesaala/` in the repo | Python package, described below |
+| Dashboard page | `belesaala/web/index.html` | One file. Served at `/dashboard`. Loads the Leaflet map from unpkg. |
+| Tests | `tests/` | `conftest.py` blanks every external key, so tests never call a real service |
+| Local helpers | `scripts/demo.py`, `scripts/telegram_poll.py` | Terminal demo; poll the bot from a laptop. Polling **deletes the webhook**. |
+| Container | `Dockerfile`, `docker-compose.yml` | Two services, `api` and `caddy`. Sets `VAR_DIR=/data`. |
+| HTTPS config | `deploy/Caddyfile` | `{$DOMAIN}` reverse-proxies to `api:8000` |
+| First-boot script | `deploy/user-data.sh` | Installs Docker and creates `/opt/belesaala` |
+| Server setup | `deploy/README.md` | Launch, keys, deploy, webhook, tear-down |
+| CI/CD | `.github/workflows/deploy.yml` | Runs tests, then deploys `main` |
+| Schedules | `n8n/daily_alerts.json`, `n8n/unread_to_call.json` | Import into n8n cloud. **Not switched on yet.** |
+| Settings template | `.env.example` | Names only. The real `.env` is git-ignored. |
+| Local data | `var/farmers.json`, `var/state.json` | Git-ignored. Created on first run. |
+| Server code | `/opt/belesaala` on EC2 | Overwritten on every deploy, except `.env`, `var`, `secrets` |
+| Server keys | `/opt/belesaala/.env` | Edit with `nano`. Deploys never touch it. |
+| Earth Engine key | `/opt/belesaala/secrets/gee-key.json` | Mounted read-only at `/app/secrets` |
+| Server data | Docker volume `api-data`, at `/data` inside `api` | `farmers.json`, `state.json`. It survives rebuilds. |
+| HTTPS certificates | Docker volume `caddy-data` | Caddy renews them itself |
+| Docs | `docs/` | `PROJECT_GUIDE`, `TEAM_PLAN`, `elevenlabs-agent`, `demo-script`, `deck-sources`, this file. PDFs are in `docs/pdf/`. |
+| Pitch deck | `docs/BELE-SAALA-pitch.pptx` | |
+| Design notes | `DESIGN.md`, `PRODUCT.md` (repo root) | Dashboard design system |
+| Video | `../../video/` (sibling of `project/`) | HyperFrames project. The current film is `renders/same-harvest.mp4`. |
+
+### 1.3 Code modules
+
+| Module | Does |
+|---|---|
+| `api.py` | Every HTTP route (§2.2). Telegram chat logic is in `_handle_text` and `telegram_webhook`. |
+| `config.py` | Reads `.env` and the environment. Normalises demo phones to the +91 format. |
+| `pipeline.py` | `analyse()` runs forecast, cash flow and coach. `facts()` is the only number source for the AI. |
+| `engines/forecast.py` | NDVI → health index → yield → Monte-Carlo income P10/P50/P90 |
+| `engines/cashflow.py` | 12-month cash simulation, Debt-Trap Meter, fixes, re-simulation |
+| `engines/plan_coach.py` | Fertiliser, seed, selling time, schemes |
+| `engines/reminders.py` | EMI, EMI-soon, sowing, spray-before-rain lines |
+| `sources/satellite.py` | Earth Engine Sentinel-2 NDVI (S1 radar code is present but unused). Falls back to a synthetic curve. |
+| `sources/mandi.py` | data.gov.in Agmarknet prices, cached for 1 hour. Falls back to MSP. |
+| `sources/weather.py` | Open-Meteo rain (no key) |
+| `sources/loan_card.py` | Reads a loan-card photo with RapidOCR |
+| `messages/compose.py` | kn/hi/en message templates |
+| `messages/llm.py` | Picks Claude or watsonx. A fact-check rejects any number not in the facts. |
+| `channels/router.py` | `deliver()` sends by Telegram if linked, otherwise by call. `escalate()` turns unread alerts into calls. |
+| `channels/telegram.py` | Bot API: send, contact button, callback, `set_webhook`, download |
+| `channels/voice.py` | ElevenLabs outbound call through Twilio |
+| `channels/speech.py` | Voice note → text (ElevenLabs Scribe) |
+| `channels/intake.py` | Step-by-step `/plan`, `/loan` and sign-up questions |
+| `registry.py` | Farmers in `farmers.json`. Seeds the 3 demo farmers. |
+| `store.py` | Alerts, Telegram links and chat sessions in `state.json` |
+| `net.py` | HTTPS with certifi CA bundle. Sends `User-Agent: BELE-SAALA/1.0`. |
+| `data/crops.py`, `data/demo.py` | Reference numbers (check every `VERIFY`). Demo farmers F001–F003. |
+
+---
+
+## 2. What the owner sees, console by console
+
+### 2.1 Dashboard: `/dashboard`
+
+| Part | What you see | What it means |
+|---|---|---|
+| Sidebar: Farmer, As of | Drop-down of all farmers and a date | The date defaults to `DEMO_DATE` (2025-09-20, mid-season story) |
+| Sidebar: status pills | Telegram · AI call · Satellite · AI answers, each **live** or **demo** | Comes from `/health`. "demo" means that key is missing. |
+| Overview | Verdict, Debt-Trap Meter 0–100 | Safe, watch or danger for this farmer |
+| The year ahead | 12-month calendar: crops, loan payments, cash bars and whiskers | Hatched red means short of money. The ringed month is when money runs out. |
+| What changes | Fixes and "Saved this year" | Calculated by code and re-simulated. No AI. |
+| Crop health from space | NDVI of the plot against a healthy crop | The note says "Demo curve" or "Sentinel-2". Demo farmers always show the demo curve (`live_data=false`). |
+| Loans | Lender, repayment, owed, interest | Above 12% a year is marked high cost |
+| Plot | Map and facts | Illustrative location for demo farmers |
+| What he hears | Message lines in ಕನ್ನಡ / हिंदी / EN | The exact text sent or spoken |
+| Sent to the farmer | Alert log | The farmer's last 12 alerts |
+
+**The three buttons are real. They send real messages and place real calls.**
+
+| Button | Calls | What actually happens |
+|---|---|---|
+| Send alert | `POST /farmers/{id}/alert` | Linked on Telegram: a Telegram message with a ✅ button. **Not linked: an AI phone call** (`consent_calls` is on by default). |
+| Place AI call | `POST /farmers/{id}/call` | Rings the farmer's phone through ElevenLabs and Twilio at once |
+| Simulate unread → auto-call | `POST /demo/unread-to-call` | Back-dates that farmer's unacknowledged Telegram alerts, then escalates them. That is one real call. It shows "No unread alert…" if nothing was sent first. |
+
+### 2.2 API docs `/docs`, health `/health`, alerts `/alerts`
+
+`/docs` is Swagger, where every route can be tried. **"Try it out" runs the route for real**, so a call route places a real call.
+
+| Route | Who calls it | Key? |
+|---|---|---|
+| `GET /`, `/dashboard`, `/health`, `/farmers`, `/farmers/{id}/view`, `/alerts` | Dashboard, you | none |
+| `POST /farmers`, `/farmers/{id}/plans`, `/farmers/{id}/loans`, `/plan/check`, `/ask` | Field agent, dashboard, tests | none |
+| `POST /farmers/{id}/alert`, `/farmers/{id}/call`, `/demo/unread-to-call`, `/demo/reset`, `/alerts/{aid}/ack` | Dashboard buttons, demo | none |
+| `POST /alerts/daily`, `/reminders/run`, `/alerts/escalate` | n8n | `X-Cron-Key` (if `CRON_KEY` is set) |
+| `POST /voice/tools/report`, `/voice/tools/plan` | ElevenLabs agent tools | none |
+| `POST /telegram/webhook` | Telegram | none |
+
+`/health` returns JSON:
+
+| Flag | True when | If false |
+|---|---|---|
+| `ok` | Always, if the app runs | No answer at all means the site is down (§7) |
+| `telegram` | `TELEGRAM_BOT_TOKEN` is set | Messages are only printed to logs |
+| `call` | `ELEVENLABS_API_KEY`, `ELEVENLABS_AGENT_ID` and `ELEVENLABS_PHONE_NUMBER_ID` are all set | No calls; alerts get the note "printed only" |
+| `stt` | `ELEVENLABS_API_KEY` is set | Voice notes get the help text back |
+| `llm` | The chosen provider has its key (§3) | Free questions get the help text |
+| `satellite` | `GEE_PROJECT` is set | Demo NDVI curve. It does **not** test the key file; see logs for `[satellite] Earth Engine failed`. |
+| `demo_date` | Shows `DEMO_DATE` | |
+
+`/alerts` lists every alert, newest first. The fields to read are `farmer_id`, `kind` (report, emi, sowing…), `channel` (telegram, call, none), `acked`, `escalated`, `call` (ElevenLabs response, including the conversation id) and `note` ("not configured; printed only").
+
+### 2.3 GitHub
+
+| Where | Look at |
+|---|---|
+| **Actions → CI/CD** | Every push gets a run. **Green** means tests passed, and on `main` the site was redeployed and `/dashboard` returned 200. **Red** means open the run, click the red step and read the log. |
+| Red at `pytest` | A test failed. Nothing was deployed; the old version is still live. |
+| Red at Copy code / Rebuild | SSH or Docker problem on the server (§7) |
+| Red at Health check | Built, but `/dashboard` is not 200. Check `docker compose logs api`. |
+| Yellow warning "skipping deploy" | `EC2_HOST` or `EC2_SSH_KEY` is not set |
+| **Settings → Secrets and variables → Actions** | `EC2_HOST` (server IP) and `EC2_SSH_KEY` (full `.pem` contents). Values are hidden; you can only replace them. |
+| Actions → CI/CD → Run workflow | Redeploy `main` by hand |
+
+### 2.4 AWS Console (Rohan's account, region **Mumbai ap-south-1**)
+
+| Where | Look at | Meaning |
+|---|---|---|
+| EC2 → Instances → `belesaala` | **Instance state** Running; status checks 2/2 | Stopped means the site is down. Restarting gives a **new IP** unless an Elastic IP is attached. |
+| Same page | **Public IPv4** | Must match `EC2_HOST` and the sslip.io name (dots → dashes) |
+| Security tab → security group | Inbound 22, 80, 443 from 0.0.0.0/0 | 22 for GitHub Actions SSH; 80/443 for Caddy and HTTPS |
+| Monitoring tab (CloudWatch basic) | CPU %, network, status checks, 5-minute points | CPU near 100% for long periods means t3.small credits are running out |
+| Billing → Credits / Bills / Free tier | Remaining credits, month-to-date cost | t3.small costs about ₹2.5 an hour. Running counts; terminated stops the cost. |
+
+### 2.5 On the server (SSH)
+
+```bash
+ssh -i ~/.ssh/belesaala.pem ubuntu@<EC2_HOST>
+cd /opt/belesaala
+docker compose ps                     # api and caddy both "Up"
+docker compose logs -f api            # live app log (Ctrl+C to leave)
+docker compose logs --tail 100 caddy  # HTTPS / certificate problems
+nano .env                             # keys; then: docker compose up -d --force-recreate api
+docker compose exec api cat /data/farmers.json   # farmers
+docker compose exec api cat /data/state.json     # alerts, Telegram links, sessions
+```
+
+Useful log lines: `[router] (call not configured) would send…` · `[satellite] Earth Engine failed…` · `[mandi] data.gov.in failed…` · uvicorn access lines show every request and its status code.
+
+### 2.6 Service consoles
+
+| Console | Where | Look at |
+|---|---|---|
+| **Telegram** | @BotFather → `/mybots` → @belesaala_bot | Token (revoke or regenerate here), name, commands |
+| Telegram webhook | Open `https://api.telegram.org/bot<TOKEN>/getWebhookInfo` in your own browser (never paste it anywhere) | `url` must be `https://16-178-148-109.sslip.io/telegram/webhook`. Read `last_error_message` and `pending_update_count`. |
+| **ElevenLabs** | Agents → **BELE-SAALA** → Conversations | One row per call: duration, status, full **transcript**, audio, and the error if it failed. The call's id is also in `/alerts` (`call`). |
+| | Agent settings | Kannada, `eleven_v3_conversational`, LLM `claude-haiku-5-5`, first message `{{script}}`, dynamic variables `script`, `facts`, `language`, tools `get_report` and `check_plan` |
+| | Phone numbers | The imported Twilio number. Its id is `ELEVENLABS_PHONE_NUMBER_ID`. |
+| | Usage / Subscription | Credits used by calls and by Scribe speech-to-text |
+| **Twilio** (trial) | Monitor → Logs → **Calls** | Each call: status (completed, busy, no-answer, failed), duration and error code |
+| | Phone Numbers → **Verified Caller IDs** | Trial calls reach **only** these numbers. Every demo phone must be on the list. |
+| | Voice → Settings → **Geo permissions** | **India** must be ticked, or calls to +91 fail |
+| | Balance (top bar) | Trial credit. Trial calls start with a short trial notice before the agent speaks. |
+| **Anthropic Console** | platform.claude.com → Usage / Billing / API Keys | Cost per day, and the key behind `ANTHROPIC_API_KEY` (revoke here) |
+| **Google Cloud / Earth Engine** | Cloud console → project `GEE_PROJECT` → IAM → Service accounts | The account in `gee-key.json`. It needs Earth Engine access and the EE API enabled. Keys are managed here. |
+| **data.gov.in** | My account → API key | The key behind `DATA_GOV_API_KEY` |
+| **IBM watsonx** | Project → Manage | `WATSONX_PROJECT_ID`; API key in IBM Cloud IAM |
+| **n8n cloud** (once live) | Workflows → Executions | Each run is green or red. Open one to see the HTTP status (401 means a wrong `X-Cron-Key`) and the JSON answer (`sent`, `escalated`). |
+
+---
+
+## 3. Configuration (`.env`)
+
+The app reads `.env` from the repo root (locally) or through `env_file` (Docker). Missing keys never crash the app; that feature falls back to demo data or "printed only".
+
+| Variable | What it does | Where to get it | If missing |
+|---|---|---|---|
+| `TELEGRAM_BOT_TOKEN` | Bot sends, receives and downloads files | @BotFather | No Telegram; alerts printed |
+| `ELEVENLABS_API_KEY` | Outbound calls and voice-note STT | ElevenLabs → API keys | No calls, no voice notes |
+| `ELEVENLABS_AGENT_ID` | Which agent speaks | Agent page | No calls |
+| `ELEVENLABS_PHONE_NUMBER_ID` | Twilio number imported into ElevenLabs | Agents → Phone numbers | No calls |
+| `LLM_PROVIDER` | `claude`, `watsonx` or `auto` (Claude if its key is set, else watsonx) | — | `auto` |
+| `ANTHROPIC_API_KEY` | Claude answers free questions | platform.claude.com → API Keys | Uses watsonx, or the help text |
+| `ANTHROPIC_MODEL` | Model id | — | `claude-haiku-5-5` |
+| `WATSONX_API_KEY`, `WATSONX_PROJECT_ID` | IBM Granite answers | IBM Cloud / watsonx project | watsonx off |
+| `WATSONX_URL`, `WATSONX_MODEL` | Region, model | — | us-south, `ibm/granite-3-8b-instruct` |
+| `GEE_PROJECT` | Earth Engine Cloud project id | Cloud console | Demo NDVI curve |
+| `GEE_KEY_FILE` | Service-account JSON path | — | `secrets/gee-key.json`. Without the file, the app tries a personal `earthengine authenticate` login. |
+| `DATA_GOV_API_KEY` | Agmarknet mandi prices | data.gov.in | MSP price range |
+| `DEMO_PHONE`, `_2`, `_3` | Phones of Ramesh (kn), Lakshmi (hi), Suresh (en). Sharing one in Telegram links that farmer; calls ring it. | Team phones, each verified in Twilio | Placeholder numbers; nobody can link or be called |
+| `OPEN_SIGNUP` | Unknown numbers can register in Telegram | — | `true` |
+| `ESCALATE_AFTER_MIN` | Minutes before an unread Telegram alert becomes a call | — | `120` |
+| `CRON_KEY` | Shared secret for the 3 schedule endpoints | `python3 -c "import secrets;print(secrets.token_urlsafe(24))"` | **Schedule endpoints are open to anyone** |
+| `DOMAIN` | Caddy site name, e.g. `<ip-with-dashes>.sslip.io` | Server IP | Caddy cannot get a certificate |
+| `PUBLIC_URL` | `https://<DOMAIN>`, used to set the webhook | — | `http://localhost:8000` |
+| `DEMO_DATE` | Dashboard "today"; empty means the real date | — | `2025-09-20` |
+| `VAR_DIR`, `STATE_FILE`, `FARMERS_FILE` | Data location | Docker sets `VAR_DIR=/data` | `var/` |
+
+`.env.example` does not list `GEE_KEY_FILE`, `DOMAIN`, `PUBLIC_URL`, `DEMO_DATE`, `VAR_DIR`, `STATE_FILE` or `FARMERS_FILE`. On the server, add `DOMAIN` and `PUBLIC_URL` yourself.
+
+---
+
+## 4. Runbook: common operations
+
+**Deploy.** Push or merge to `main`. Watch Actions → CI/CD go green (about 1–5 minutes), then open `/health`.
+
+**Roll back.** Never force-push. Run `git revert <bad-commit>` and `git push origin main`; the pipeline redeploys the old code. A `.env` change is not in git: undo it by hand on the server.
+
+**Edit server `.env`.** SSH in, `cd /opt/belesaala && nano .env`, then run `docker compose up -d --force-recreate api`. A plain restart does not re-read `env_file`.
+
+**Rotate a key** (example: `CRON_KEY`):
+
+1. Make a new value.
+2. Put it in the server `.env` and recreate `api`.
+3. Update the `X-Cron-Key` header in both n8n workflows.
+4. Run one n8n execution; expect 200, not 401.
+
+For a provider key, revoke the old one in that provider's console first, then repeat steps 2–4.
+
+**Reset the demo and re-link phones.** `POST /demo/reset` (from `/docs`). It deletes `farmers.json` and re-seeds F001–F003, **which also deletes every farmer who signed up**. It also clears all alerts, sessions and **Telegram links**. Then, on each demo phone: open @belesaala_bot → `/start` → "Share phone number". Ramesh's phone links to F001, and so on.
+
+**Add a farmer through the API** (`POST /farmers`; `name`, `phone`, `lat`, `lon` are required):
+```json
+{"name": "Manju", "phone": "+91XXXXXXXXXX", "lang": "kn", "village": "Hunsur",
+ "district": "Mysuru", "lat": 12.31, "lon": 76.29, "acres": 2, "live_data": true}
+```
+The answer contains the new id with the phone masked. Then add a plan (`POST /farmers/{id}/plans`) and loans (`POST /farmers/{id}/loans`). The fields are in `models.py` (`CropPlan`, `Loan`).
+
+**Why didn't a call answer?** Check these in order:
+
+1. `/alerts`: is there a `call` field, or the note "printed only"?
+2. ElevenLabs → Conversations: the transcript and the failure reason.
+3. Twilio → Monitor → Calls: the status and error code.
+4. Is the number in Verified Caller IDs? Is India allowed in Geo permissions?
+
+**Check costs.** Look at Anthropic Usage, ElevenLabs Usage, Twilio balance, AWS Billing and CloudWatch CPU.
+
+**Switch the LLM.** Set `LLM_PROVIDER=claude|watsonx|auto` in `.env`, recreate `api`, and check `/health` `llm`. This changes only the bot's free answers. **The phone agent's LLM is set separately**, in the ElevenLabs agent settings.
+
+**Turn on n8n (not live yet).** Read the warning below first.
+
+1. n8n → Import from file: `n8n/daily_alerts.json` (07:00 daily, `/alerts/daily` and `/reminders/run`) and `n8n/unread_to_call.json` (every 15 min, `/alerts/escalate`).
+2. In each HTTP node, replace `YOUR-SERVER` with `16-178-148-109.sslip.io` and set the `X-Cron-Key` value to `CRON_KEY`.
+3. Check workflow Settings → Timezone = `Asia/Kolkata` (already in the files).
+4. Test by hand with `?dry_run=true` added to each URL. Then Activate.
+
+> **What `dry_run` really does** (`api.py`, `router.py`):
+>
+> - `/alerts/daily` and `/reminders/run`: it skips sending but **still saves the alert** in `state.json`. A Telegram-linked alert saved this way stays unacknowledged, so a later real `/alerts/escalate` **will call** that farmer after `ESCALATE_AFTER_MIN`.
+> - `/alerts/escalate`: it skips the call but **still marks the alerts `escalated`**, so they will never be called later.
+>
+> After testing, run `/demo/reset` before the real schedule starts. Also note: farmers who are not linked get **calls** from `/alerts/daily` and `/reminders/run`, one per reminder line, every day.
+
+**Run it locally:**
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/uvicorn belesaala.api:app --reload      # http://localhost:8000/dashboard
+.venv/bin/python -m pytest -q                     # 24 tests, no real services
+```
+A local `.env` with real keys makes the local buttons send real messages too. Don't run `scripts/telegram_poll.py` against the live bot; it deletes the server webhook.
+
+---
+
+## 5. Costs and limits
+
+| Item | Cost |
+|---|---|
+| Telegram | Free |
+| AI phone call | About ₹20 per 2-minute call (Twilio and ElevenLabs together) |
+| Claude Haiku 5.5 | A few paise per answer |
+| EC2 t3.small, Mumbai | About ₹2.5 an hour, paid from Rohan's credits. It runs until **terminated**. |
+| Earth Engine | Free for non-commercial use |
+| data.gov.in, Open-Meteo | Free |
+
+**Known limits**
+
+- Storage is two JSON files with a process lock. That is fine for a demo, but there is no database or backup. Copy `/data` out of the volume if you need it kept.
+- Twilio trial: a US number, calls only to verified numbers, and a short trial notice at the start of each call.
+- n8n schedules are not switched on. Escalation only happens through the dashboard button.
+- The `VERIFY` numbers in `data/crops.py` still need checking against sources.
+- Sentinel-1 radar code exists but is not used. Demo farmers always use the scripted NDVI curve.
+- The ElevenLabs outbound URL is marked `VERIFY` in `voice.py`.
+- `earthengine-api` is installed only in the Docker image, so a laptop falls back to the demo curve.
+
+---
+
+## 6. Security and privacy checklist
+
+| Check | How |
+|---|---|
+| Secrets never in git | `.gitignore` covers `.env`, `secrets/`, `*.json.key`, `gee-key*.json`, `var/`. Before a commit, run `git status` and make sure none of these appear. |
+| Deploy never copies secrets | rsync excludes `.env`, `secrets`, `var`, `.git`, `.github`, `.venv` |
+| Phones masked | `/farmers/{id}/view` and the farmer-registration answers show `+91•••••••43`-style masking |
+| Own-number linking | Telegram accepts a contact only if its `user_id` is the sender's. A forwarded contact card is refused. |
+| Schedule endpoints | Protected by `X-Cron-Key` **only when `CRON_KEY` is set**. Keep it set on the server. |
+| Open endpoints | Alert, call, unread-to-call, reset, register, voice tools and the webhook have **no auth**. Anyone with the URL can trigger a call or wipe the demo. Share the URL only with the team and judges. |
+| SSH key | `belesaala.pem` lives in `~/.ssh` with permission 600, plus the GitHub secret. It is never in chat or git. |
+| Earth Engine key file | `chmod 600`, in `/opt/belesaala/secrets`, mounted read-only |
+
+**If a key leaks:**
+
+1. Revoke it in the provider's console now.
+2. Make a new one and put it in the server `.env`.
+3. Recreate `api`.
+4. Update n8n or GitHub if they use that key.
+5. If it reached git, rewriting history is not enough: the key is already public, so treat it as burnt.
+6. For a leaked SSH key: delete the key pair in EC2, create a new one, put it on the server (`~/.ssh/authorized_keys`), and replace `EC2_SSH_KEY`.
+
+---
+
+## 7. Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| Actions red at `pytest` | A test failed | Run `pytest -q` locally, fix it, push. The live site is unchanged. |
+| Actions red at SSH / Copy code | Instance stopped, the IP changed, or the key is wrong | Check the EC2 state and IP; update `EC2_HOST` or `EC2_SSH_KEY` |
+| Actions red at Health check | Container crashed or Caddy has no certificate | `docker compose logs api` / `caddy`; check `DOMAIN` in `.env` |
+| Site down (no answer) | Instance stopped, or containers down | Start the instance; `docker compose up -d`. A new IP means updating secrets, `DOMAIN`, the webhook and n8n. |
+| Telegram bot silent | Webhook missing or wrong (often after `telegram_poll.py`), or the token is not set | `getWebhookInfo`; re-run the `set_webhook` command from `deploy/README.md` §4 |
+| Bot answers only with the help text | `/health` `llm` is false, or the fact-check rejected the reply | Set the provider key; check the logs |
+| "Place AI call" does nothing | `/health` `call` is false; the alert says "printed only" | Set all 3 `ELEVENLABS_*` variables; recreate `api` |
+| Call placed but the phone never rings | Twilio trial: number not verified, or India not in Geo permissions | Twilio console: Verified Caller IDs, Geo permissions |
+| Call rings, agent silent or odd | Agent LLM or first-message setting; several calls at once | Check the agent settings and transcript. The code now makes one call per farmer per escalation run. |
+| Demo numbers look wrong | Someone ran `/plan` or `/loan` while linked as Ramesh, which saved a new plan | `POST /demo/reset`, then re-link the phones |
+| Mandi shows `msp-default` | data.gov.in timed out, or no key | The key must be set. The app already sends `User-Agent: BELE-SAALA/1.0`; read `[mandi]` in the logs. |
+| Satellite pill live but the curve is "Demo" | Demo farmer (`live_data=false`), or Earth Engine failed | Use a live farmer; check `secrets/gee-key.json`, `GEE_PROJECT`, the service account's EE access, and the logs |
+| `SSL: CERTIFICATE_VERIFY_FAILED` locally | python.org macOS build has no CA bundle | `pip install -r requirements.txt` (certifi). `net.py` uses it. |
+| n8n run returns 401 | Wrong or missing `X-Cron-Key` | Paste the current `CRON_KEY` |
+| Disk full or build fails | Old images | `docker system prune -f` on the server |
