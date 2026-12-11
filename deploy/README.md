@@ -75,7 +75,7 @@ docker compose logs -f api   # live logs; Ctrl+C to leave
 - Send the address to Subhash (for n8n) and to Rishi (for the voice-agent tools).
 - Don't run `scripts/telegram_poll.py` against the bot after this: it deletes the webhook.
 
-**Changing a key later:** `nano /opt/belesaala/.env` on the server, then `docker compose up -d`. Deploys never overwrite `.env`.
+**Changing a key later:** `nano /opt/belesaala/.env` on the server, then `cd /opt/belesaala && docker compose up -d --force-recreate api`. Deploys never overwrite `.env`.
 
 n8n (Subhash's n8n cloud): import `n8n/*.json`, replace `YOUR-SERVER` with `<ip-with-dashes>.sslip.io` and the `X-Cron-Key` value with `CRON_KEY` from `.env`, then activate both workflows.
 
