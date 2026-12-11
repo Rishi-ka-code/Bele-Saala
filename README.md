@@ -10,6 +10,7 @@ answers questions, and a fact-check rejects any reply with a number not in the f
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/uvicorn belesaala.api:app --reload   # dashboard: http://localhost:8000/dashboard · API docs: /docs
 .venv/bin/python scripts/demo.py kn            # terminal version; en / hi; --weather for live rain
+.venv/bin/python scripts/telegram_poll.py       # talk to the bot from a laptop (no public URL needed)
 .venv/bin/python -m pytest -q                  # 16 tests incl. full Telegram chat flows
 ```
 Fill `.env` (copy `.env.example`) as accounts arrive; the dashboard's status pills turn cyan when a service is connected.
