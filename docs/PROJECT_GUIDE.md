@@ -16,10 +16,10 @@ BELE-SAALA ("crop-loan" in Kannada) is an AI farm-and-money advisor for small fa
 |---|---|---|
 | **Farmer** (small or marginal, 1 to 5 acres, often with informal loans) | **Telegram bot @belesaala_bot**, or a **normal phone call**. No app to install. | Gets his report and reminders; asks questions by text or voice note; adds his crop plan (`/plan`) and loans (`/loan`, or a photo of the loan card); shares his farm location. A farmer with no smartphone just answers the call. |
 | **Field agent / FPO / Raitha Samparka Kendra staff** | **Dashboard** (`/dashboard`) and the API (`/docs`) | Registers farmers (`POST /farmers`), sees each farmer's meter, year ahead, crop health and fixes; sends an alert or places a call from the dashboard. |
-| **Our team (admin)** | Dashboard demo buttons, API docs, n8n, AWS, GitHub | Resets the demo, runs schedules, deploys. |
+| **Our team (admin)** | Dashboard demo buttons, API docs, n8n (being set up), AWS, GitHub | Resets the demo, triggers alerts and calls, deploys. |
 | **Judges** | Dashboard on the projector, phone on speaker, and the bot on their own phones (self sign-up) | See the full loop live. |
 
-**The two "doors":** a message goes to Telegram if the farmer's chat is linked. If he doesn't press ✅ within `ESCALATE_AFTER_MIN` minutes (120), n8n's 15-minute check turns it into an AI call. A farmer without Telegram gets the call directly.
+**The two "doors":** a message goes to Telegram if the farmer's chat is linked. If he doesn't press ✅ within `ESCALATE_AFTER_MIN` minutes (120), a 15-minute check turns it into an AI call. A farmer without Telegram gets the call directly. *Status: the check is built (`/alerts/escalate`); running it every 15 minutes with n8n is in progress, so today it is triggered from the dashboard.*
 
 ## 3. Start here (new teammate)
 
@@ -65,7 +65,7 @@ BELE-SAALA ("crop-loan" in Kannada) is an AI farm-and-money advisor for small fa
    │ Telegram bot  ·  ElevenLabs voice agent on Twilio  ·  Scribe STT │
    │ loan-card OCR (RapidOCR)  ·  sign-up / plan / loan chat flows    │
    └──────────────────────────────────────────────────────────────────┘
-        ▲ schedules: n8n cloud → /alerts/daily, /reminders/run (7 AM), /alerts/escalate (every 15 min)
+        ▲ schedules (IN PROGRESS): n8n cloud → /alerts/daily, /reminders/run (7 AM), /alerts/escalate (every 15 min)
 ```
 
 Everything runs in **one FastAPI server** (`belesaala/api.py`) on AWS EC2, behind Caddy for HTTPS.
@@ -261,7 +261,9 @@ All keys live in `.env` (and the Earth Engine key file in `secrets/`). Every one
 | `/lang kn`, `/lang hi`, `/lang en` | Changes his language |
 | Anything else | Claude answers from his own facts (fact-checked) |
 
-## 8. Schedules (n8n cloud)
+## 8. Schedules (n8n cloud): in progress
+
+**Status:** the three endpoints are built, protected by `CRON_KEY`, and live on the server. The two n8n workflow files are in `n8n/`. They are **not switched on yet**: until they are, the same actions are triggered from the dashboard (**Send alert**, **Simulate unread alert → auto-call**).
 
 | Workflow | When | Calls | Does |
 |---|---|---|---|
@@ -285,7 +287,7 @@ All three send `X-Cron-Key: <CRON_KEY>`.
 | Voice | ElevenLabs Agents (`eleven_v3_conversational`, Kannada) on a Twilio number; ElevenLabs Scribe for speech-to-text |
 | OCR | RapidOCR (ONNX, runs on CPU) |
 | Messaging | Telegram Bot API (webhook) |
-| Schedules | n8n cloud |
+| Schedules | n8n cloud (being connected; endpoints are live) |
 | Hosting | AWS EC2 t3.small (Mumbai, ap-south-1), Docker Compose, Caddy (automatic HTTPS on sslip.io) |
 | CI/CD | GitHub Actions: tests on every push and PR; on `main`, rsync to EC2 → `docker compose up --build` → health check |
 | Storage | JSON files in a Docker volume (`farmers.json`, `state.json`) |
@@ -327,5 +329,6 @@ All three send `X-Cron-Key: <CRON_KEY>`.
 - The yield model is a **transparent rule model**, not trained ML yet. Swapping in a trained model (e.g. LightGBM on labelled plots) replaces one function, `yield_multiplier`.
 - About 10 reference numbers in `crops.py` are marked **VERIFY** (yields, NPK doses, fertiliser prices). Know their sources before the Q&A.
 - Calls use a **Twilio trial**: a US number, verified phones only, and a short trial notice. In production: an Indian number or an Indian provider such as Exotel.
+- **Schedules are not automatic yet.** Daily alerts, reminders and unread-to-call are built as endpoints; the n8n workflows that run them on a clock are being connected. Today they are triggered from the dashboard.
 - Sentinel-1 radar (for cloudy monsoon weeks) is written but not yet used in the forecast.
 - Storage is JSON files: fine for a pilot, not for thousands of farmers.

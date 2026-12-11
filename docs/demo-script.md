@@ -95,7 +95,7 @@ Click **Send alert**. Show the iPhone (or Telegram on the projector).
 
 **5d · Door 2: the phone call (4:20 to 5:15)**
 
-> "But many farmers don't read messages, or have no data that week. If he doesn't press the tick in two hours, BELE-SAALA calls him. We'll skip the wait."
+> "But many farmers don't read messages, or have no data that week. If he doesn't press the tick in two hours, BELE-SAALA calls him. The escalation logic is built into our server; the clock that checks every 15 minutes is the part we're connecting right now, with n8n. So today we press the button that the clock will press.
 
 Click **Simulate unread alert → auto-call**. The iPhone rings within about 10 seconds. Rishi answers on **speaker** and holds it to the mic.
 
@@ -117,7 +117,9 @@ Switch the farmer drop-down to **Lakshmi**, then **Suresh**. Click the **हि�
 
 ## 6 · How it's built, and trust (5:35 to 6:15) · Rohan · Theory
 
-> "Under the hood: one Python FastAPI server on AWS, deployed automatically from GitHub on every push. Google Earth Engine for satellite data, data.gov.in Agmarknet for mandi prices, Telegram for messages, an ElevenLabs voice agent on a Twilio number for calls, Claude for answering farmers' questions, and n8n running the daily alerts and the unread-to-call check every 15 minutes.
+> "Under the hood: one Python FastAPI server on AWS, deployed automatically from GitHub on every push. Google Earth Engine for satellite data, data.gov.in Agmarknet for mandi prices, Telegram for messages, an ElevenLabs voice agent on a Twilio number for calls, and Claude for answering farmers' questions.
+>
+> One piece is still being connected: the schedules. The 7 AM daily alert, the EMI and sowing reminders, and the unread-to-call check every 15 minutes are already built as protected server endpoints. We're wiring them to n8n, a workflow scheduler, so they run on their own. Until then, we trigger them from the dashboard, as you saw.
 >
 > Trust is built in. The AI never calculates. It only rephrases numbers our engines produced, and a fact-check blocks any reply with a rupee amount or percentage that isn't in the farmer's facts. A farmer's chat links only when he shares his own number, phone numbers are masked on the public dashboard, and the calls happen only with consent."
 
@@ -125,7 +127,7 @@ Switch the farmer drop-down to **Lakshmi**, then **Suresh**. Click the **हि�
 
 > "The farmer needs no app and no smartphone skills: a Telegram chat, or a normal phone call, in Kannada, Hindi or English. He can send a voice note or a photo of his loan card, and we read it.
 >
-> Next: a trained yield model in place of today's transparent rules, as we collect labelled plots; working with FPOs and Raitha Samparka Kendras to register farmers; and an Indian phone number for the calls."
+> Next: first, switching on the n8n schedules, so alerts and calls go out every morning on their own. Then a trained yield model in place of today's transparent rules, as we collect labelled plots; working with FPOs and Raitha Samparka Kendras to register farmers; and an Indian phone number for the calls."
 
 ## 8 · Close (6:45 to 7:00) · Subhash · Theory
 
@@ -150,4 +152,6 @@ Switch the farmer drop-down to **Lakshmi**, then **Suresh**. Click the **हि�
 - **Why would a farmer trust an AI call?** It's his own cooperative's 0% loan and his own soil card, said in his language. And the AI can't invent numbers: the fact-check blocks them.
 - **Data privacy?** Consent for calls, own-number linking only, phones masked on public pages, keys never in git.
 - **Cost per farmer?** A Telegram message is free. A two-minute call costs about ₹20 (Twilio plus the voice agent). A Claude answer costs a few paise.
+- **Is it fully automatic today?** Not yet. Every step works, and the daily alerts, reminders and unread-to-call are server endpoints you can call now. The scheduler that calls them on a clock, n8n, is being connected; the workflow files are in the repo (`n8n/`). Today we trigger them from the dashboard.
+- **Why n8n and not a cron job?** The team can see, pause and edit the schedules on a visual canvas without touching the server, and add steps later (e.g. a WhatsApp or SMS step) with no code.
 - **Business model?** FPOs, cooperatives and NBFCs that want fewer defaults, and state agriculture departments, pay per farmer served.

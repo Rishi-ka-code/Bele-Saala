@@ -33,7 +33,7 @@ Missing keys never break the demo: satellite → synthetic NDVI curve, prices �
 | `belesaala/sources/loan_card.py` | Loan-card photo → OCR (RapidOCR) → draft loan the farmer confirms |
 | `belesaala/engines/reminders.py` | EMI, sowing shopping list, spray-before-rain |
 | `belesaala/registry.py`, `store.py` | Farmers, alerts, chat sessions (JSON files in `var/`) |
-| `n8n/*.json` | Import into n8n cloud: daily alerts + reminders, unread → call every 15 min (they send `X-Cron-Key`) |
+| `n8n/*.json` | Import into n8n cloud: daily alerts + reminders, unread → call every 15 min (they send `X-Cron-Key`). **Status: not switched on yet; endpoints are live.** |
 | `Dockerfile`, `docker-compose.yml`, `deploy/` | One EC2 server: API + Caddy HTTPS (n8n runs in n8n cloud) |
 | `belesaala/data/` | `crops.py` reference numbers (**check every `VERIFY`**), `demo.py` demo farmer |
 
