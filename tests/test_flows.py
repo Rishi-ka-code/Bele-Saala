@@ -170,3 +170,19 @@ def test_escalated_call_carries_facts(client, monkeypatch):
     c.post("/demo/unread-to-call?fid=F001")
     assert calls and calls[0][0] == "+910000000000" and calls[0][1] == "kn"
     assert calls[0][2]["debt_trap_meter"] == 90 and calls[0][2]["fixes"][0]["action"].startswith("Close the")
+
+
+def test_several_unread_alerts_make_one_call(client, monkeypatch):
+    """Pressing Send alert three times must not ring the farmer's phone three times (call-waiting breaks the call)."""
+    from belesaala.channels import voice
+    calls = []
+    monkeypatch.setattr(voice, "available", lambda: True)
+    monkeypatch.setattr(voice, "call", lambda to, lines, lang, facts=None: calls.append(to) or {"ok": True})
+    c = client
+    c.post("/telegram/webhook", json=msg(contact={"phone_number": "+91 0000000000", "user_id": 42}))
+    for _ in range(3):
+        c.post("/farmers/F001/alert")
+    c.post("/demo/unread-to-call?fid=F001")
+    assert len(calls) == 1
+    c.post("/demo/unread-to-call?fid=F001")  # pressing the demo button again: nothing left unread, no new call
+    assert len(calls) == 1

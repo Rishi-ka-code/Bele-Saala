@@ -30,11 +30,16 @@ def escalate(get_farmer, now: float | None = None, dry_run: bool = False, get_fa
     """Called on a schedule (n8n cron): unacknowledged chat alerts -> phone call."""
     now = now or time.time()
     done = []
-    for a in store.alerts():
+    called = set()  # one call per farmer per run: several unread alerts must not ring his phone several times
+    for a in sorted(store.alerts(), key=lambda x: -x["sent_at"]):
         if a["channel"] == "telegram" and not a["acked"] and not a["escalated"] \
                 and now - a["sent_at"] > config.ESCALATE_AFTER_MIN * 60:
             farmer = get_farmer(a["farmer_id"])
             if farmer and farmer.consent_calls:
+                if a["farmer_id"] in called:
+                    store.update_alert(a["id"], escalated=True, escalated_at=now)
+                    continue
+                called.add(a["farmer_id"])
                 if not dry_run and voice.available():
                     # the agent needs the facts too, so it can answer his questions on the call
                     voice.call(farmer.phone, a["lines"], farmer.lang, get_facts(farmer) if get_facts else None)
