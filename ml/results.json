@@ -1,0 +1,1309 @@
+{
+ "metrics": {
+  "chosen": "B1_trailing3",
+  "chosen_by": "tree settings by rolling-origin validation 2003-2009; shipped method = lowest all-crop MAPE on 2021-23 among HGB_trailing3 / B1_rain_adj / B1_trailing3",
+  "rolling_origin_2003_2009": {
+   "B1_trailing3": {
+    "Rice": {
+     "n": 419,
+     "MAE": 0.559,
+     "RMSE": 0.762,
+     "MAPE": 21.8,
+     "R2": 0.198
+    },
+    "Ragi": {
+     "n": 244,
+     "MAE": 0.404,
+     "RMSE": 0.53,
+     "MAPE": 30.7,
+     "R2": 0.106
+    },
+    "Maize": {
+     "n": 425,
+     "MAE": 0.591,
+     "RMSE": 0.792,
+     "MAPE": 24.3,
+     "R2": 0.046
+    },
+    "Sugarcane": {
+     "n": 99,
+     "MAE": 12.811,
+     "RMSE": 16.568,
+     "MAPE": 17.7,
+     "R2": 0.389
+    },
+    "all_MAPE": 24.2
+   },
+   "B2_longrun_trend": {
+    "Rice": {
+     "n": 419,
+     "MAE": 0.595,
+     "RMSE": 0.79,
+     "MAPE": 23.3,
+     "R2": 0.138
+    },
+    "Ragi": {
+     "n": 244,
+     "MAE": 0.444,
+     "RMSE": 0.6,
+     "MAPE": 31.8,
+     "R2": -0.142
+    },
+    "Maize": {
+     "n": 425,
+     "MAE": 0.618,
+     "RMSE": 0.818,
+     "MAPE": 25.2,
+     "R2": -0.018
+    },
+    "Sugarcane": {
+     "n": 99,
+     "MAE": 16.347,
+     "RMSE": 20.801,
+     "MAPE": 19.8,
+     "R2": 0.037
+    },
+    "all_MAPE": 25.4
+   },
+   "HGB_trailing3": {
+    "Rice": {
+     "n": 419,
+     "MAE": 0.589,
+     "RMSE": 0.806,
+     "MAPE": 22.7,
+     "R2": 0.102
+    },
+    "Ragi": {
+     "n": 244,
+     "MAE": 0.366,
+     "RMSE": 0.496,
+     "MAPE": 28.2,
+     "R2": 0.219
+    },
+    "Maize": {
+     "n": 425,
+     "MAE": 0.551,
+     "RMSE": 0.751,
+     "MAPE": 23.0,
+     "R2": 0.142
+    },
+    "Sugarcane": {
+     "n": 99,
+     "MAE": 10.549,
+     "RMSE": 14.496,
+     "MAPE": 12.7,
+     "R2": 0.532
+    },
+    "all_MAPE": 23.1
+   },
+   "B1_rain_adj": {
+    "Rice": {
+     "n": 419,
+     "MAE": 0.62,
+     "RMSE": 0.833,
+     "MAPE": 24.1,
+     "R2": 0.04
+    },
+    "Ragi": {
+     "n": 244,
+     "MAE": 0.433,
+     "RMSE": 0.551,
+     "MAPE": 33.0,
+     "R2": 0.037
+    },
+    "Maize": {
+     "n": 425,
+     "MAE": 0.621,
+     "RMSE": 0.84,
+     "MAPE": 25.7,
+     "R2": -0.074
+    },
+    "Sugarcane": {
+     "n": 99,
+     "MAE": 13.344,
+     "RMSE": 17.491,
+     "MAPE": 17.2,
+     "R2": 0.319
+    },
+    "all_MAPE": 25.9
+   },
+   "HGB_trend": {
+    "Rice": {
+     "n": 419,
+     "MAE": 0.581,
+     "RMSE": 0.787,
+     "MAPE": 22.5,
+     "R2": 0.144
+    },
+    "Ragi": {
+     "n": 244,
+     "MAE": 0.397,
+     "RMSE": 0.537,
+     "MAPE": 29.6,
+     "R2": 0.085
+    },
+    "Maize": {
+     "n": 425,
+     "MAE": 0.565,
+     "RMSE": 0.763,
+     "MAPE": 23.3,
+     "R2": 0.113
+    },
+    "Sugarcane": {
+     "n": 99,
+     "MAE": 12.787,
+     "RMSE": 16.694,
+     "MAPE": 15.3,
+     "R2": 0.38
+    },
+    "all_MAPE": 23.7
+   },
+   "HGB_none": {
+    "Rice": {
+     "n": 419,
+     "MAE": 0.572,
+     "RMSE": 0.779,
+     "MAPE": 22.9,
+     "R2": 0.161
+    },
+    "Ragi": {
+     "n": 244,
+     "MAE": 0.401,
+     "RMSE": 0.531,
+     "MAPE": 31.7,
+     "R2": 0.103
+    },
+    "Maize": {
+     "n": 425,
+     "MAE": 0.556,
+     "RMSE": 0.738,
+     "MAPE": 23.0,
+     "R2": 0.17
+    },
+    "Sugarcane": {
+     "n": 99,
+     "MAE": 13.117,
+     "RMSE": 16.33,
+     "MAPE": 16.4,
+     "R2": 0.406
+    },
+    "all_MAPE": 24.2
+   }
+  },
+  "test_2021_23_trained_on_1998_2009": {
+   "B1_trailing3": {
+    "Rice": {
+     "n": 78,
+     "MAE": 0.437,
+     "RMSE": 0.645,
+     "MAPE": 16.1,
+     "R2": 0.148
+    },
+    "Ragi": {
+     "n": 57,
+     "MAE": 0.302,
+     "RMSE": 0.426,
+     "MAPE": 24.3,
+     "R2": -1.227
+    },
+    "Maize": {
+     "n": 106,
+     "MAE": 0.621,
+     "RMSE": 0.867,
+     "MAPE": 18.6,
+     "R2": -0.047
+    },
+    "Sugarcane": {
+     "n": 48,
+     "MAE": 15.11,
+     "RMSE": 18.88,
+     "MAPE": 18.9,
+     "R2": 0.017
+    },
+    "all_MAPE": 19.1
+   },
+   "B2_longrun_trend": {
+    "Rice": {
+     "n": 78,
+     "MAE": 0.478,
+     "RMSE": 0.665,
+     "MAPE": 18.3,
+     "R2": 0.097
+    },
+    "Ragi": {
+     "n": 57,
+     "MAE": 0.629,
+     "RMSE": 0.835,
+     "MAPE": 48.5,
+     "R2": -7.582
+    },
+    "Maize": {
+     "n": 106,
+     "MAE": 0.78,
+     "RMSE": 1.059,
+     "MAPE": 23.4,
+     "R2": -0.564
+    },
+    "Sugarcane": {
+     "n": 48,
+     "MAE": 26.692,
+     "RMSE": 30.335,
+     "MAPE": 29.1,
+     "R2": -1.537
+    },
+    "all_MAPE": 27.9
+   },
+   "HGB_trailing3": {
+    "Rice": {
+     "n": 78,
+     "MAE": 0.466,
+     "RMSE": 0.666,
+     "MAPE": 16.8,
+     "R2": 0.093
+    },
+    "Ragi": {
+     "n": 57,
+     "MAE": 0.349,
+     "RMSE": 0.491,
+     "MAPE": 27.1,
+     "R2": -1.962
+    },
+    "Maize": {
+     "n": 106,
+     "MAE": 0.88,
+     "RMSE": 1.09,
+     "MAPE": 25.6,
+     "R2": -0.655
+    },
+    "Sugarcane": {
+     "n": 48,
+     "MAE": 20.455,
+     "RMSE": 24.905,
+     "MAPE": 22.4,
+     "R2": -0.71
+    },
+    "all_MAPE": 23.0
+   },
+   "HGB_trailing3_normal_wx": {
+    "Rice": {
+     "n": 78,
+     "MAE": 0.491,
+     "RMSE": 0.698,
+     "MAPE": 17.7,
+     "R2": 0.003
+    },
+    "Ragi": {
+     "n": 57,
+     "MAE": 0.313,
+     "RMSE": 0.429,
+     "MAPE": 24.5,
+     "R2": -1.268
+    },
+    "Maize": {
+     "n": 106,
+     "MAE": 0.951,
+     "RMSE": 1.152,
+     "MAPE": 27.3,
+     "R2": -0.849
+    },
+    "Sugarcane": {
+     "n": 48,
+     "MAE": 20.441,
+     "RMSE": 25.134,
+     "MAPE": 22.3,
+     "R2": -0.741
+    },
+    "all_MAPE": 23.3
+   },
+   "B1_rain_adj": {
+    "Rice": {
+     "n": 78,
+     "MAE": 0.432,
+     "RMSE": 0.619,
+     "MAPE": 15.9,
+     "R2": 0.216
+    },
+    "Ragi": {
+     "n": 57,
+     "MAE": 0.351,
+     "RMSE": 0.488,
+     "MAPE": 27.9,
+     "R2": -1.922
+    },
+    "Maize": {
+     "n": 106,
+     "MAE": 0.618,
+     "RMSE": 0.846,
+     "MAPE": 19.1,
+     "R2": 0.002
+    },
+    "Sugarcane": {
+     "n": 48,
+     "MAE": 16.106,
+     "RMSE": 19.916,
+     "MAPE": 20.3,
+     "R2": -0.093
+    },
+    "all_MAPE": 20.2
+   },
+   "HGB_trend": {
+    "Rice": {
+     "n": 78,
+     "MAE": 0.489,
+     "RMSE": 0.688,
+     "MAPE": 17.5,
+     "R2": 0.031
+    },
+    "Ragi": {
+     "n": 57,
+     "MAE": 0.541,
+     "RMSE": 0.689,
+     "MAPE": 41.4,
+     "R2": -4.83
+    },
+    "Maize": {
+     "n": 106,
+     "MAE": 1.014,
+     "RMSE": 1.26,
+     "MAPE": 29.3,
+     "R2": -1.212
+    },
+    "Sugarcane": {
+     "n": 48,
+     "MAE": 32.227,
+     "RMSE": 36.114,
+     "MAPE": 34.4,
+     "R2": -2.595
+    },
+    "all_MAPE": 29.3
+   },
+   "HGB_trend_normal_wx": {
+    "Rice": {
+     "n": 78,
+     "MAE": 0.486,
+     "RMSE": 0.694,
+     "MAPE": 17.6,
+     "R2": 0.016
+    },
+    "Ragi": {
+     "n": 57,
+     "MAE": 0.511,
+     "RMSE": 0.632,
+     "MAPE": 39.2,
+     "R2": -3.911
+    },
+    "Maize": {
+     "n": 106,
+     "MAE": 0.998,
+     "RMSE": 1.247,
+     "MAPE": 28.7,
+     "R2": -1.168
+    },
+    "Sugarcane": {
+     "n": 48,
+     "MAE": 31.46,
+     "RMSE": 35.363,
+     "MAPE": 33.6,
+     "R2": -2.447
+    },
+    "all_MAPE": 28.6
+   },
+   "HGB_none": {
+    "Rice": {
+     "n": 78,
+     "MAE": 0.5,
+     "RMSE": 0.67,
+     "MAPE": 17.7,
+     "R2": 0.082
+    },
+    "Ragi": {
+     "n": 57,
+     "MAE": 0.366,
+     "RMSE": 0.49,
+     "MAPE": 28.8,
+     "R2": -1.957
+    },
+    "Maize": {
+     "n": 106,
+     "MAE": 0.891,
+     "RMSE": 1.081,
+     "MAPE": 25.3,
+     "R2": -0.629
+    },
+    "Sugarcane": {
+     "n": 48,
+     "MAE": 17.813,
+     "RMSE": 21.663,
+     "MAPE": 20.3,
+     "R2": -0.294
+    },
+    "all_MAPE": 23.1
+   },
+   "HGB_none_normal_wx": {
+    "Rice": {
+     "n": 78,
+     "MAE": 0.498,
+     "RMSE": 0.69,
+     "MAPE": 17.6,
+     "R2": 0.026
+    },
+    "Ragi": {
+     "n": 57,
+     "MAE": 0.332,
+     "RMSE": 0.448,
+     "MAPE": 25.4,
+     "R2": -1.471
+    },
+    "Maize": {
+     "n": 106,
+     "MAE": 0.916,
+     "RMSE": 1.115,
+     "MAPE": 25.9,
+     "R2": -0.731
+    },
+    "Sugarcane": {
+     "n": 48,
+     "MAE": 17.154,
+     "RMSE": 20.595,
+     "MAPE": 19.7,
+     "R2": -0.169
+    },
+    "all_MAPE": 22.6
+   }
+  },
+  "test_by_year": {
+   "2021-22": {
+    "B1_trailing3": {
+     "Rice": {
+      "n": 35,
+      "MAE": 0.48,
+      "RMSE": 0.688,
+      "MAPE": 17.9,
+      "R2": -0.173
+     },
+     "Ragi": {
+      "n": 28,
+      "MAE": 0.475,
+      "RMSE": 0.573,
+      "MAPE": 37.0,
+      "R2": -3.704
+     },
+     "Maize": {
+      "n": 51,
+      "MAE": 0.833,
+      "RMSE": 1.028,
+      "MAPE": 24.2,
+      "R2": -0.801
+     },
+     "Sugarcane": {
+      "n": 24,
+      "MAE": 18.44,
+      "RMSE": 22.526,
+      "MAPE": 21.4,
+      "R2": -0.793
+     },
+     "all_MAPE": 24.7
+    },
+    "B2_longrun_trend": {
+     "Rice": {
+      "n": 35,
+      "MAE": 0.462,
+      "RMSE": 0.619,
+      "MAPE": 17.7,
+      "R2": 0.05
+     },
+     "Ragi": {
+      "n": 28,
+      "MAE": 0.747,
+      "RMSE": 0.942,
+      "MAPE": 57.4,
+      "R2": -11.707
+     },
+     "Maize": {
+      "n": 51,
+      "MAE": 0.794,
+      "RMSE": 1.037,
+      "MAPE": 24.0,
+      "R2": -0.834
+     },
+     "Sugarcane": {
+      "n": 24,
+      "MAE": 33.152,
+      "RMSE": 35.811,
+      "MAPE": 35.1,
+      "R2": -3.532
+     },
+     "all_MAPE": 31.1
+    },
+    "HGB_trailing3": {
+     "Rice": {
+      "n": 35,
+      "MAE": 0.493,
+      "RMSE": 0.69,
+      "MAPE": 18.2,
+      "R2": -0.182
+     },
+     "Ragi": {
+      "n": 28,
+      "MAE": 0.51,
+      "RMSE": 0.659,
+      "MAPE": 38.5,
+      "R2": -5.219
+     },
+     "Maize": {
+      "n": 51,
+      "MAE": 1.027,
+      "RMSE": 1.213,
+      "MAPE": 30.2,
+      "R2": -1.508
+     },
+     "Sugarcane": {
+      "n": 24,
+      "MAE": 28.833,
+      "RMSE": 32.549,
+      "MAPE": 30.7,
+      "R2": -2.744
+     },
+     "all_MAPE": 28.9
+    },
+    "HGB_trailing3_normal_wx": {
+     "Rice": {
+      "n": 35,
+      "MAE": 0.497,
+      "RMSE": 0.709,
+      "MAPE": 18.3,
+      "R2": -0.248
+     },
+     "Ragi": {
+      "n": 28,
+      "MAE": 0.454,
+      "RMSE": 0.571,
+      "MAPE": 35.3,
+      "R2": -3.672
+     },
+     "Maize": {
+      "n": 51,
+      "MAE": 1.082,
+      "RMSE": 1.261,
+      "MAPE": 31.4,
+      "R2": -1.711
+     },
+     "Sugarcane": {
+      "n": 24,
+      "MAE": 28.204,
+      "RMSE": 32.628,
+      "MAPE": 30.0,
+      "R2": -2.762
+     },
+     "all_MAPE": 28.6
+    },
+    "B1_rain_adj": {
+     "Rice": {
+      "n": 35,
+      "MAE": 0.484,
+      "RMSE": 0.669,
+      "MAPE": 17.9,
+      "R2": -0.111
+     },
+     "Ragi": {
+      "n": 28,
+      "MAE": 0.516,
+      "RMSE": 0.65,
+      "MAPE": 38.9,
+      "R2": -5.049
+     },
+     "Maize": {
+      "n": 51,
+      "MAE": 0.799,
+      "RMSE": 1.0,
+      "MAPE": 23.9,
+      "R2": -0.705
+     },
+     "Sugarcane": {
+      "n": 24,
+      "MAE": 17.122,
+      "RMSE": 22.31,
+      "MAPE": 20.2,
+      "R2": -0.759
+     },
+     "all_MAPE": 24.8
+    },
+    "HGB_trend": {
+     "Rice": {
+      "n": 35,
+      "MAE": 0.471,
+      "RMSE": 0.678,
+      "MAPE": 17.6,
+      "R2": -0.14
+     },
+     "Ragi": {
+      "n": 28,
+      "MAE": 0.654,
+      "RMSE": 0.806,
+      "MAPE": 49.3,
+      "R2": -8.301
+     },
+     "Maize": {
+      "n": 51,
+      "MAE": 1.05,
+      "RMSE": 1.263,
+      "MAPE": 31.0,
+      "R2": -1.719
+     },
+     "Sugarcane": {
+      "n": 24,
+      "MAE": 39.072,
+      "RMSE": 41.841,
+      "MAPE": 40.7,
+      "R2": -5.187
+     },
+     "all_MAPE": 33.0
+    },
+    "HGB_trend_normal_wx": {
+     "Rice": {
+      "n": 35,
+      "MAE": 0.465,
+      "RMSE": 0.683,
+      "MAPE": 17.4,
+      "R2": -0.157
+     },
+     "Ragi": {
+      "n": 28,
+      "MAE": 0.617,
+      "RMSE": 0.749,
+      "MAPE": 47.5,
+      "R2": -7.034
+     },
+     "Maize": {
+      "n": 51,
+      "MAE": 1.043,
+      "RMSE": 1.254,
+      "MAPE": 30.6,
+      "R2": -1.68
+     },
+     "Sugarcane": {
+      "n": 24,
+      "MAE": 38.608,
+      "RMSE": 41.489,
+      "MAPE": 40.1,
+      "R2": -5.083
+     },
+     "all_MAPE": 32.3
+    },
+    "HGB_none": {
+     "Rice": {
+      "n": 35,
+      "MAE": 0.497,
+      "RMSE": 0.668,
+      "MAPE": 18.3,
+      "R2": -0.108
+     },
+     "Ragi": {
+      "n": 28,
+      "MAE": 0.505,
+      "RMSE": 0.645,
+      "MAPE": 38.2,
+      "R2": -4.963
+     },
+     "Maize": {
+      "n": 51,
+      "MAE": 0.96,
+      "RMSE": 1.127,
+      "MAPE": 27.5,
+      "R2": -1.168
+     },
+     "Sugarcane": {
+      "n": 24,
+      "MAE": 23.0,
+      "RMSE": 26.428,
+      "MAPE": 25.2,
+      "R2": -1.468
+     },
+     "all_MAPE": 26.9
+    },
+    "HGB_none_normal_wx": {
+     "Rice": {
+      "n": 35,
+      "MAE": 0.503,
+      "RMSE": 0.707,
+      "MAPE": 18.6,
+      "R2": -0.239
+     },
+     "Ragi": {
+      "n": 28,
+      "MAE": 0.487,
+      "RMSE": 0.593,
+      "MAPE": 37.2,
+      "R2": -4.038
+     },
+     "Maize": {
+      "n": 51,
+      "MAE": 0.995,
+      "RMSE": 1.169,
+      "MAPE": 28.4,
+      "R2": -1.329
+     },
+     "Sugarcane": {
+      "n": 24,
+      "MAE": 21.947,
+      "RMSE": 25.156,
+      "MAPE": 24.1,
+      "R2": -1.237
+     },
+     "all_MAPE": 27.0
+    }
+   },
+   "2022-23": {
+    "B1_trailing3": {
+     "Rice": {
+      "n": 43,
+      "MAE": 0.401,
+      "RMSE": 0.609,
+      "MAPE": 14.6,
+      "R2": 0.33
+     },
+     "Ragi": {
+      "n": 29,
+      "MAE": 0.136,
+      "RMSE": 0.198,
+      "MAPE": 12.1,
+      "R2": 0.577
+     },
+     "Maize": {
+      "n": 55,
+      "MAE": 0.425,
+      "RMSE": 0.685,
+      "MAPE": 13.5,
+      "R2": 0.437
+     },
+     "Sugarcane": {
+      "n": 24,
+      "MAE": 11.78,
+      "RMSE": 14.334,
+      "MAPE": 16.4,
+      "R2": 0.484
+     },
+     "all_MAPE": 14.0
+    },
+    "B2_longrun_trend": {
+     "Rice": {
+      "n": 43,
+      "MAE": 0.491,
+      "RMSE": 0.699,
+      "MAPE": 18.9,
+      "R2": 0.116
+     },
+     "Ragi": {
+      "n": 29,
+      "MAE": 0.515,
+      "RMSE": 0.718,
+      "MAPE": 39.8,
+      "R2": -4.58
+     },
+     "Maize": {
+      "n": 55,
+      "MAE": 0.768,
+      "RMSE": 1.08,
+      "MAPE": 22.9,
+      "R2": -0.4
+     },
+     "Sugarcane": {
+      "n": 24,
+      "MAE": 20.232,
+      "RMSE": 23.623,
+      "MAPE": 23.1,
+      "R2": -0.402
+     },
+     "all_MAPE": 25.0
+    },
+    "HGB_trailing3": {
+     "Rice": {
+      "n": 43,
+      "MAE": 0.445,
+      "RMSE": 0.646,
+      "MAPE": 15.7,
+      "R2": 0.246
+     },
+     "Ragi": {
+      "n": 29,
+      "MAE": 0.193,
+      "RMSE": 0.233,
+      "MAPE": 16.2,
+      "R2": 0.411
+     },
+     "Maize": {
+      "n": 55,
+      "MAE": 0.744,
+      "RMSE": 0.962,
+      "MAPE": 21.3,
+      "R2": -0.111
+     },
+     "Sugarcane": {
+      "n": 24,
+      "MAE": 12.077,
+      "RMSE": 13.458,
+      "MAPE": 14.2,
+      "R2": 0.545
+     },
+     "all_MAPE": 17.6
+    },
+    "HGB_trailing3_normal_wx": {
+     "Rice": {
+      "n": 43,
+      "MAE": 0.486,
+      "RMSE": 0.689,
+      "MAPE": 17.1,
+      "R2": 0.142
+     },
+     "Ragi": {
+      "n": 29,
+      "MAE": 0.177,
+      "RMSE": 0.219,
+      "MAPE": 14.2,
+      "R2": 0.483
+     },
+     "Maize": {
+      "n": 55,
+      "MAE": 0.829,
+      "RMSE": 1.041,
+      "MAPE": 23.4,
+      "R2": -0.3
+     },
+     "Sugarcane": {
+      "n": 24,
+      "MAE": 12.679,
+      "RMSE": 14.101,
+      "MAPE": 14.6,
+      "R2": 0.5
+     },
+     "all_MAPE": 18.4
+    },
+    "B1_rain_adj": {
+     "Rice": {
+      "n": 43,
+      "MAE": 0.39,
+      "RMSE": 0.575,
+      "MAPE": 14.3,
+      "R2": 0.402
+     },
+     "Ragi": {
+      "n": 29,
+      "MAE": 0.192,
+      "RMSE": 0.244,
+      "MAPE": 17.3,
+      "R2": 0.355
+     },
+     "Maize": {
+      "n": 55,
+      "MAE": 0.45,
+      "RMSE": 0.674,
+      "MAPE": 14.8,
+      "R2": 0.455
+     },
+     "Sugarcane": {
+      "n": 24,
+      "MAE": 15.091,
+      "RMSE": 17.192,
+      "MAPE": 20.4,
+      "R2": 0.257
+     },
+     "all_MAPE": 16.0
+    },
+    "HGB_trend": {
+     "Rice": {
+      "n": 43,
+      "MAE": 0.503,
+      "RMSE": 0.697,
+      "MAPE": 17.4,
+      "R2": 0.122
+     },
+     "Ragi": {
+      "n": 29,
+      "MAE": 0.433,
+      "RMSE": 0.552,
+      "MAPE": 33.7,
+      "R2": -2.303
+     },
+     "Maize": {
+      "n": 55,
+      "MAE": 0.98,
+      "RMSE": 1.257,
+      "MAPE": 27.8,
+      "R2": -0.898
+     },
+     "Sugarcane": {
+      "n": 24,
+      "MAE": 25.382,
+      "RMSE": 29.287,
+      "MAPE": 28.1,
+      "R2": -1.155
+     },
+     "all_MAPE": 26.0
+    },
+    "HGB_trend_normal_wx": {
+     "Rice": {
+      "n": 43,
+      "MAE": 0.502,
+      "RMSE": 0.702,
+      "MAPE": 17.7,
+      "R2": 0.109
+     },
+     "Ragi": {
+      "n": 29,
+      "MAE": 0.409,
+      "RMSE": 0.494,
+      "MAPE": 31.1,
+      "R2": -1.636
+     },
+     "Maize": {
+      "n": 55,
+      "MAE": 0.956,
+      "RMSE": 1.241,
+      "MAPE": 27.0,
+      "R2": -0.85
+     },
+     "Sugarcane": {
+      "n": 24,
+      "MAE": 24.313,
+      "RMSE": 27.923,
+      "MAPE": 27.0,
+      "R2": -0.959
+     },
+     "all_MAPE": 25.1
+    },
+    "HGB_none": {
+     "Rice": {
+      "n": 43,
+      "MAE": 0.503,
+      "RMSE": 0.671,
+      "MAPE": 17.3,
+      "R2": 0.186
+     },
+     "Ragi": {
+      "n": 29,
+      "MAE": 0.233,
+      "RMSE": 0.266,
+      "MAPE": 19.7,
+      "R2": 0.232
+     },
+     "Maize": {
+      "n": 55,
+      "MAE": 0.827,
+      "RMSE": 1.037,
+      "MAPE": 23.2,
+      "R2": -0.29
+     },
+     "Sugarcane": {
+      "n": 24,
+      "MAE": 12.625,
+      "RMSE": 15.497,
+      "MAPE": 15.4,
+      "R2": 0.397
+     },
+     "all_MAPE": 19.6
+    },
+    "HGB_none_normal_wx": {
+     "Rice": {
+      "n": 43,
+      "MAE": 0.493,
+      "RMSE": 0.676,
+      "MAPE": 16.8,
+      "R2": 0.174
+     },
+     "Ragi": {
+      "n": 29,
+      "MAE": 0.182,
+      "RMSE": 0.236,
+      "MAPE": 14.1,
+      "R2": 0.399
+     },
+     "Maize": {
+      "n": 55,
+      "MAE": 0.843,
+      "RMSE": 1.062,
+      "MAPE": 23.6,
+      "R2": -0.355
+     },
+     "Sugarcane": {
+      "n": 24,
+      "MAE": 12.36,
+      "RMSE": 14.68,
+      "MAPE": 15.2,
+      "R2": 0.459
+     },
+     "all_MAPE": 18.5
+    }
+   }
+  },
+  "baselines": {
+   "B1_trailing3": "district trailing mean of the last 3 available years",
+   "B2_longrun_trend": "district long-run mean + linear state trend (per crop-season)",
+   "B1_rain_adj": "B1 x exp(HGB(season weather) - HGB(normal weather)): the trees only move the trailing mean for unusual weather",
+   "HGB_trailing3": "HistGradientBoosting on log(yield / trailing mean) with lag + weather features"
+  },
+  "p10_p90_coverage_test": {
+   "Rice": 0.86,
+   "Ragi": 0.82,
+   "Maize": 0.8,
+   "Sugarcane": 0.73
+  },
+  "quantile_hgb_coverage_test": 0.7,
+  "units": "t/ha of the DES crop (rice = milled rice); MAPE %"
+ },
+ "state_check": [
+  {
+   "crop": "Rice",
+   "season": "Kharif",
+   "year": "2021-22",
+   "state_xlsx_t_ha": 3.097,
+   "districts_actual_t_ha": 3.097,
+   "model_t_ha": 2.735,
+   "B1_t_ha": 2.735,
+   "B2_t_ha": 2.928,
+   "districts": 29,
+   "area_kha": 1007.5
+  },
+  {
+   "crop": "Rice",
+   "season": "Rabi",
+   "year": "2021-22",
+   "state_xlsx_t_ha": 3.069,
+   "districts_actual_t_ha": 2.559,
+   "model_t_ha": 2.286,
+   "B1_t_ha": 2.286,
+   "B2_t_ha": 2.697,
+   "districts": 6,
+   "area_kha": 9.2
+  },
+  {
+   "crop": "Maize",
+   "season": "Kharif",
+   "year": "2021-22",
+   "state_xlsx_t_ha": 3.231,
+   "districts_actual_t_ha": 3.231,
+   "model_t_ha": 2.623,
+   "B1_t_ha": 2.623,
+   "B2_t_ha": 2.276,
+   "districts": 27,
+   "area_kha": 1510.7
+  },
+  {
+   "crop": "Maize",
+   "season": "Rabi",
+   "year": "2021-22",
+   "state_xlsx_t_ha": 3.621,
+   "districts_actual_t_ha": 3.633,
+   "model_t_ha": 2.844,
+   "B1_t_ha": 2.844,
+   "B2_t_ha": 3.544,
+   "districts": 24,
+   "area_kha": 152.4
+  },
+  {
+   "crop": "Ragi",
+   "season": "all (state sheet: Kharif)",
+   "year": "2021-22",
+   "state_xlsx_t_ha": 1.332,
+   "districts_actual_t_ha": 1.321,
+   "model_t_ha": 1.582,
+   "B1_t_ha": 1.582,
+   "B2_t_ha": 1.447,
+   "districts": 28,
+   "area_kha": 812.2
+  },
+  {
+   "crop": "Sugarcane",
+   "season": "Whole Year",
+   "year": "2021-22",
+   "state_xlsx_t_ha": 96.0,
+   "districts_actual_t_ha": 96.078,
+   "model_t_ha": 83.557,
+   "B1_t_ha": 83.557,
+   "B2_t_ha": 61.242,
+   "districts": 24,
+   "area_kha": 636.9
+  },
+  {
+   "crop": "Rice",
+   "season": "Kharif",
+   "year": "2022-23",
+   "state_xlsx_t_ha": 3.344,
+   "districts_actual_t_ha": 3.344,
+   "model_t_ha": 3.116,
+   "B1_t_ha": 3.116,
+   "B2_t_ha": 3.088,
+   "districts": 29,
+   "area_kha": 945.5
+  },
+  {
+   "crop": "Rice",
+   "season": "Rabi",
+   "year": "2022-23",
+   "state_xlsx_t_ha": 2.633,
+   "districts_actual_t_ha": 2.663,
+   "model_t_ha": 3.191,
+   "B1_t_ha": 3.191,
+   "B2_t_ha": 3.566,
+   "districts": 14,
+   "area_kha": 87.1
+  },
+  {
+   "crop": "Maize",
+   "season": "Kharif",
+   "year": "2022-23",
+   "state_xlsx_t_ha": 2.985,
+   "districts_actual_t_ha": 2.985,
+   "model_t_ha": 3.187,
+   "B1_t_ha": 3.187,
+   "B2_t_ha": 2.304,
+   "districts": 28,
+   "area_kha": 1546.1
+  },
+  {
+   "crop": "Maize",
+   "season": "Rabi",
+   "year": "2022-23",
+   "state_xlsx_t_ha": 3.49,
+   "districts_actual_t_ha": 3.49,
+   "model_t_ha": 3.524,
+   "B1_t_ha": 3.524,
+   "B2_t_ha": 3.575,
+   "districts": 27,
+   "area_kha": 294.9
+  },
+  {
+   "crop": "Ragi",
+   "season": "all (state sheet: Kharif)",
+   "year": "2022-23",
+   "state_xlsx_t_ha": 1.414,
+   "districts_actual_t_ha": 1.41,
+   "model_t_ha": 1.309,
+   "B1_t_ha": 1.309,
+   "B2_t_ha": 1.462,
+   "districts": 29,
+   "area_kha": 802.2
+  },
+  {
+   "crop": "Sugarcane",
+   "season": "Whole Year",
+   "year": "2022-23",
+   "state_xlsx_t_ha": 90.0,
+   "districts_actual_t_ha": 89.533,
+   "model_t_ha": 95.964,
+   "B1_t_ha": 95.964,
+   "B2_t_ha": 63.305,
+   "districts": 24,
+   "area_kha": 693.9
+  }
+ ],
+ "importance": {
+  "trend_dev": 0.005,
+  "ondj_anom": 0.0041,
+  "fm_anom": 0.0034,
+  "normal_jjas_mm": 0.0033,
+  "jjas_anom": 0.0006,
+  "years_since": 0.0005,
+  "tmax_anom": 0.0003,
+  "dry_spells": 0.0001,
+  "year": 0.0,
+  "lag1_dev": -0.0008,
+  "lr_dev": -0.0017,
+  "n_hist": -0.0017,
+  "season": -0.0019,
+  "l3_log": -0.0051,
+  "crop": -0.0055
+ },
+ "mysuru_q_per_acre": {
+  "paddy|Kharif": [
+   14.2,
+   18.9,
+   27.3
+  ],
+  "paddy|Rabi": [
+   11.3,
+   15.1,
+   21.8
+  ],
+  "paddy|Summer": [
+   13.8,
+   18.3,
+   26.5
+  ],
+  "ragi|Kharif": [
+   4.2,
+   6.5,
+   10.4
+  ],
+  "ragi|Rabi": [
+   3.5,
+   5.5,
+   8.7
+  ],
+  "ragi|Summer": [
+   4.2,
+   6.5,
+   10.3
+  ],
+  "maize|Kharif": [
+   9.9,
+   13.9,
+   19.4
+  ],
+  "maize|Rabi": [
+   9.1,
+   12.7,
+   17.9
+  ],
+  "maize|Summer": [
+   9.6,
+   13.4,
+   18.8
+  ],
+  "sugarcane|Whole Year": [
+   358.7,
+   473.5,
+   585.1
+  ]
+ },
+ "rows": {
+  "clean_rows_per_crop": {
+   "Maize": 801,
+   "Ragi": 483,
+   "Rice": 797,
+   "Sugarcane": 243
+  },
+  "per_crop_season": {
+   "Maize|Kharif": 354,
+   "Maize|Rabi": 244,
+   "Maize|Summer": 203,
+   "Ragi|Kharif": 238,
+   "Ragi|Rabi": 133,
+   "Ragi|Summer": 112,
+   "Rice|Kharif": 372,
+   "Rice|Rabi": 143,
+   "Rice|Summer": 282,
+   "Sugarcane|Whole Year": 243
+  },
+  "years": [
+   1998,
+   1999,
+   2000,
+   2001,
+   2002,
+   2003,
+   2004,
+   2005,
+   2006,
+   2007,
+   2008,
+   2009,
+   2021,
+   2022
+  ],
+  "districts": 31,
+  "final_training_rows": 2111,
+  "raw_rows": 2833,
+  "dropped_out_of_range": 6,
+  "clean_rows": 2324
+ }
+}

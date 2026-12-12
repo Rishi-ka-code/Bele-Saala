@@ -1,0 +1,83 @@
+clean rows per crop: {'Maize': 801, 'Ragi': 483, 'Rice': 797, 'Sugarcane': 243} {'raw_rows': 2833, 'dropped_out_of_range': 6, 'clean_rows': 2324}
+
+== rolling origin 2003-2009 [d3] all-crop MAPE: {'B1_trailing3': 24.2, 'B2_longrun_trend': 25.4, 'HGB_trailing3': 23.1, 'B1_rain_adj': 25.9, 'HGB_trend': 23.7, 'HGB_none': 24.2}
+
+== rolling origin 2003-2009 [d4] all-crop MAPE: {'B1_trailing3': 24.2, 'B2_longrun_trend': 25.4, 'HGB_trailing3': 23.4, 'B1_rain_adj': 26.3, 'HGB_trend': 23.4, 'HGB_none': 24.0}
+tree config chosen on rolling validation: d3 23.1
+
+== test 2021-23, all-crop MAPE: {'B1_trailing3': 19.1, 'B2_longrun_trend': 27.9, 'HGB_trailing3': 23.0, 'HGB_trailing3_normal_wx': 23.3, 'B1_rain_adj': 20.2, 'HGB_trend': 29.3, 'HGB_trend_normal_wx': 28.6, 'HGB_none': 23.1, 'HGB_none_normal_wx': 22.6}
+shipped method: B1_trailing3
+band {'Rice': [-0.2842, 0.3687], 'Ragi': [-0.4415, 0.4619], 'Maize': [-0.3408, 0.3373], 'Sugarcane': [-0.2776, 0.2116]} test coverage of p10-p90: {'Rice': 0.86, 'Ragi': 0.82, 'Maize': 0.8, 'Sugarcane': 0.73}
+quantile-HGB p10-p90 test coverage (all crops): 0.7
+
+== state check
+     crop                    season    year  state_xlsx_t_ha  districts_actual_t_ha  model_t_ha  B1_t_ha  B2_t_ha  districts  area_kha
+     Rice                    Kharif 2021-22            3.097                  3.097       2.735    2.735    2.928         29    1007.5
+     Rice                      Rabi 2021-22            3.069                  2.559       2.286    2.286    2.697          6       9.2
+    Maize                    Kharif 2021-22            3.231                  3.231       2.623    2.623    2.276         27    1510.7
+    Maize                      Rabi 2021-22            3.621                  3.633       2.844    2.844    3.544         24     152.4
+     Ragi all (state sheet: Kharif) 2021-22            1.332                  1.321       1.582    1.582    1.447         28     812.2
+Sugarcane                Whole Year 2021-22           96.000                 96.078      83.557   83.557   61.242         24     636.9
+     Rice                    Kharif 2022-23            3.344                  3.344       3.116    3.116    3.088         29     945.5
+     Rice                      Rabi 2022-23            2.633                  2.663       3.191    3.191    3.566         14      87.1
+    Maize                    Kharif 2022-23            2.985                  2.985       3.187    3.187    2.304         28    1546.1
+    Maize                      Rabi 2022-23            3.490                  3.490       3.524    3.524    3.575         27     294.9
+     Ragi all (state sheet: Kharif) 2022-23            1.414                  1.410       1.309    1.309    1.462         29     802.2
+Sugarcane                Whole Year 2022-23           90.000                 89.533      95.964   95.964   63.305         24     693.9
+permutation importance (MAE of log-yield): {'trend_dev': 0.005, 'ondj_anom': 0.0041, 'fm_anom': 0.0034, 'normal_jjas_mm': 0.0033, 'jjas_anom': 0.0006, 'years_since': 0.0005, 'tmax_anom': 0.0003, 'dry_spells': 0.0001, 'year': 0.0, 'lag1_dev': -0.0008, 'lr_dev': -0.0017, 'n_hist': -0.0017, 'season': -0.0019, 'l3_log': -0.0051, 'crop': -0.0055}
+
+wrote belesaala/data/yield_model.json (136 KB)
+engine vs sklearn max |diff| over 300 rows: 0.00e+00
+engine end-to-end == sklearn for Mysuru probes
+Mysuru q/acre (p10, p50, p90): {
+ "paddy|Kharif": [
+  14.2,
+  18.9,
+  27.3
+ ],
+ "paddy|Rabi": [
+  11.3,
+  15.1,
+  21.8
+ ],
+ "paddy|Summer": [
+  13.8,
+  18.3,
+  26.5
+ ],
+ "ragi|Kharif": [
+  4.2,
+  6.5,
+  10.4
+ ],
+ "ragi|Rabi": [
+  3.5,
+  5.5,
+  8.7
+ ],
+ "ragi|Summer": [
+  4.2,
+  6.5,
+  10.3
+ ],
+ "maize|Kharif": [
+  9.9,
+  13.9,
+  19.4
+ ],
+ "maize|Rabi": [
+  9.1,
+  12.7,
+  17.9
+ ],
+ "maize|Summer": [
+  9.6,
+  13.4,
+  18.8
+ ],
+ "sugarcane|Whole Year": [
+  358.7,
+  473.5,
+  585.1
+ ]
+}

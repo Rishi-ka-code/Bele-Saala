@@ -8,3 +8,6 @@ secrets/
 *.json.key
 gee-key*.json
 .DS_Store
+
+# ML training: raw NASA POWER downloads (rebuilt by ml/fetch_power.sh; the merged CSV is in ml/data)
+ml/raw_power/
