@@ -312,7 +312,7 @@ Import: n8n → **Workflows → Import from file** → replace `PASTE-CRON_KEY-F
 | Web pages | One HTML file per page, plain JavaScript, Leaflet with Esri World Imagery tiles, Telegram Web App SDK in the Mini Apps |
 | Satellite | Google Earth Engine, Sentinel-2 SR NDVI (Sentinel-1 radar function ready) |
 | Prices / weather / yields | data.gov.in Agmarknet · Open-Meteo · DES district statistics + NASA POWER (training) |
-| Yield model training | scikit-learn `HistGradientBoostingRegressor`, pandas; rolling-origin validation + a forward-in-time test ([§6](#6-the-yield-model-data-training-and-metrics)) |
+| Yield model training | scikit-learn `HistogramGradientBoostingRegressor`, pandas; rolling-origin validation + a forward-in-time test ([§6](#6-the-yield-model-data-training-and-metrics)) |
 | AI | Claude Haiku 5.5 (Anthropic SDK), switchable to IBM watsonx Granite 3 8B; number fact-check in kn/hi/en |
 | Voice | ElevenLabs conversational agent on a Twilio number (two-way, greeting first, language set per call, hangs up by itself) · ElevenLabs Scribe for voice notes |
 | OCR | RapidOCR (ONNX, CPU) for loan-card photos |
