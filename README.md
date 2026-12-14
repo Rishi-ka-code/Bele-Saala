@@ -8,6 +8,8 @@ Farmers of one district can also **buy together** (seed, tarpaulin, harvester hi
 
 HACKKSHETRA 3.0 (VVCE Mysuru) · AI for Precision Agriculture · **Team Khaos:** Chaithanya R, Rishi Shetty, Rohan N Karadigudd, Subhash Kashyap K H
 
+🎬 **Watch the pitch film** (94 s): [*The call came in September*](https://drive.google.com/file/d/1JYllHDpo6Ht8Z0YDQdbKrIyVD-sARLZ_/view?usp=sharing), Ramesh's story from the debt trap to the fix.
+
 ![Dashboard: Ramesh's money runs out in April; Debt-Trap Meter 90 → 49 after fixes](docs/screenshots/dashboard.png)
 
 ---
@@ -49,6 +51,7 @@ HACKKSHETRA 3.0 (VVCE Mysuru) · AI for Precision Agriculture · **Team Khaos:**
 | **Health check** | https://khaosplus.xyz/health | Shows which services are connected |
 | **Telegram bot** | [@belesaala_bot](https://t.me/belesaala_bot) | Farmers |
 | **Backup address** (same server) | https://16-178-148-109.sslip.io | The Telegram webhook, n8n and the ElevenLabs tools call this one |
+| **Pitch film** (94 s) | [Google Drive](https://drive.google.com/file/d/1JYllHDpo6Ht8Z0YDQdbKrIyVD-sARLZ_/view?usp=sharing) | Everyone: Ramesh's story in 94 seconds |
 | **Repo** | https://github.com/Rishi-ka-code/Bele-Saala (branch `main`) | |
 
 The three demo farmers are illustrative: **Ramesh** (F001, Kannada, trap risk), **Lakshmi** (F002, Hindi, watch) and **Suresh** (F003, English, safe). Pick them from the dashboard's farmer menu. Farmers who register themselves are assessed on today's date, and demo farmers stay on 20 Sep 2025.
